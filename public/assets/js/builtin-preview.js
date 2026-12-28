@@ -5,6 +5,19 @@
   const image=document.querySelector('[data-layout-banner]');
   let current={x:0,y:0,scale:100},drag;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,Math.round(value)));
+  function mark(id,scroll=false){
+    document.querySelectorAll('[data-preview-selected]').forEach(el=>el.removeAttribute('data-preview-selected'));
+    const el=document.getElementById(id);if(!el)return;
+    el.setAttribute('data-preview-selected','');
+    if(scroll)el.scrollIntoView({block:'start',behavior:'instant'});
+  }
+  const outline=document.createElement('style');outline.textContent='[data-preview-selected]{outline:2px solid #235d42;outline-offset:-2px}';document.head.append(outline);
+  document.addEventListener('click',e=>{
+    if(e.target.closest('button,input,select,textarea,label,[data-layout-banner]'))return;
+    const section=e.target.closest('section[id]');if(!section||!sectionIds.has(section.id))return;
+    if(e.target.closest('a'))e.preventDefault();
+    mark(section.id);window.parent.postMessage({type:'tco:select',section:section.id},new URL(document.baseURI).origin);
+  },true);
   function apply(p){
     for(const [axis,min,max] of [['x',-15,15],['y',-15,15],['scale',80,120]]){
       if(Number.isFinite(p?.[axis]))current[axis]=clamp(p[axis],min,max);
@@ -13,7 +26,7 @@
   }
   window.addEventListener('message',e=>{
     if(e.source!==window.parent||e.origin!==new URL(document.baseURI).origin||!e.data)return;
-    if(e.data.type==='tco:focus'&&sectionIds.has(e.data.section))document.getElementById(e.data.section)?.scrollIntoView({block:'start',behavior:'instant'});
+    if(e.data.type==='tco:focus'&&sectionIds.has(e.data.section))mark(e.data.section,true);
     if(e.data.type==='tco:banner-position')apply(e.data.position);
   });
   if(!image)return;

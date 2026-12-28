@@ -287,3 +287,20 @@ foreach (['home'=>'katalog','detail'=>'parts','merchandise-detail'=>'products'] 
 $payload['blocks']=json_encode([['type'=>'text','body'=>'Replaced']]);$cms->save($make($payload),'pages',$built->id);
 check(!DB::table('builtin_card_media')->where('media_id',$cardMediaId)->exists()&&!DB::table('page_block_media')->where('media_id',$cardMediaId)->exists(),'removing cards releases media references');
 check(str_contains($call('/admin/cms/builtin/home/edit')->getContent(),'data-builtin-card-editor') && str_contains($call('/admin/cms/pages/create')->getContent(),'Card custom'),'both editors expose custom card controls');
+
+// Visual editor uses an isolated full-width workspace; preview bridge never ships to public pages.
+foreach (['/admin/cms/builtin/home/edit','/admin/cms/pages/create','/admin/cms/pages/'.$built->id.'/edit'] as $path) {
+    $editorHtml=$call($path)->getContent();
+    check(str_contains($editorHtml,'class="admin-page builder-mode"') &&
+        strpos($editorHtml,'data-builder-pane="outline"')<strpos($editorHtml,'data-builder-pane="canvas"') &&
+        strpos($editorHtml,'data-builder-pane="canvas"')<strpos($editorHtml,'data-builder-pane="properties"') &&
+        str_contains($editorHtml,'id="pb-tablet"') && str_contains($editorHtml,'admin-builder-shell.js'),
+        'three-panel builder plus tablet viewport '.$path);
+}
+$editorHtml=$call('/admin/cms/pages/create')->getContent();
+check(str_contains($editorHtml,'data-add-block="cards"') && str_contains($editorHtml,'id="builder-properties"') &&
+    str_contains($editorHtml,'form="page-editor" name="published"'),'custom builder has palette, inspector and toolbar publish');
+$customPreview=$cms->previewPage($make($payload),$builder)->getContent();
+check(str_contains($customPreview,'data-preview-block="0"') && str_contains($customPreview,'custom-builder-preview.js'),'custom canvas preview has selection markers and bridge');
+$customPublic=$call('/pages/builder-test')->getContent();
+check(!str_contains($customPublic,'data-preview-block') && !str_contains($customPublic,'custom-builder-preview.js'),'public page does not expose visual editor bridge');

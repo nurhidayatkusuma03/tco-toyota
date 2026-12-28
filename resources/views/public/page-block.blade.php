@@ -11,7 +11,7 @@
     $color=preg_match('/^#[0-9a-fA-F]{6}$/D',$block['color']??'')?$block['color']:'#202923';
     $columns=in_array((int)($block['columns']??3),[2,3,4],true)?(int)($block['columns']??3):3;
 @endphp
-<section class="tco-block tco-spacing-{{ $spacing }} tco-align-{{ $align }} tco-heading-{{ $size }} tco-type-{{ $type }}" style="--block-bg:{{ $bg }};--block-color:{{ $color }}">
+<section @if(isset($previewIndex)) data-preview-block="{{ $previewIndex }}" @endif class="tco-block tco-spacing-{{ $spacing }} tco-align-{{ $align }} tco-heading-{{ $size }} tco-type-{{ $type }}" style="--block-bg:{{ $bg }};--block-color:{{ $color }}">
     <div class="tco-block-inner tco-width-{{ $width }}">
         @if($type==='hero')
             <div class="tco-builder-hero {{ $media?'has-media':'' }}">

@@ -1,14 +1,17 @@
 @extends('admin.layout')
 @section('title','Edit Layout · '.$definition['title'])
+@section('body-class','builder-mode')
 @section('content')
 <link rel="stylesheet" href="{{ asset('assets/css/page-builder.css') }}">
-<div class="menu-page-heading native-editor-toolbar">
-    <div class="menu-editor-heading"><a class="menu-back-box" href="{{ route('admin.cms.index','pages') }}" aria-label="Kembali"><span class="menu-back-chevron" aria-hidden="true"></span></a><h1>Edit Layout · {{ $definition['title'] }}</h1></div>
+<div class="builder-toolbar native-editor-toolbar">
+    <div class="menu-editor-heading"><a class="menu-back-box" href="{{ route('admin.cms.index','pages') }}" aria-label="Kembali"><span class="menu-back-chevron" aria-hidden="true"></span></a><div class="builder-title"><span>Page Builder</span><h1>{{ $definition['title'] }}</h1></div></div>
+    @include('admin.pages.partials.preview-devices')
     <div class="native-toolbar-actions">
         <a class="menu-secondary-link" href="{{ $publicUrl }}" target="_blank" rel="noopener">Lihat halaman ↗</a>
         <button class="primary native-save" type="submit" form="builtin-editor">Simpan perubahan</button>
     </div>
 </div>
+@include('admin.pages.partials.panel-switch')
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
 @foreach($errors->all() as $error)<p class="error" role="alert">{{ $error }}</p>@endforeach
 @php
@@ -17,10 +20,10 @@
 @endphp
 <form id="builtin-editor" action="{{ route('admin.builtin.update',$key) }}" method="post" data-preview="{{ route('admin.builtin.preview',$key) }}">
     @csrf @method('PUT')
-    <div class="native-workbench">
-        <section class="panel native-inspector">
+    <div class="native-workbench builder-workbench">
+        <section class="panel builder-pane builder-outline" data-builder-pane="outline">
             <div class="native-outline">
-                <div class="native-pane-heading"><h2>Komponen</h2><span class="vehicle-status is-active">Terbit</span></div>
+                <div class="native-pane-heading"><h2>Komponen halaman</h2></div>
                 @if($key==='home')<p class="native-hint">Tarik pegangan untuk mengurutkan section.</p>@endif
                 <div id="builtin-sections" aria-label="Urutan komponen">
                     @foreach($order as $id)
@@ -40,6 +43,14 @@
                 </div>
                 <p class="native-sr-only" id="native-order-announcement" aria-live="polite"></p>
             </div>
+            <div class="builder-outline-foot"><a class="menu-secondary-link" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Media Library ↗</a></div>
+        </section>
+        <section class="panel native-preview builder-pane builder-canvas" data-builder-pane="canvas">
+            <div class="builder-canvas-head"><h2>Pratinjau</h2><p class="pb-preview-status" id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau">↻</button></div>
+            <div id="pb-preview-wrap" class="pb-preview-wrap native-preview-wrap"><iframe title="Pratinjau halaman bawaan" id="pb-preview-frame" sandbox="allow-scripts" referrerpolicy="same-origin"></iframe></div>
+        </section>
+        <section class="panel builder-pane builder-properties" data-builder-pane="properties">
+            <div class="builder-pane-heading"><h2>Properti</h2></div>
             <div class="native-properties">
                 <h2 id="native-properties-title" class="native-properties-heading">Pengaturan komponen</h2>
                 @foreach($definition['sections'] as $id=>$section)
@@ -92,13 +103,10 @@
             </div>
             <noscript><p class="error">Aktifkan JavaScript untuk mengatur urutan dan pratinjau.</p></noscript>
         </section>
-        <section class="panel native-preview">
-            <div class="native-pane-heading"><h2>Pratinjau</h2><div class="pb-preview-controls"><button type="button" class="secondary" id="pb-desktop" aria-pressed="true">Desktop</button><button type="button" class="secondary" id="pb-mobile" aria-pressed="false">Mobile</button><button type="button" class="menu-secondary-link" id="pb-refresh" title="Perbarui pratinjau">Perbarui</button></div></div>
-            <p class="pb-preview-status" id="pb-preview-status" role="status">Memuat pratinjau…</p>
-            <div id="pb-preview-wrap" class="pb-preview-wrap native-preview-wrap"><iframe title="Pratinjau halaman bawaan" id="pb-preview-frame" sandbox="allow-scripts" referrerpolicy="same-origin"></iframe></div>
-        </section>
+
     </div>
 </form>
+<script src="{{ asset('assets/js/admin-builder-shell.js') }}" defer></script>
 <script src="{{ asset('assets/js/admin-card-editor.js') }}" defer></script>
 <script src="{{ asset('assets/js/admin-builtin-page.js') }}" defer></script>
 @endsection

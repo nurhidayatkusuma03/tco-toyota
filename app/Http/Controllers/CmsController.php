@@ -86,7 +86,7 @@ class CmsController {
     public function previewPage(Request $request, PageBuilder $builder) {
         $data=$request->validate(['title'=>'nullable|string|max:255','blocks'=>'required|string|max:500000']);
         $page=(object)['title'=>$data['title']??'Pratinjau Halaman','template'=>'builder','media_id'=>null];
-        return response()->view('public.page',$builder->renderData($page,$builder->validateBlocks($data['blocks'])))->header('Cache-Control','no-store');
+        return response()->view('public.page',$builder->renderData($page,$builder->validateBlocks($data['blocks']))+['builderPreview'=>true])->header('Cache-Control','no-store');
     }
 
     public function index(string $kind) {

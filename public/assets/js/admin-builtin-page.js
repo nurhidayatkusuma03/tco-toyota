@@ -5,7 +5,7 @@
   const $=id=>document.getElementById(id), sections=$('builtin-sections'), frame=$('pb-preview-frame'), wrap=$('pb-preview-wrap'), status=$('pb-preview-status');
   const properties=form.querySelector('.native-properties'), panels=[...form.querySelectorAll('[data-panel]')];
   const rows=()=>[...sections.querySelectorAll('[data-section]')];
-  let timer,pending,desktop=true,selected,drag=null,previewReady=false;
+  let timer,pending,deviceWidth=1100,selected,drag=null,previewReady=false;
   const bounds={x:[-15,15],y:[-15,15],scale:[80,120]};
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,Math.round(n)));
   function send(type,data={}){if(previewReady)frame.contentWindow?.postMessage({type,...data},'*');}
@@ -42,7 +42,7 @@
       if(delta<0)sections.insertBefore(card,card.previousElementSibling);else sections.insertBefore(card.nextElementSibling,card);
       moved(card);return;
     }
-    const choice=e.target.closest('[data-select]');if(choice)select(choice.dataset.select);
+    const choice=e.target.closest('[data-select]');if(choice){select(choice.dataset.select);document.dispatchEvent(new Event('builder:properties'));}
   });
   function clearMarkers(){rows().forEach(r=>r.classList.remove('drop-before','drop-after'));}
   sections.addEventListener('pointerdown',e=>{
@@ -93,6 +93,7 @@
   $('native-reset-position')?.addEventListener('click',()=>setPosition({x:0,y:0,scale:100}));
   window.addEventListener('message',e=>{
     if(e.source!==frame.contentWindow||e.origin!=='null'||!e.data||typeof e.data!=='object')return;
+    if(e.data.type==='tco:select'&&panels.some(p=>p.dataset.panel===e.data.section)){select(e.data.section,{focus:false});return;}
     if(e.data.type==='tco:banner-drag'&&position()){
       if(selected!=='home')select('home',{focus:false});if(form.querySelector('[data-native-tab-panel=appearance]')?.hidden)selectTab('appearance');const current=position();
       setPosition({x:e.data.x,y:e.data.y,scale:current.scale},{broadcast:false,refresh:false});
@@ -115,17 +116,17 @@
   }
   frame.addEventListener('load',()=>{previewReady=true;focusPreview();const p=position();if(p)send('tco:banner-position',{position:p});});
   function size(){
-    const w=desktop?1100:390,availableWidth=Math.max(100,wrap.clientWidth-16),availableHeight=Math.max(120,wrap.clientHeight-16);
+    const w=deviceWidth,availableWidth=Math.max(100,wrap.clientWidth-16),availableHeight=Math.max(120,wrap.clientHeight-16);
     const scale=Math.min(1,availableWidth/w);
     frame.style.width=w+'px';frame.style.height=(availableHeight/scale)+'px';frame.style.transform='scale('+scale+')';
     frame.style.left='max(8px, calc((100% - '+w*scale+'px) / 2))';
   }
-  function device(value){desktop=value;$('pb-desktop').setAttribute('aria-pressed',String(value));$('pb-mobile').setAttribute('aria-pressed',String(!value));size();}
-  $('pb-desktop').addEventListener('click',()=>device(true));$('pb-mobile').addEventListener('click',()=>device(false));$('pb-refresh').addEventListener('click',preview);
+  function device(value){deviceWidth=value;for(const [id,width] of [['pb-desktop',1100],['pb-tablet',768],['pb-mobile',390]])$(id).setAttribute('aria-pressed',String(width===value));size();}
+  $('pb-desktop').addEventListener('click',()=>device(1100));$('pb-tablet').addEventListener('click',()=>device(768));$('pb-mobile').addEventListener('click',()=>device(390));$('pb-refresh').addEventListener('click',preview);
   window.addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(wrap);
   form.addEventListener('input',e=>{if(e.target.matches('[data-position]'))setPosition(position(),{refresh:false});else schedule();});
   form.addEventListener('change',e=>{if(!e.target.matches('[data-position]'))schedule();});
-  form.addEventListener('invalid',e=>{const panel=e.target.closest('[data-panel]');if(panel&&e.target===form.querySelector('input:invalid,textarea:invalid,select:invalid')){if(panel.hidden)select(panel.dataset.panel,{focus:false});const tab=e.target.closest('[data-native-tab-panel]');if(tab?.hidden)selectTab(tab.dataset.nativeTabPanel);}},true);
+  form.addEventListener('invalid',e=>{document.dispatchEvent(new Event('builder:properties'));const panel=e.target.closest('[data-panel]');if(panel&&e.target===form.querySelector('input:invalid,textarea:invalid,select:invalid')){if(panel.hidden)select(panel.dataset.panel,{focus:false});const tab=e.target.closest('[data-native-tab-panel]');if(tab?.hidden)selectTab(tab.dataset.nativeTabPanel);}},true);
   const syncHash=()=>{const id=location.hash.replace(/^#native-/,'');if(panels.some(p=>p.dataset.panel===id))select(id);};
   window.addEventListener('hashchange',syncHash);
   sync();selectTab('content');select(rows()[0]?.dataset.section,{focus:false});syncHash();size();preview();
