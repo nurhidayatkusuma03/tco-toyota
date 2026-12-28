@@ -1,31 +1,65 @@
 @extends('admin.layout')
 @section('title','Manajemen Halaman')
 @section('content')
-<div class="menu-page-heading"><h1>Manajemen Halaman</h1><a class="vehicle-button" href="{{ route('admin.cms.page.create') }}">+ Tambah Halaman</a></div>
+<div class="menu-page-heading page-list-heading">
+    <h1>Manajemen Halaman</h1>
+    <a class="vehicle-button page-add-button" href="{{ route('admin.cms.page.create') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah Halaman</a>
+</div>
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
 @foreach($errors->all() as $error)<p class="error" role="alert">{{ $error }}</p>@endforeach
-<section class="panel menu-list-panel">
-    <h2>Daftar Halaman</h2>
-    <div class="table-scroll"><table class="menu-table">
-        <thead><tr><th>Nama Halaman</th><th>URL</th><th>Tipe</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-        @foreach(\App\Support\BuiltinPages::PAGES as $key=>$definition)
-            @if($key==='home')
-                @foreach($definition['sections'] as $section=>$spec)
-                <tr><td><strong>{{ $section==='home'?'Home':$spec['label'] }}</strong></td><td>{{ '/#'.$section }}</td><td>{{ $section==='home'?'Bawaan':'Bagian Home' }}</td><td><span class="vehicle-status is-active">Terbit</span></td><td><div class="menu-row-actions"><a class="menu-edit-link" href="{{ route('admin.builtin.edit',$key) }}#native-{{ $section }}">Edit layout</a><a class="menu-edit-link" href="{{ route('public.home') }}#{{ $section }}" target="_blank" rel="noopener">Lihat ↗</a></div></td></tr>
-                @endforeach
-            @else
-                <tr><td><strong>{{ $definition['title'] }}</strong></td><td>{{ $definition['path'] }}</td><td>Dinamis</td><td><span class="vehicle-status is-active">Terbit</span></td><td><a class="menu-edit-link" href="{{ route('admin.builtin.edit',$key) }}">Edit layout</a></td></tr>
-            @endif
-        @endforeach
-        @foreach($items as $item)
-            @php($published=$item->published_at && !\Illuminate\Support\Carbon::parse($item->published_at)->isFuture())
-            <tr><td><strong>{{ $item->title }}</strong></td><td>{{ '/pages/'.$item->slug }}</td><td>Custom</td><td><span class="vehicle-status {{ $published?'is-active':'' }}">{{ $published?'Terbit':'Draft' }}</span></td><td><div class="menu-row-actions">
-                <a class="menu-edit-link" href="{{ route('admin.cms.edit',['pages',$item->id]) }}">Edit</a>
-                @if($published)<a class="menu-edit-link" href="{{ route('public.page',$item->slug) }}" target="_blank" rel="noopener">Lihat ↗</a>@endif
-                <form action="{{ route('admin.cms.destroy',['pages',$item->id]) }}" method="post" onsubmit="return confirm('Hapus halaman ini?')">@csrf @method('DELETE')<button class="menu-delete-button">Hapus</button></form>
-            </div></td></tr>
-        @endforeach
-        </tbody></table>
+@php
+    $rows=[];
+    foreach (\App\Support\BuiltinPages::PAGES as $key=>$definition) {
+        if ($key==='home') {
+            foreach ($definition['sections'] as $section=>$spec) {
+                $rows[]=['name'=>$section==='home'?'Home':$spec['label'],'url'=>'/#'.$section,
+                    'type'=>$section==='home'?'Bawaan':'Bagian Home','published'=>true,
+                    'edit'=>route('admin.builtin.edit',$key).'#native-'.$section,
+                    'view'=>route('public.home').'#'.$section,'delete'=>null];
+            }
+        } else {
+            $rows[]=['name'=>$definition['title'],'url'=>$definition['path'],'type'=>'Dinamis','published'=>true,
+                'edit'=>route('admin.builtin.edit',$key),'view'=>null,'delete'=>null];
+        }
+    }
+    foreach ($items as $item) {
+        $published=$item->published_at && !\Illuminate\Support\Carbon::parse($item->published_at)->isFuture();
+        $rows[]=['name'=>$item->title,'url'=>'/pages/'.$item->slug,'type'=>'Custom','published'=>$published,
+            'edit'=>route('admin.cms.edit',['pages',$item->id]),
+            'view'=>$published?route('public.page',$item->slug):null,
+            'delete'=>route('admin.cms.destroy',['pages',$item->id])];
+    }
+@endphp
+<section class="panel page-list-panel" aria-label="Daftar Halaman">
+    <div class="table-scroll page-table-scroll" tabindex="0" role="region" aria-label="Tabel daftar halaman">
+        <table class="page-list-table">
+            <colgroup><col class="page-col-name"><col class="page-col-url"><col class="page-col-type"><col class="page-col-status"><col class="page-col-actions"></colgroup>
+            <thead><tr><th scope="col">Nama Halaman</th><th scope="col">URL</th><th scope="col">Tipe</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
+            <tbody>
+            @foreach($rows as $row)
+                <tr>
+                    <td class="page-name-cell"><strong>{{ $row['name'] }}</strong></td>
+                    <td class="page-url-cell">{{ $row['url'] }}</td>
+                    <td class="page-type-cell">{{ $row['type'] }}</td>
+                    <td><span class="page-state {{ $row['published']?'is-published':'is-draft' }}"><span aria-hidden="true" class="page-state-dot"></span>{{ $row['published']?'Terbit':'Draft' }}</span></td>
+                    <td>
+                        <div class="page-row-actions">
+                            <a class="page-action-icon" href="{{ $row['edit'] }}" title="Edit layout" aria-label="Edit layout {{ $row['name'] }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg></a>
+                            @if($row['view'])
+                                <a class="page-action-icon" href="{{ $row['view'] }}" target="_blank" rel="noopener" title="Lihat halaman" aria-label="Lihat halaman {{ $row['name'] }} (tab baru)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg></a>
+                            @endif
+                            @if($row['delete'])
+                                <form action="{{ $row['delete'] }}" method="post" onsubmit="return confirm('Hapus halaman ini?')">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="page-action-icon page-action-delete" title="Hapus halaman" aria-label="Hapus halaman {{ $row['name'] }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6M14 10v6"/></svg></button>
+                                </form>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
     </div>
     @if($items->hasPages())<div class="pagination">@if($items->previousPageUrl())<a href="{{ $items->previousPageUrl() }}">Sebelumnya</a>@endif <span>{{ $items->currentPage() }} / {{ $items->lastPage() }}</span> @if($items->nextPageUrl())<a href="{{ $items->nextPageUrl() }}">Berikutnya</a>@endif</div>@endif
 </section>
