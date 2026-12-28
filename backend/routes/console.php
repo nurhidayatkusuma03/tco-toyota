@@ -26,3 +26,8 @@ Artisan::command('tco:import-accessories', function () {
     $this->info($result['created'].' aksesori diimpor; '.$result['skipped'].' sudah terdaftar; '.$result['unmapped'].' belum dapat dipetakan.');
     return $result['unmapped'] > 0 ? 1 : 0;
 })->purpose('Import TCO dan aksesori tanpa menimpa data admin');
+
+Artisan::command('tco:import-merchandise', function () {
+    $result = app(\App\Support\MerchandiseCatalogImporter::class)->import(fn ($message) => $this->warn($message));
+    $this->info($result['groups'].' grup baru; '.$result['created'].' produk diimpor; '.$result['skipped'].' produk sudah terdaftar.');
+})->purpose('Import katalog GR Merchandise tanpa menimpa data admin');

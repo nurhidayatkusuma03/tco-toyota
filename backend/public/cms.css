@@ -31,3 +31,5 @@
 .accessory-section-title{margin-top:24px!important;padding-top:20px;border-top:1px solid #e1e7e2}
 .accessory-position{display:grid;grid-template-columns:minmax(60px,1fr) repeat(2,minmax(0,1fr));align-items:center;gap:10px}
 .accessory-details{margin-top:18px}.accessory-details summary{cursor:pointer;font-weight:600;color:#235d42;overflow-wrap:anywhere}
+
+.merch-link{border-radius:9px;padding:11px 18px;font-weight:600;text-decoration:none;color:#23412e!important}

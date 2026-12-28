@@ -135,6 +135,10 @@ class MediaController
             if (DB::table('accessories')->where('media_id', $id)->exists() || DB::table('accessory_images')->where('media_id', $id)->exists()) {
                 throw ValidationException::withMessages(['media' => 'Gambar masih digunakan oleh aksesori. Lepaskan gambar terlebih dahulu.']);
             }
+            if (DB::table('merchandise_products')->where('media_id',$id)->exists() ||
+                DB::table('merchandise_groups')->where(fn ($q)=>$q->where('media_id',$id)->orWhere('model_media_id',$id))->exists()) {
+                throw ValidationException::withMessages(['media'=>'Gambar masih digunakan oleh merchandise. Lepaskan gambar terlebih dahulu.']);
+            }
             DB::table('media')->where('id', $id)->delete();
             return $item->path;
         });

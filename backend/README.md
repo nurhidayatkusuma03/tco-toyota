@@ -75,3 +75,29 @@ Buka `/admin/accessories` untuk menambah/edit/hapus aksesori, filter model dan j
 - Periksa kartu Premium Horn Agya: total 3 komponen bukan harga paket resmi; harga masing-masing komponen disimpan terpisah.
 - Hapus foto yang masih terpakai dan warna/unit yang masih terhubung aksesori; pastikan ditolak. Hapus aksesori uji dan pastikan media tetap tersedia.
 - Pastikan guest tidak dapat membuka atau menjalankan aksi pengelolaan aksesori; katalog statis tetap tidak berubah.
+
+
+## GR Merchandise
+
+Pastikan koneksi database backend mengarah ke database TCO (`tco_toyota`), bukan database Fleet HK atau KPI BP. Dari direktori `backend/` jalankan:
+
+```sh
+php artisan migrate
+php artisan tco:import-merchandise
+php artisan optimize:clear
+```
+
+Impor snapshot GR Apparel & Merchandise Catalog yang sudah digunakan frontend: 9 grup (Apparel dan Gears), 38 produk, 114 Part Number. Warna, spesifikasi, harga katalog, foto grup/model dan foto produk dipertahankan. Empat produk tidak memiliki foto dan empat tidak memiliki Part Number pada sumber; informasi yang tidak tersedia tetap kosong. Harga spesifik varian belum tersedia pada sumber dan tidak dihitung otomatis. Foto disalin melalui Media Library jika file lokal tersedia dan memenuhi batas validasi; jika tidak, importer memberi warning. Impor ulang melewati produk berdasarkan identitas sumber yang tetap meskipun nama atau grup produk diedit.
+
+Buka `/admin/merchandise` untuk daftar produk, filter, pencarian nama/Part Number, edit grup, harga, warna, material, foto dan SKU ukuran/warna/tunggal. Grup dengan produk dan media yang masih terpakai tidak dapat dihapus. Produk yang dihapus tidak menghapus media asli. Status efektif produk aktif jika produk dan grup sama-sama aktif. Katalog statis customer belum terhubung ke database.
+
+### Uji penerimaan Merchandise
+
+- Impor awal dan cocokkan jumlah 9 grup, 38 produk, 114 SKU; ulangi untuk memeriksa tidak ada duplikasi atau harga admin tertimpa.
+- Cari SKU ukuran pakaian dan SKU warna tumbler; pastikan produk induk ditemukan.
+- Edit harga, foto, grup, material, status, dan warna; pastikan perubahan tersimpan. Coba harga negatif dan SKU warna yang tidak tersedia; pastikan ditolak.
+- Tambah SKU ukuran/warna, hapus SKU uji; label per jenis harus unik pada produk.
+- Nonaktifkan grup dan pastikan status efektif produk nonaktif. Penghapusan grup berisi produk dan media terpakai harus ditolak.
+- Pastikan guest tidak dapat mengakses route admin dan frontend statis tetap utuh.
+
+Untuk setup lokal baru, `.env.example` memuat cookie session unik TCO dan durasi 480 menit. File `.env` lokal yang sudah ada tidak otomatis berubah oleh git pull.
