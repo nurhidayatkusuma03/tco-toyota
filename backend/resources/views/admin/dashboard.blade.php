@@ -1,5 +1,5 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | TCO Toyota</title><link rel="stylesheet" href="{{ asset('admin.css') }}"></head>
-<body class="admin-page"><aside><div class="brand">TCO <span>TOYOTA</span></div><nav aria-label="Admin"><a class="active" href="{{ route('admin.dashboard') }}">Dashboard</a>
-@foreach (['Website'=>['Manajemen Menu','Manajemen Halaman','Media Library'],'Katalog'=>['Unit Kendaraan','TCO & Aksesori','Merchandise','Ban'],'Sistem'=>auth()->user()->role === 'super_admin' ? ['Manajemen User','Activity Log'] : []] as $group=>$items)
-@if(count($items))<h2>{{ $group }}</h2>@foreach($items as $item)<span class="nav-disabled" aria-disabled="true">{{ $item }}</span>@endforeach @endif
-@endforeach</nav></aside><main class="workspace"><header><div><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role === 'super_admin' ? 'Super Admin' : 'Admin Toyota' }}</small></div><form method="post" action="{{ route('logout') }}">@csrf<button class="secondary">Keluar</button></form></header><section class="content"><h1>Dashboard</h1><p class="muted">Selamat datang, {{ auth()->user()->name }}.</p><div class="tiles">@foreach(['Unit Kendaraan','TCO & Aksesori','Merchandise','Ban'] as $label)<article><h3>{{ $label }}</h3><strong>—</strong></article>@endforeach</div></section></main></body></html>
+@extends('admin.layout')
+@section('title','Dashboard')
+@section('content')
+<h1>Dashboard</h1><p class="muted">Selamat datang, {{ auth()->user()->name }}.</p><div class="tiles">@foreach(['Unit Kendaraan','TCO & Aksesori','Merchandise','Ban'] as $label)<article><h3>{{ $label }}</h3><strong>—</strong></article>@endforeach</div>
+@endsection
