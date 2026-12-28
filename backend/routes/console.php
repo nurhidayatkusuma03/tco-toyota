@@ -5,11 +5,12 @@ use Illuminate\Support\Facades\Validator;
 Artisan::command('tco:create-admin', function () {
     $name = $this->ask('Nama');
     $email = $this->ask('Email');
-    $password = $this->secret('Password (minimal 12 karakter)');
+    $minLength = app()->environment('local') ? 5 : 12;
+    $password = $this->secret('Password (minimal '.$minLength.' karakter)');
     $confirmation = $this->secret('Ulangi password');
     $role = $this->choice('Role', ['super_admin','admin'], 0);
     $validator = Validator::make(['name'=>$name,'email'=>$email,'password'=>$password,'password_confirmation'=>$confirmation], [
-        'name'=>'required|string|max:255','email'=>'required|email|max:255|unique:users,email','password'=>'required|string|min:12|confirmed'
+        'name'=>'required|string|max:255','email'=>'required|email|max:255|unique:users,email','password'=>'required|string|min:'.$minLength.'|confirmed'
     ]);
     if ($validator->fails()) { foreach ($validator->errors()->all() as $error) $this->error($error); return 1; }
     User::create(['name'=>$name,'email'=>$email,'password'=>$password,'role'=>$role]);
