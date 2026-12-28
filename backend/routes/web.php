@@ -1,12 +1,15 @@
 <?php
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\CmsController;
+use App\Http\Controllers\MediaController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 Route::get('/', fn () => redirect()->route('admin.dashboard'));
+Route::get('/media/{id}', [MediaController::class, 'show'])->whereNumber('id')->name('public.media');
 Route::get('/pages/{slug}',function(string $slug){
     $page=DB::table('pages')->where('slug',$slug)->where('published_at','<=',now())->first(); abort_unless($page,404);
-    return view('public.page',compact('page'));
+    $mediaAlt=$page->media_id ? DB::table('media')->where('id',$page->media_id)->value('alt_text') : null;
+    return view('public.page',compact('page','mediaAlt'));
 })->name('public.page');
 Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [AdminAuthController::class,'show'])->name('login');
@@ -16,6 +19,11 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::post('/logout', [AdminAuthController::class,'logout'])->name('logout');
     Route::middleware(\App\Http\Middleware\EnsureAdmin::class)->group(function(){
         Route::get('/',fn()=>view('admin.dashboard'))->name('admin.dashboard');
+        Route::get('/media', [MediaController::class, 'index'])->name('admin.media.index');
+        Route::get('/media/{id}/edit', [MediaController::class, 'index'])->whereNumber('id')->name('admin.media.edit');
+        Route::post('/media', [MediaController::class, 'store'])->name('admin.media.store');
+        Route::put('/media/{id}', [MediaController::class, 'update'])->whereNumber('id')->name('admin.media.update');
+        Route::delete('/media/{id}', [MediaController::class, 'destroy'])->whereNumber('id')->name('admin.media.destroy');
         Route::get('/cms/{kind}',[CmsController::class,'index'])->whereIn('kind',['menus','pages'])->name('admin.cms.index');
         Route::get('/cms/{kind}/{id}/edit',[CmsController::class,'edit'])->whereIn('kind',['menus','pages'])->whereNumber('id')->name('admin.cms.edit');
         Route::post('/cms/{kind}',[CmsController::class,'save'])->whereIn('kind',['menus','pages'])->name('admin.cms.store');

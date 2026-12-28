@@ -6,16 +6,17 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 class CmsController {
     public function index(string $kind) {
-        return view('admin.cms', ['kind'=>$kind,'items'=>DB::table($kind)->orderBy($kind==='menus'?'sort_order':'id')->paginate(20),'pages'=>DB::table('pages')->orderBy('title')->get(),'parents'=>DB::table('menus')->whereNull('parent_id')->orderBy('label')->get(),'editing'=>null]);
+        return view('admin.cms', ['kind'=>$kind,'items'=>DB::table($kind)->orderBy($kind==='menus'?'sort_order':'id')->paginate(20),'pages'=>DB::table('pages')->orderBy('title')->get(),'parents'=>DB::table('menus')->whereNull('parent_id')->orderBy('label')->get(),'media'=>$kind==='pages'?DB::table('media')->orderBy('name')->get(['id','name','category']):collect(),'editing'=>null]);
     }
     public function edit(string $kind, int $id) {
         $item=DB::table($kind)->find($id); abort_unless($item,404);
-        return view('admin.cms',['kind'=>$kind,'items'=>DB::table($kind)->orderBy($kind==='menus'?'sort_order':'id')->paginate(20),'pages'=>DB::table('pages')->orderBy('title')->get(),'parents'=>DB::table('menus')->whereNull('parent_id')->where('id','!=',$id)->orderBy('label')->get(),'editing'=>$item]);
+        return view('admin.cms',['kind'=>$kind,'items'=>DB::table($kind)->orderBy($kind==='menus'?'sort_order':'id')->paginate(20),'pages'=>DB::table('pages')->orderBy('title')->get(),'parents'=>DB::table('menus')->whereNull('parent_id')->where('id','!=',$id)->orderBy('label')->get(),'media'=>$kind==='pages'?DB::table('media')->orderBy('name')->get(['id','name','category']):collect(),'editing'=>$item]);
     }
     public function save(Request $request,string $kind, ?int $id=null) {
         if($id!==null) abort_unless(DB::table($kind)->find($id),404);
         if($kind==='pages') {
-            $data=$request->validate(['title'=>'required|string|max:255','slug'=>['required','max:255','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',Rule::unique('pages','slug')->ignore($id)],'body'=>'nullable|string|max:50000','published'=>'nullable|boolean']);
+            $data=$request->validate(['title'=>'required|string|max:255','slug'=>['required','max:255','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',Rule::unique('pages','slug')->ignore($id)],'body'=>'nullable|string|max:50000','media_id'=>'nullable|integer|exists:media,id','published'=>'nullable|boolean']);
+            $data['media_id']=$data['media_id']??null;
             $data['sections']=json_encode([['type'=>'text','body'=>$data['body']??'']],JSON_THROW_ON_ERROR);
             $data['published_at']=$request->boolean('published')?now():null;
             unset($data['body'],$data['published']);

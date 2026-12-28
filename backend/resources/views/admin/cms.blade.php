@@ -16,6 +16,9 @@
 @else
 <label>Judul<input name="title" required value="{{ old('title',$editing->title??'') }}"></label>
 <label>Slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ old('slug',$editing->slug??'') }}"></label>
+<label>Gambar halaman<select name="media_id"><option value="">Tanpa gambar</option>@foreach($media as $image)<option value="{{ $image->id }}" @selected(old('media_id',$editing->media_id??null)==$image->id)>{{ $image->name }} ({{ $image->category }})</option>@endforeach</select></label>
+@if(!empty($editing->media_id))<img src="{{ route('public.media',$editing->media_id) }}" alt="" style="max-width:100%;max-height:160px;object-fit:contain">@endif
+<a class="cancel" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Buka Media Library</a>
 <label>Konten<textarea name="body" rows="8">{{ old('body',json_decode($editing->sections??'[]',true)[0]['body']??'') }}</textarea></label>
 <input type="hidden" name="published" value="0"><label class="check"><input type="checkbox" name="published" value="1" @checked(old('published',!empty($editing->published_at)))> Publikasikan</label>
 @endif
