@@ -52,7 +52,7 @@
             <p class="muted media-empty">Belum ada gambar yang sesuai.</p>
         @endforelse
     </div>
-    @if($items->hasPages())<div class="pagination media-pagination">@if($items->previousPageUrl())<a href="{{ $items->previousPageUrl() }}">Sebelumnya</a>@endif <span>{{ $items->currentPage() }} / {{ $items->lastPage() }}</span> @if($items->nextPageUrl())<a href="{{ $items->nextPageUrl() }}">Berikutnya</a>@endif</div>@endif
+    @include('admin.partials.pagination')
 </section>
 <dialog class="media-dialog" id="media-upload-dialog" aria-labelledby="media-upload-title">
     <div class="media-dialog-head"><h2 id="media-upload-title">Unggah gambar</h2><button type="button" class="media-dialog-close" data-dialog-close aria-label="Tutup">×</button></div>

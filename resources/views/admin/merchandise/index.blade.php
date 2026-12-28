@@ -24,6 +24,6 @@
         </tr>
         @empty<tr><td colspan="6">Belum ada produk yang sesuai.</td></tr>@endforelse
     </tbody></table></div>
-    <div class="pagination">@if($items->previousPageUrl())<a href="{{ $items->previousPageUrl() }}">Sebelumnya</a>@endif <span>{{ $items->currentPage() }} / {{ $items->lastPage() }}</span> @if($items->nextPageUrl())<a href="{{ $items->nextPageUrl() }}">Berikutnya</a>@endif</div>
+    @include('admin.partials.pagination')
 </section>
 @endsection

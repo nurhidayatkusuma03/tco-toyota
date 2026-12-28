@@ -19,6 +19,6 @@
         <tr><td colspan="5">Belum ada unit yang sesuai. Tambahkan unit untuk mengisi katalog.</td></tr>
     @endforelse
     </tbody></table></div>
-    <div class="pagination">@if($items->previousPageUrl())<a href="{{ $items->previousPageUrl() }}">Sebelumnya</a>@endif <span>{{ $items->currentPage() }} / {{ $items->lastPage() }}</span> @if($items->nextPageUrl())<a href="{{ $items->nextPageUrl() }}">Berikutnya</a>@endif</div>
+    @include('admin.partials.pagination')
 </section>
 @endsection

@@ -232,5 +232,17 @@ $mediaController->bulkDestroy($make(['ids'=>[$b['id']]]));
 check(!DB::table('media')->where('id',$b['id'])->exists() && !Storage::disk('local')->exists($paths[$b['id']]),'unused media deleted from database and storage');
 $gallery=$call('/admin/media')->getContent();
 check(str_contains($gallery,'inline-a') && str_contains($gallery,'Digunakan') && str_contains($gallery,'media-upload-dialog'),'library lists usage and upload dialog');
+// Shared numbered pagination: active, disabled endpoints, preserved filter URLs.
+check(str_contains($gallery,'class="admin-pagination"') && str_contains($gallery,'aria-current="page" aria-label="Halaman 1"') && str_contains($gallery,'aria-label="Halaman sebelumnya" aria-disabled="true"') && str_contains($gallery,'rel="next"'), 'media pagination renders numbered boxes and disabled previous chevron');
+$largestCategory=DB::table('media')->select('category',DB::raw('COUNT(*) as total'))->groupBy('category')->orderByDesc('total')->first();
+$lastPage=(int)ceil($largestCategory->total/24);
+check($lastPage>1,'media pagination has multiple filtered pages');
+$filteredGallery=$call('/admin/media?category='.$largestCategory->category.'&page='.$lastPage)->getContent();
+check(str_contains($filteredGallery,'aria-current="page" aria-label="Halaman '.$lastPage.'"') && str_contains($filteredGallery,'category='.$largestCategory->category.'&amp;page=') && str_contains($filteredGallery,'rel="prev"') && str_contains($filteredGallery,'aria-label="Halaman berikutnya" aria-disabled="true"'), 'filtered last media page keeps category and disables next chevron');
+$accessoryList=$call('/admin/accessories')->getContent();
+check(str_contains($accessoryList,'class="admin-pagination"'),'accessory list uses shared numbered pagination');
+$largePaginator=new \Illuminate\Pagination\LengthAwarePaginator([], 1000, 20, 25, ['path'=>'/admin/media']);
+$largePagination=view('admin.partials.pagination',['items'=>$largePaginator])->render();
+check(substr_count($largePagination,'class="pagination-gap"')===2 && str_contains($largePagination,'aria-current="page" aria-label="Halaman 25"'),'large pagination keeps compact window with first and last page');
 $nativeEditor=$call('/admin/cms/builtin/home/edit')->getContent();
 check(str_contains($nativeEditor,'data-media-upload') && str_contains($nativeEditor,'data-media-pick'),'native builder has shared image picker');

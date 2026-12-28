@@ -61,6 +61,6 @@
             </tbody>
         </table>
     </div>
-    @if($items->hasPages())<div class="pagination">@if($items->previousPageUrl())<a href="{{ $items->previousPageUrl() }}">Sebelumnya</a>@endif <span>{{ $items->currentPage() }} / {{ $items->lastPage() }}</span> @if($items->nextPageUrl())<a href="{{ $items->nextPageUrl() }}">Berikutnya</a>@endif</div>@endif
+    @include('admin.partials.pagination')
 </section>
 @endsection
