@@ -64,6 +64,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::post('/merchandise/{id}/skus',[MerchandiseController::class,'saveSku'])->whereNumber('id')->name('admin.merchandise.skus.store');
         Route::put('/merchandise/{id}/skus/{skuId}',[MerchandiseController::class,'saveSku'])->whereNumber(['id','skuId'])->name('admin.merchandise.skus.update');
         Route::delete('/merchandise/{id}/skus/{skuId}',[MerchandiseController::class,'destroySku'])->whereNumber(['id','skuId'])->name('admin.merchandise.skus.destroy');
+        Route::get('/cms/menus/create',[CmsController::class,'createMenu'])->name('admin.cms.menu.create');
+        Route::post('/cms/menus/{id}/move',[CmsController::class,'moveMenu'])->whereNumber('id')->name('admin.cms.menu.move');
+        Route::post('/cms/menus/{id}/status',[CmsController::class,'toggleMenu'])->whereNumber('id')->name('admin.cms.menu.status');
         Route::get('/cms/{kind}',[CmsController::class,'index'])->whereIn('kind',['menus','pages'])->name('admin.cms.index');
         Route::get('/cms/{kind}/{id}/edit',[CmsController::class,'edit'])->whereIn('kind',['menus','pages'])->whereNumber('id')->name('admin.cms.edit');
         Route::post('/cms/{kind}',[CmsController::class,'save'])->whereIn('kind',['menus','pages'])->name('admin.cms.store');

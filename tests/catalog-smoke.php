@@ -64,3 +64,45 @@ check($catalog->unit('agya')===null && count($catalog->vehicles())===16, 'inacti
 check($call('/catalog/units/agya')->getStatusCode()===404, 'inactive vehicle endpoint returns 404');
 check($call('/admin')->getStatusCode()===302, 'admin still requires login');
 echo 'Import warnings (existing missing fixture images): '.count($missing).PHP_EOL;
+
+// CMS menu workflow: real database mutations on the isolated test connection.
+$cms = app(\App\Http\Controllers\CmsController::class);
+$make = fn (array $data) => Request::create('/admin/cms/menus','POST',$data);
+$saveMenu = fn (array $data, ?int $id=null) => $cms->save($make($data+['is_active'=>'1']),'menus',$id);
+$saveMenu(['label'=>'Panduan','destination'=>'section:#home']);
+$id = DB::table('menus')->where('label','Panduan')->value('id');
+$item = DB::table('menus')->find($id);
+check($item->url==='#home' && $item->page_id===null && (int)$item->sort_order===50, 'menu destination and automatic append');
+$saveMenu(['label'=>'Panduan Baru','destination'=>'section:#katalog'],$id);
+check((int)DB::table('menus')->where('id',$id)->value('sort_order')===50, 'editing preserves menu order');
+$cms->moveMenu($make(['direction'=>'up']),$id);
+check(collect($catalog->menus())->pluck('label')->all()===['Home','Aksesori Toyota','Merchandise','Panduan Baru','Hubungi Kami'], 'reordering reflected in public navigation');
+$pageId=DB::table('pages')->insertGetId(['title'=>'Ban','slug'=>'ban','template'=>'content','created_at'=>now(),'updated_at'=>now()]);
+$saveMenu(['label'=>'Ban','destination'=>'page:'.$pageId,'parent_id'=>$id]);
+$child=DB::table('menus')->where('label','Ban')->first();
+check((int)$child->parent_id===(int)$id && (int)$child->page_id===(int)$pageId && $child->url===null, 'submenu links to CMS page without manual URL');
+check(collect($catalog->menus())->firstWhere('label','Panduan Baru')['children']===[], 'draft menu target hidden');
+DB::table('pages')->where('id',$pageId)->update(['published_at'=>now()->subMinute()]);
+check(count(collect($catalog->menus())->firstWhere('label','Panduan Baru')['children'])===1, 'published child menu visible');
+$saveMenu(['label'=>'Tautan','destination'=>'custom','custom_url'=>'https://example.com','parent_id'=>$id]);
+$custom=DB::table('menus')->where('label','Tautan')->first();
+$cms->moveMenu($make(['direction'=>'up']),$custom->id);
+check((int)DB::table('menus')->where('id',$custom->id)->value('sort_order')===10 && (int)DB::table('menus')->where('id',$id)->value('sort_order')===40, 'submenu ordering independent from root');
+$cms->toggleMenu($make(['is_active'=>'0']),$id);
+check(!collect($catalog->menus())->contains('label','Panduan Baru'), 'disabled parent hides descendants');
+$cms->toggleMenu($make(['is_active'=>'1']),$id);
+foreach ([
+    ['label'=>'Invalid','destination'=>'custom','custom_url'=>'javascript:alert(1)'],
+    ['label'=>'Invalid','destination'=>'section:#missing'],
+    ['label'=>'Invalid','destination'=>'section:#home','parent_id'=>$child->id],
+] as $invalid) {
+    $rejected=false;
+    try { $saveMenu($invalid); } catch (\Illuminate\Validation\ValidationException $e) { $rejected=true; }
+    check($rejected,'invalid destination or hierarchy refused');
+}
+check($call('/admin/cms/menus')->getStatusCode()===302, 'menu manager requires authentication');
+$user=\App\Models\User::create(['name'=>'Test Admin','email'=>'menu-test@example.test','password'=>'test12345','role'=>'admin']);
+\Illuminate\Support\Facades\Auth::guard('web')->setUser($user);
+foreach (['/admin/cms/menus','/admin/cms/menus/create','/admin/cms/menus/'.$id.'/edit','/admin/cms/pages'] as $path) {
+    check($call($path)->getStatusCode()===200,'admin GET '.$path);
+}
