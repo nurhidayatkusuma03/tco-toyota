@@ -1,0 +1,12 @@
+/vendor/
+/.env
+/.env.*
+!/.env.example
+/storage/logs/*.log
+/bootstrap/cache/*.php
+/public/storage
+/storage/app/
+
+# Old local layout after updating an existing Laragon installation.
+# No tracked application files remain here.
+/backend/

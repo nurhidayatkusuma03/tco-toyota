@@ -1,9 +1,9 @@
 # Laravel TCO Toyota
 
-PHP 8.2+, Composer, MySQL, Apache dengan mod_rewrite. Public document root: `backend/public`. Jangan sajikan folder aplikasi atau database/assets melalui web server.
+PHP 8.2+, Composer, MySQL, Apache dengan mod_rewrite. Public document root: `public`. Jangan sajikan folder aplikasi atau database/assets melalui web server.
 
 ## Instalasi baru saja
-Salin .env.example menjadi .env, buat database MySQL tco_toyota, sesuaikan APP_URL dan koneksi MySQL. Dari backend:
+Salin .env.example menjadi .env, buat database MySQL tco_toyota, sesuaikan APP_URL dan koneksi MySQL. Dari root repository:
 ```sh
 composer install
 php artisan key:generate

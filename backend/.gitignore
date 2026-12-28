@@ -1,8 +1,0 @@
-/vendor/
-/.env
-/.env.*
-!/.env.example
-/storage/logs/*.log
-/bootstrap/cache/*.php
-/public/storage
-/storage/app/

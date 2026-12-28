@@ -6,14 +6,14 @@ Basis: 32f6fee. File sumber import tidak terekspos melalui web. Aset kandidat ti
 222 file (termasuk 4 branding); 210 path fixture tersedia.
 
 ## Kandidat dipertahankan
-- `backend/database/assets/vehicles/raize/parts/PC5560K006A1.png`
-- `backend/database/assets/vehicles/raize/parts/PC5560K008A1.png`
-- `backend/database/assets/vehicles/raize/parts/PC5560K009A1.png`
-- `backend/database/assets/vehicles/raize/parts/PC5560K00AA1.png`
-- `backend/database/assets/zenix-black.webp`
-- `backend/database/assets/zenix-gray.webp`
-- `backend/database/assets/zenix-silver.webp`
-- `backend/database/assets/zenix-white.webp`
+- `database/assets/vehicles/raize/parts/PC5560K006A1.png`
+- `database/assets/vehicles/raize/parts/PC5560K008A1.png`
+- `database/assets/vehicles/raize/parts/PC5560K009A1.png`
+- `database/assets/vehicles/raize/parts/PC5560K00AA1.png`
+- `database/assets/zenix-black.webp`
+- `database/assets/zenix-gray.webp`
+- `database/assets/zenix-silver.webp`
+- `database/assets/zenix-white.webp`
 
 ## Referensi gambar belum tersedia di HEAD awal (setelah koreksi dua nama dengan case berbeda)
 - `assets/vehicles/agya/parts/gr-side-skirt-black.png`
