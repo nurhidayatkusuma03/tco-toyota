@@ -5,15 +5,15 @@
   const $=id=>document.getElementById(id), sections=$('builtin-sections'), frame=$('pb-preview-frame'), wrap=$('pb-preview-wrap'), status=$('pb-preview-status');
   const properties=form.querySelector('.native-properties'), panels=[...form.querySelectorAll('[data-panel]')];
   const rows=()=>[...sections.querySelectorAll('[data-section]')];
-  let timer,pending,deviceWidth=1100,selected,drag=null,previewReady=false;
+  let timer,pending,deviceWidth=1100,selected,selectedCard=null,drag=null,previewReady=false;
   const bounds={x:[-15,15],y:[-15,15],scale:[80,120]};
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,Math.round(n)));
   function send(type,data={}){if(previewReady)frame.contentWindow?.postMessage({type,...data},'*');}
-  function focusPreview(){if(selected)send('tco:focus',{section:selected});}
-  function select(id,{focus=true}={}){
+  function focusPreview(){if(selected)send('tco:focus',{section:selected,card:selectedCard});}
+  function select(id,{focus=true,card=null}={}){
     const panel=panels.find(p=>p.dataset.panel===id);
     if(!panel)return;
-    selected=id;
+    selected=id;selectedCard=card;
     rows().forEach(row=>{const active=row.dataset.section===id;row.classList.toggle('is-selected',active);row.querySelector('[data-select]').setAttribute('aria-pressed',String(active));});
     panels.forEach(p=>{p.hidden=p!==panel;});
     $('native-properties-title').textContent=panel.dataset.label;
@@ -93,6 +93,14 @@
   $('native-reset-position')?.addEventListener('click',()=>setPosition({x:0,y:0,scale:100}));
   window.addEventListener('message',e=>{
     if(e.source!==frame.contentWindow||e.origin!=='null'||!e.data||typeof e.data!=='object')return;
+    if(e.data.type==='tco:select-card'){
+      const panel=panels.find(p=>p.dataset.panel===e.data.section),editor=panel?.querySelector('[data-builtin-card-editor]');
+      const {kind,id,index,title}=e.data;
+      if(!editor||!(kind==='catalog'&&Number.isSafeInteger(id)&&id>0||kind==='custom'&&Number.isInteger(index)&&index>=0&&index<20))return;
+      const card=kind==='catalog'?{kind,id,title:String(title||'').slice(0,255)}:{kind,index};
+      select(e.data.section,{focus:false,card});editor.closest('details').open=true;
+      editor.dispatchEvent(new CustomEvent('tco:select-card',{detail:card}));document.dispatchEvent(new Event('builder:properties'));return;
+    }
     if(e.data.type==='tco:select'&&panels.some(p=>p.dataset.panel===e.data.section)){select(e.data.section,{focus:false});return;}
     if(e.data.type==='tco:banner-drag'&&position()){
       if(selected!=='home')select('home',{focus:false});if(form.querySelector('[data-native-tab-panel=appearance]')?.hidden)selectTab('appearance');const current=position();
@@ -125,8 +133,8 @@
   $('pb-desktop').addEventListener('click',()=>device(1100));$('pb-tablet').addEventListener('click',()=>device(768));$('pb-mobile').addEventListener('click',()=>device(390));$('pb-refresh').addEventListener('click',preview);
   window.addEventListener('resize',size);if(window.ResizeObserver)new ResizeObserver(size).observe(wrap);
   form.addEventListener('input',e=>{if(e.target.matches('[data-position]'))setPosition(position(),{refresh:false});else schedule();});
-  form.addEventListener('change',e=>{if(!e.target.matches('[data-position]'))schedule();});
-  form.addEventListener('invalid',e=>{document.dispatchEvent(new Event('builder:properties'));const panel=e.target.closest('[data-panel]');if(panel&&e.target===form.querySelector('input:invalid,textarea:invalid,select:invalid')){if(panel.hidden)select(panel.dataset.panel,{focus:false});const tab=e.target.closest('[data-native-tab-panel]');if(tab?.hidden)selectTab(tab.dataset.nativeTabPanel);}},true);
+  form.addEventListener('change',e=>{if(e.target.dataset.cardDevice)device(Number(e.target.dataset.cardDevice));if(!e.target.matches('[data-position]'))schedule();});
+  form.addEventListener('invalid',e=>{document.dispatchEvent(new Event('builder:properties'));const panel=e.target.closest('[data-panel]');if(panel&&e.target===form.querySelector('input:invalid,textarea:invalid,select:invalid')){if(panel.hidden)select(panel.dataset.panel,{focus:false});const details=e.target.closest('details');if(details)details.open=true;const tab=e.target.closest('[data-native-tab-panel]');if(tab?.hidden)selectTab(tab.dataset.nativeTabPanel);}},true);
   const syncHash=()=>{const id=location.hash.replace(/^#native-/,'');if(panels.some(p=>p.dataset.panel===id))select(id);};
   window.addEventListener('hashchange',syncHash);
   sync();selectTab('content');select(rows()[0]?.dataset.section,{focus:false});syncHash();size();preview();

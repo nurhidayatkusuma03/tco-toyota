@@ -38,7 +38,7 @@
         <div class="hero-stats"><div class="stat"><strong id="hero-category">Hatchback</strong><small>Model Toyota</small></div><div class="stat"><strong>Juli 2026</strong><small>Periode harga TCO</small></div><div class="stat"><strong>Katalog Informasi</strong><small>Bukan transaksi</small></div></div>
       </div>
     </section>
-    <section class="details-section native-cols-{{ $layout['columns']['parts'] }}" id="parts" @if(!empty($layout['cards']['parts']['enabled'])) data-card-style style="{{ \App\Support\CardComponents::css($layout['cards']['parts']) }}" @endif>
+    <section class="details-section native-cols-{{ $layout['columns']['parts'] }}" id="parts" @include('frontend.partials.catalog-card-attributes',['config'=>$layout['cards']['parts']??[]])>
       <div class="content-wrap">
         <div class="unit-switcher" id="swipe-zone" aria-label="Navigasi unit"><button class="unit-arrow" id="prev-unit" type="button" aria-label="Unit sebelumnya">←</button><div class="unit-switcher-center"><small>EXPLORE TOYOTA MODELS</small><strong id="unit-switch-label">AGYA</strong><span id="unit-counter">01 / 17</span></div><button class="unit-arrow" id="next-unit" type="button" aria-label="Unit berikutnya">→</button></div>
         <div class="detail-tabs" role="tablist" aria-label="Kategori part"><button type="button" role="tab" data-tab="all" class="active" aria-selected="true">All <span id="part-count" class="tab-count">0</span></button><button type="button" role="tab" data-tab="interior">Interior</button><button type="button" role="tab" data-tab="exterior">Exterior</button></div>

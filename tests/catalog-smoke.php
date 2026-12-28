@@ -304,3 +304,31 @@ $customPreview=$cms->previewPage($make($payload),$builder)->getContent();
 check(str_contains($customPreview,'data-preview-block="0"') && str_contains($customPreview,'custom-builder-preview.js'),'custom canvas preview has selection markers and bridge');
 $customPublic=$call('/pages/builder-test')->getContent();
 check(!str_contains($customPublic,'data-preview-block') && !str_contains($customPublic,'custom-builder-preview.js'),'public page does not expose visual editor bridge');
+
+// Existing and custom card designs are independent, and responsive columns persist.
+$separate=$cardConfig;
+$separate['radius']=7;
+$separate['tablet']='2';
+$separate['mobile']='1';
+$separate['catalog']=['enabled'=>true,'radius'=>31,'tablet'=>'3','mobile'=>'2'];
+$home['columns']['katalog']='1';
+$home['card_config']=['katalog'=>json_encode($separate)];
+$responsivePreview=$nativeController->preview($make($home),'home',$native)->getContent();
+check(str_contains($responsivePreview,'native-cols-1') &&
+    str_contains($responsivePreview,'data-catalog-tablet="3" data-catalog-mobile="2"') &&
+    str_contains($responsivePreview,'data-custom-tablet="2" data-custom-mobile="1"') &&
+    str_contains($responsivePreview,'--card-radius:31px') && str_contains($responsivePreview,'--card-radius:7px') &&
+    str_contains($responsivePreview,'data-custom-card-index="0"'),'independent catalog and custom responsive designs in preview');
+$nativeController->update($make($home),'home',$native);
+$stored=$native->get('home');
+check((string)$stored['columns']['katalog']==='1' && $stored['cards']['katalog']['catalog']['radius']===31 &&
+    $stored['cards']['katalog']['radius']===7,'responsive design persists independently');
+$published=$call('/')->getContent();
+check(str_contains($published,'data-catalog-tablet="3"') && !str_contains($published,'data-custom-card-index'),'responsive design published without editor-only card marker');
+check(\App\Support\CardComponents::catalog($cardConfig)['radius']===23,'legacy shared card settings preserved');
+$invalid=$separate;$invalid['catalog']['mobile']='4';$refused=false;
+try { \App\Support\CardComponents::validate($invalid); } catch (\Illuminate\Validation\ValidationException $e) { $refused=true; }
+check($refused,'invalid mobile column count refused');
+check(isset($catalog->vehicles()[0]['recordId'], $catalog->merchandise()[0]['recordId'], $catalog->merchandise()[0]['products'][0]['recordId']),'catalog records can be linked to their admin edit forms');
+$editor=$call('/admin/cms/builtin/home/edit')->getContent();
+check(str_contains($editor,'/admin/vehicles/__ID__/edit') && str_contains($editor,'/admin/merchandise/groups/__ID__/edit') && str_contains($editor,'data-card-device="1100"'),'catalog editor exposes item edit routes and desktop grid control');

@@ -32,7 +32,7 @@
         </div>
       </div>
     </section>
-    <section class="merch-products-section" id="products" @if(!empty($layout['cards']['products']['enabled'])) data-card-style style="{{ \App\Support\CardComponents::css($layout['cards']['products']) }}" @endif>
+    <section class="merch-products-section" id="products" @include('frontend.partials.catalog-card-attributes',['config'=>$layout['cards']['products']??[]])>
       <div class="wide-container">
         <div class="merch-category-switcher" aria-label="Navigasi kategori merchandise"><button type="button" id="prev-merch-category" aria-label="Kategori sebelumnya">←</button><div><small>EXPLORE GR COLLECTION</small><strong id="merch-category-label">POLO SHIRT</strong><span id="merch-category-counter">01 / 09</span></div><button type="button" id="next-merch-category" aria-label="Kategori berikutnya">→</button></div>
         <div class="merch-products-heading">

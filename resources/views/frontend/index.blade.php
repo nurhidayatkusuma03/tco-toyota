@@ -58,7 +58,7 @@
 
     @break
     @case('katalog')
-    <section id="katalog" @if(!empty($layout['cards']['katalog']['enabled'])) data-card-style style="{{ \App\Support\CardComponents::css($layout['cards']['katalog']) }}" @endif class="catalog-section section-anchor" aria-labelledby="catalog-title">
+    <section id="katalog" @include('frontend.partials.catalog-card-attributes',['config'=>$layout['cards']['katalog']??[]]) class="catalog-section section-anchor" aria-labelledby="catalog-title">
       <div class="wide-container">
         <div class="section-intro">
           <div><span class="small-index">EXPLORE THE COLLECTION / 02</span><h2 id="catalog-title">{{ $copy['catalog_title'] }} <span>{{ $copy['catalog_accent'] }}</span></h2><p>{{ $copy['catalog_body'] }}</p></div>
@@ -77,7 +77,7 @@
 
     @break
     @case('merchandise')
-    <section id="merchandise" @if(!empty($layout['cards']['merchandise']['enabled'])) data-card-style style="{{ \App\Support\CardComponents::css($layout['cards']['merchandise']) }}" @endif class="merch-section section-anchor" aria-labelledby="merch-title">
+    <section id="merchandise" @include('frontend.partials.catalog-card-attributes',['config'=>$layout['cards']['merchandise']??[]]) class="merch-section section-anchor" aria-labelledby="merch-title">
     <div class="wide-container">
       <div class="merch-intro">
         <div><span class="small-index">EXPLORE THE COLLECTION / 03</span><h2 id="merch-title">{{ $copy['merch_title'] }} <span>{{ $copy['merch_accent'] }}</span></h2>

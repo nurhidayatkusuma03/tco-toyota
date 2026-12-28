@@ -10,7 +10,15 @@ class CardComponents
     {
         return ['enabled'=>false,'radius'=>12,'gap'=>16,'padding'=>16,'font'=>18,
             'background'=>'#ffffff','color'=>'#202923','ratio'=>'4:3','fit'=>'contain',
-            'align'=>'left','shadow'=>false,'columns'=>3,'placement'=>'after','items'=>[]];
+            'align'=>'left','shadow'=>false,'columns'=>3,'tablet'=>'default','mobile'=>'default','placement'=>'after','items'=>[]];
+    }
+
+    public static function catalog(array $config): array
+    {
+        // Older layouts used one design for both types. Preserve their published appearance.
+        $keys=array_flip(['enabled','radius','gap','padding','font','background','color','ratio','fit','align','shadow','tablet','mobile']);
+        $legacy=array_intersect_key(array_replace(self::defaults(),$config),$keys);
+        return array_replace($legacy,$config['catalog']??[]);
     }
 
     public static function validate(mixed $input): array
@@ -23,6 +31,7 @@ class CardComponents
             'color'=>'sometimes|regex:/^#[0-9a-fA-F]{6}$/D','ratio'=>'sometimes|in:16:9,4:3,1:1,3:4',
             'fit'=>'sometimes|in:contain,cover','align'=>'sometimes|in:left,center,right',
             'shadow'=>'sometimes|boolean','columns'=>'sometimes|integer|between:1,4',
+            'tablet'=>'sometimes|in:default,1,2,3,4','mobile'=>'sometimes|in:default,1,2',
             'placement'=>'sometimes|in:before,after','items'=>'sometimes|array|max:20',
             'items.*'=>'array:title,body,media_id,alt,link,label,image_position',
             'items.*.title'=>'required|string|max:255','items.*.body'=>'nullable|string|max:2000',
@@ -30,11 +39,18 @@ class CardComponents
             'items.*.link'=>['nullable','string','max:2048','regex:~^(?:https://[^\s\\\\]+|/(?!/)[^\s\\\\]*|#[a-zA-Z0-9_-]+)$~D'],
             'items.*.label'=>'nullable|string|max:80','items.*.image_position'=>'nullable|in:top,left,right',
         ];
+        $rules['catalog']='sometimes|array:enabled,radius,gap,padding,font,background,color,ratio,fit,align,shadow,tablet,mobile';
+        foreach (['enabled','radius','gap','padding','font','background','color','ratio','fit','align','shadow','tablet','mobile'] as $key) $rules['catalog.'.$key]=$rules[$key];
         $data=Validator::make($input,$rules)->validate();
         $data=array_replace(self::defaults(),$data);
         if (!array_is_list($data['items'])) throw ValidationException::withMessages(['cards'=>'Urutan card tidak valid.']);
         foreach (['radius','gap','padding','font','columns'] as $key) $data[$key]=(int)$data[$key];
         foreach (['enabled','shadow'] as $key) $data[$key]=(bool)$data[$key];
+        if (isset($data['catalog'])) {
+            $data['catalog']=self::catalog($data);
+            foreach (['radius','gap','padding','font'] as $key) $data['catalog'][$key]=(int)$data['catalog'][$key];
+            foreach (['enabled','shadow'] as $key) $data['catalog'][$key]=(bool)$data['catalog'][$key];
+        }
         return $data;
     }
 

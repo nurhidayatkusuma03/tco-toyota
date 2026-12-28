@@ -17,7 +17,7 @@
     grid.innerHTML = list.map(g => {
       const startingPrice = Math.min(...g.products.flatMap(p => [p.price, ...(p.skus || []).map(s => s.price)]).filter(Number.isFinite));
       return `
-      <a class="model-card poster-card merch-category-card" href="merchandise-detail.html?category=${encodeURIComponent(g.id)}" aria-label="Lihat koleksi ${esc(g.title)}">
+      <a class="model-card poster-card merch-category-card" data-catalog-record="${esc(g.recordId)}" href="merchandise-detail.html?category=${encodeURIComponent(g.id)}" aria-label="Lihat koleksi ${esc(g.title)}">
         <div class="model-image poster-image merch-category-image">
           <span class="model-badge">${esc(g.category.toUpperCase())}</span>
           ${g.image ? `<img src="${esc(g.image)}" alt="${esc(g.title)} — Toyota Gazoo Racing" loading="lazy">` : '<span class="catalog-photo-missing">Foto belum tersedia</span>'}

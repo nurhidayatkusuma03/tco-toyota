@@ -8,7 +8,7 @@
     let blocks=[];
     try { const decoded=JSON.parse(input.value); if(Array.isArray(decoded)) blocks=decoded; } catch { status.textContent='Data komponen sebelumnya tidak valid.'; }
     let timer, pending, dragFrom=null, deviceWidth=1100;
-    let selected=new Set(blocks.length ? [0] : []);
+    let selected=new Set(blocks.length ? [0] : []),selectedCustom=null;
     let slugEdited=config.editing || Boolean($('page-slug').value);
     const node=(tag,text,cls)=>{
         const e=document.createElement(tag);
@@ -64,7 +64,7 @@
     function swap(from,to){
         if(to<0||to>=blocks.length||from===to)return;
         const [block]=blocks.splice(from,1);blocks.splice(to,0,block);
-        selected=new Set([to]);render();changed();
+        selectedCustom=null;selected=new Set([to]);render();changed();
     }
     function addRows(block,body){
         const rows=block.rows??(block.rows=[]);
@@ -83,12 +83,12 @@
         blocks.forEach((block,index)=>{
             const card=node('div',null,'pb-block');
             const head=node('div',null,'pb-block-head');head.draggable=true;head.dataset.index=index;
-            const toggle=button('⠿',()=>{selected=new Set([index]);render();focusPreview();document.dispatchEvent(new Event('builder:properties'));});
+            const toggle=button('⠿',()=>{selectedCustom=null;selected=new Set([index]);render();focusPreview();document.dispatchEvent(new Event('builder:properties'));});
             toggle.setAttribute('aria-label','Pilih komponen');toggle.setAttribute('aria-pressed',String(selected.has(index)));card.classList.toggle('is-selected',selected.has(index));
-            const title=button(block.heading||config.types[block.type]||'Komponen',()=>{selected=new Set([index]);render();focusPreview();document.dispatchEvent(new Event('builder:properties'));},'builder-layer-select');title.setAttribute('aria-pressed',String(selected.has(index)));
+            const title=button(block.heading||config.types[block.type]||'Komponen',()=>{selectedCustom=null;selected=new Set([index]);render();focusPreview();document.dispatchEvent(new Event('builder:properties'));},'builder-layer-select');title.setAttribute('aria-pressed',String(selected.has(index)));
             const up=button('↑',()=>swap(index,index-1));up.disabled=index===0;up.setAttribute('aria-label','Naikkan komponen');
             const down=button('↓',()=>swap(index,index+1));down.disabled=index===blocks.length-1;down.setAttribute('aria-label','Turunkan komponen');
-            const remove=button('Hapus',()=>{if(!confirm('Hapus komponen ini dari halaman?'))return;blocks.splice(index,1);selected=new Set(blocks.length?[Math.min(index,blocks.length-1)]:[]);render();changed();},'pb-remove');
+            const remove=button('Hapus',()=>{if(!confirm('Hapus komponen ini dari halaman?'))return;blocks.splice(index,1);selectedCustom=null;selected=new Set(blocks.length?[Math.min(index,blocks.length-1)]:[]);render();changed();},'pb-remove');
             head.append(toggle,title,up,down,remove);
             head.addEventListener('dragstart',e=>{dragFrom=index;e.dataTransfer.setData('text/plain',String(index));e.dataTransfer.effectAllowed='move';});
             head.addEventListener('dragover',e=>{if(dragFrom!==null)e.preventDefault();});
@@ -116,6 +116,7 @@
                 if(block.type==='cards'){
                     const mount=node('div');body.append(mount);
                     window.TCOCardEditor.mount(mount,block.cards||{},value=>{block.cards=value;changed();});
+                    if(Number.isInteger(selectedCustom))mount.dispatchEvent(new CustomEvent('tco:select-card',{detail:{kind:'custom',index:selectedCustom}}));
                 }
                 if(block.type==='catalog')body.append(bind(block,'source','Sumber katalog','select',[['vehicles','Unit kendaraan'],['merchandise','GR Merchandise']],'vehicles'));
                 if(['catalog','gallery'].includes(block.type))body.append(bind(block,'columns','Kolom desktop','select',[[2,'2 kolom'],[3,'3 kolom'],[4,'4 kolom']],3));
@@ -136,7 +137,7 @@
     function addBlock(type,index=blocks.length){
         if(blocks.length>=50||!Object.hasOwn(config.types,type))return;
         blocks.splice(index,0,{type,heading:'',...(type==='catalog'?{source:'vehicles',columns:3}:type==='gallery'?{media_ids:[],columns:3}:['faq','table'].includes(type)?{rows:[]}:{})});
-        selected=new Set([index]);render();changed();
+        selectedCustom=null;selected=new Set([index]);render();changed();
         container.children[index]?.scrollIntoView({block:'nearest'});
         document.dispatchEvent(new Event('builder:properties'));
     }
@@ -147,12 +148,13 @@
     });
     container.addEventListener('dragover',e=>{if(e.dataTransfer.types.includes('application/x-tco-block'))e.preventDefault();});
     container.addEventListener('drop',e=>{const type=e.dataTransfer.getData('application/x-tco-block');if(type){e.preventDefault();const row=e.target.closest('[data-index]');addBlock(type,row?Number(row.dataset.index):blocks.length);}});
-    function focusPreview(){const index=[...selected][0];if(Number.isInteger(index))frame.contentWindow?.postMessage({type:'tco:focus-block',index},'*');}
+    function focusPreview(){const index=[...selected][0];if(Number.isInteger(index))frame.contentWindow?.postMessage({type:'tco:focus-block',index,cardIndex:selectedCustom},'*');}
     frame.addEventListener('load',focusPreview);
     window.addEventListener('message',e=>{
         if(e.source!==frame.contentWindow||e.origin!=='null'||e.data?.type!=='tco:select-block')return;
         const index=e.data.index;if(!Number.isInteger(index)||!blocks[index])return;
-        selected=new Set([index]);render();
+        selectedCustom=blocks[index].type==='cards'&&Number.isInteger(e.data.cardIndex)&&blocks[index].cards?.items?.[e.data.cardIndex]?e.data.cardIndex:null;
+        selected=new Set([index]);render();document.dispatchEvent(new Event('builder:properties'));
     });
     function normalize(){
         // Ignore empty gallery slots but retain all assigned image IDs and other content.
@@ -180,6 +182,7 @@
     function device(value){deviceWidth=value;for(const [id,width] of [['pb-desktop',1100],['pb-tablet',768],['pb-mobile',390]])$(id).setAttribute('aria-pressed',String(width===value));sizePreview();}
     $('pb-desktop').addEventListener('click',()=>device(1100));$('pb-tablet').addEventListener('click',()=>device(768));$('pb-mobile').addEventListener('click',()=>device(390));$('pb-refresh').addEventListener('click',preview);
     window.addEventListener('resize',sizePreview);if(window.ResizeObserver)new ResizeObserver(sizePreview).observe(wrap);
+    form.addEventListener('change',e=>{if(e.target.dataset.cardDevice)device(Number(e.target.dataset.cardDevice));});
     form.addEventListener('invalid',()=>document.dispatchEvent(new Event('builder:properties')),true);
     $('page-slug').addEventListener('input',()=>slugEdited=true);
     $('page-title').addEventListener('input',()=>{

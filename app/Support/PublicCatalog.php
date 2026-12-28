@@ -29,7 +29,7 @@ class PublicCatalog
     public function vehicles(): array
     {
         return $this->rows('vehicles')->where('is_active', true)->get()->map(fn ($v) => [
-            'slug'=>$v->slug, 'name'=>$v->name, 'category'=>$v->category,
+            'recordId'=>(int)$v->id, 'slug'=>$v->slug, 'name'=>$v->name, 'category'=>$v->category,
             'poster'=>$this->media($v->poster_media_id), 'frontImage'=>$this->media($v->front_media_id),
             'rearImage'=>$this->media($v->rear_media_id), 'main'=>$this->media($v->hero_media_id),
             'source'=>$v->source, 'visualNote'=>$v->visual_note,
@@ -56,7 +56,7 @@ class PublicCatalog
             ])->all(),
             'parts'=>$parts->map(function ($p) use ($entries, $images, $colorKeys) {
                 $part = [
-                    'id'=>$p->part_key, 'title'=>$p->title, 'kind'=>$p->kind, 'sku'=>$p->sku,
+                    'recordId'=>(int)$p->id, 'id'=>$p->part_key, 'title'=>$p->title, 'kind'=>$p->kind, 'sku'=>$p->sku,
                     'price'=>$this->price($p->price), 'priceLabel'=>$p->price_label, 'sourcePage'=>$p->source_page,
                     'status'=>$p->source_status, 'description'=>$p->description, 'note'=>$p->note,
                     'photoStatus'=>$p->photo_status, 'componentsNote'=>$p->components_note,
@@ -93,10 +93,10 @@ class PublicCatalog
         $skus = $this->rows('merchandise_skus')->whereIn('merchandise_product_id', $products->pluck('id'))->get()->groupBy('merchandise_product_id');
         $byGroup = $products->groupBy('merchandise_group_id');
         return $groups->map(fn ($g) => [
-            'id'=>$g->slug, 'title'=>$g->title, 'category'=>$g->category,
+            'recordId'=>(int)$g->id, 'id'=>$g->slug, 'title'=>$g->title, 'category'=>$g->category,
             'image'=>$this->media($g->media_id), 'modelImage'=>$this->media($g->model_media_id),
             'products'=>$byGroup->get($g->id, collect())->map(fn ($p) => [
-                'name'=>$p->name, 'price'=>$this->price($p->price), 'colors'=>$this->json($p->colors),
+                'recordId'=>(int)$p->id, 'name'=>$p->name, 'price'=>$this->price($p->price), 'colors'=>$this->json($p->colors),
                 'material'=>$p->material, 'note'=>$p->note, 'source'=>$p->source, 'image'=>$this->media($p->media_id),
                 'skus'=>$skus->get($p->id, collect())->map(fn ($s) => [
                     'type'=>$s->type, 'label'=>$s->label, 'sku'=>$s->sku, 'price'=>$this->price($s->price),

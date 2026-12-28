@@ -168,3 +168,10 @@
   .builder-mode .builder-palette{grid-template-columns:repeat(3,minmax(0,1fr))}
   .builder-mode .builder-title h1{font-size:14px}
 }
+
+.native-section-content{border:1px solid #e1e7e2;border-radius:9px;padding:10px 12px;margin-bottom:12px}
+.native-section-content>summary{cursor:pointer;font-size:13px;font-weight:650}
+.native-section-content[open]>summary{margin-bottom:12px}
+[data-catalog-columns][hidden]{display:none!important}
+.card-selection-info{display:grid;gap:8px;background:#edf4ef;border:1px solid #dce6df;border-radius:9px;padding:10px;margin-bottom:12px;font-size:12px}
+.card-selection-info .menu-secondary-link{justify-self:start;font-size:12px}

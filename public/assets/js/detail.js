@@ -430,7 +430,7 @@
 
         ${list.map(p => `
           <article
-            class="part-card"
+            class="part-card" data-catalog-record="${esc(p.recordId)}"
             data-part-id="${esc(idOf(p))}">
 
             <div class="part-media">

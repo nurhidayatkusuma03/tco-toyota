@@ -62,6 +62,7 @@
                             </div>
                             <div data-native-tab-panel="content">
                         @endif
+                        @if(in_array($id,['katalog','merchandise','products','parts'],true))<details class="native-section-content"><summary>Konten section</summary>@endif
                         @foreach($section['fields'] as $name=>$spec)
                             <div class="native-field">
                             <label for="native-field-{{ $name }}">{{ $spec[0] }}</label>
@@ -73,11 +74,12 @@
                             </div>
                         @endforeach
                         @if(in_array($id,['katalog','merchandise','products','parts'],true))
-                            <div class="native-field"><label for="native-columns-{{ $id }}">Kolom katalog (desktop)</label>
-                            <select id="native-columns-{{ $id }}" name="columns[{{ $id }}]">@foreach(['default'=>'Bawaan','2'=>'2 kolom','3'=>'3 kolom','4'=>'4 kolom'] as $value=>$label)<option value="{{ $value }}" @selected((string)old('columns.'.$id,$layout['columns'][$id])===(string)$value)>{{ $label }}</option>@endforeach</select></div>
-                            <details class="native-card-settings"><summary>Component Editor · Card</summary>
+                            </details>
+                            <details class="native-card-settings" open><summary>Editor card</summary>
+                                <div class="native-field" data-catalog-columns><label for="native-columns-{{ $id }}">Kolom katalog · Desktop</label>
+                                <select id="native-columns-{{ $id }}" data-card-device="1100" name="columns[{{ $id }}]">@foreach(['default'=>'Bawaan','1'=>'1 kolom','2'=>'2 kolom','3'=>'3 kolom','4'=>'4 kolom'] as $value=>$label)<option value="{{ $value }}" @selected((string)old('columns.'.$id,$layout['columns'][$id])===(string)$value)>{{ $label }}</option>@endforeach</select></div>
                                 <input type="hidden" name="card_config[{{ $id }}]" value="{{ old('card_config.'.$id,json_encode($layout['cards'][$id]??(object)[],JSON_UNESCAPED_UNICODE)) }}">
-                                <div data-builtin-card-editor></div>
+                                <div data-builtin-card-editor data-edit-url="{{ route(match($id){'katalog'=>'admin.vehicles.edit','merchandise'=>'admin.merchandise.groups.edit','parts'=>'admin.accessories.edit',default=>'admin.merchandise.edit'},'__ID__') }}"></div>
                             </details>
                         @endif
                         @if($key==='home' && $id==='home')

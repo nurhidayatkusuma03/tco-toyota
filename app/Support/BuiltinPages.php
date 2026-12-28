@@ -69,7 +69,7 @@ class BuiltinPages
         foreach ($def['sections'] as $section) foreach ($section['fields'] as $name=>$spec)
             $rules['fields.'.$name]=['required','string','max:'.($spec[2]==='textarea'?5000:($spec[2]==='url'?2048:255)),...($spec[2]==='url'?['regex:~^https://[^\s]+$~D']:[])];
         foreach (array_intersect(['katalog','merchandise','products','parts'],$sections) as $id)
-            $rules['columns.'.$id]='nullable|in:default,2,3,4';
+            $rules['columns.'.$id]='nullable|in:default,1,2,3,4';
         if ($key==='home') {
             $rules['hero_media_id']='nullable|integer|exists:media,id';
             $rules['position']='sometimes|array:x,y,scale';
