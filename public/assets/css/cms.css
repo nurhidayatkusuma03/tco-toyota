@@ -47,3 +47,24 @@
 .menu-destination-text{display:block;max-width:270px;overflow-wrap:anywhere}.menu-table small.menu-warn{color:#946200}.menu-edit-link,.menu-delete-button{font-size:13px;font-weight:600;text-decoration:none;padding:8px 12px;border-radius:999px}.menu-edit-link{background:#edf3ee;color:#235d42}.menu-delete-button{background:#fff0ed;color:#a82920}.menu-empty{text-align:center;color:#647168}
 .menu-form-panel{max-width:700px;padding:26px}.menu-form-panel label{margin:16px 0 6px}.menu-form-panel select,.menu-form-panel input:not([type=checkbox]):not([type=hidden]){margin-top:0;min-height:44px}.menu-field-note{font-size:13px;color:#647168;margin:10px 0 18px}.menu-field-note a{color:#235d42}.menu-status-field{border:0;padding:0;margin:20px 0}.menu-status-field legend{font-weight:600}.menu-status-field .menu-toggle{display:flex;align-items:center;gap:10px;margin:10px 0 0}.menu-toggle input[type=checkbox]{appearance:none;width:42px;height:24px;border-radius:999px;background:#b5c0b8;position:relative;cursor:pointer;margin:0;transition:background .2s}.menu-toggle input[type=checkbox]:checked{background:#235d42}.menu-toggle input[type=checkbox]:before{content:"";width:18px;height:18px;background:white;border-radius:50%;position:absolute;top:3px;left:3px;transition:transform .2s}.menu-toggle input[type=checkbox]:checked:before{transform:translateX(18px)}.menu-toggle input:focus-visible{outline:2px solid #235d42;outline-offset:3px}
 .menu-form-actions{display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #e1e7e2;padding-top:20px}.menu-form-actions .primary{margin:0;width:auto;min-width:135px;border-radius:999px}
+
+/* Compact menu editor: one header row and a responsive two-column form. */
+.menu-editor-heading{display:flex;align-items:center;gap:13px;min-height:42px}
+.menu-editor-heading h1{margin:0;line-height:1.2}
+.menu-back-box{display:grid;place-items:center;width:40px;height:40px;flex:0 0 40px;border:1px solid #dbe3dc;background:#fff;border-radius:10px;color:#235d42;text-decoration:none;transition:background .15s,border-color .15s}
+.menu-back-box:hover{background:#e6f0e9;border-color:#b7cdbf}
+.menu-back-box:focus-visible{outline:2px solid #235d42;outline-offset:3px}
+.menu-back-chevron{display:block;width:10px;height:10px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateX(2px) rotate(45deg)}
+.menu-form-panel{max-width:100%;width:100%;padding:24px}
+.menu-editor-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;align-items:start}
+.menu-editor-field{min-width:0}
+.menu-editor-wide{grid-column:1/-1}
+.menu-editor-grid .menu-editor-field>label{margin:0 0 7px;font-weight:600}
+.menu-editor-grid .menu-field-note{margin:-7px 0 0;font-size:12px;line-height:1.5}
+.menu-editor-grid .menu-status-field{min-width:0;margin:0;display:block}
+.menu-editor-grid .menu-status-field legend{padding:0;margin:0 0 7px}
+.menu-editor-grid .menu-status-field .menu-toggle{margin:0;min-height:44px}
+.menu-editor-grid .menu-draft-note{font-size:12px;color:#946200;margin:6px 0 0}
+.menu-form-panel .menu-form-actions{margin-top:24px;padding-top:18px;align-items:center}
+.menu-form-panel .menu-form-actions .primary,.menu-form-panel .menu-form-actions .menu-secondary-link{min-height:42px}
+@media(max-width:900px){.menu-editor-grid{grid-template-columns:1fr;gap:16px}.menu-editor-grid .menu-field-note{margin:-5px 0 0}.menu-form-panel{padding:18px}}
