@@ -86,6 +86,9 @@ class VehicleController
 
     public function destroy(int $id)
     {
+        if (DB::table('accessories')->where('vehicle_id', $id)->exists()) {
+            return back()->withErrors(['vehicle'=>'Unit masih memiliki aksesori. Nonaktifkan unit atau hapus aksesori terlebih dahulu.']);
+        }
         abort_unless(DB::table('vehicles')->where('id', $id)->delete(), 404);
         return redirect()->route('admin.vehicles.index')->with('status', 'Unit dan data warnanya berhasil dihapus.');
     }
@@ -128,7 +131,11 @@ class VehicleController
 
     public function destroyColor(int $vehicleId, int $colorId)
     {
-        abort_unless(DB::table('vehicle_colors')->where('vehicle_id', $vehicleId)->where('id', $colorId)->delete(), 404);
+        abort_unless(DB::table('vehicle_colors')->where('vehicle_id', $vehicleId)->where('id', $colorId)->exists(), 404);
+        if (DB::table('accessory_entries')->where('vehicle_color_id', $colorId)->exists() || DB::table('accessory_images')->where('vehicle_color_id', $colorId)->exists()) {
+            return back()->withErrors(['color'=>'Warna masih digunakan oleh aksesori. Lepaskan varian dan foto terkait terlebih dahulu.']);
+        }
+        DB::table('vehicle_colors')->where('vehicle_id', $vehicleId)->where('id', $colorId)->delete();
         return redirect()->route('admin.vehicles.edit', $vehicleId)->with('status', 'Warna berhasil dihapus.');
     }
 }

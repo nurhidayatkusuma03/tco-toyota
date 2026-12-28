@@ -1,6 +1,6 @@
 # TCO Toyota — Laravel foundation
 
-Tahap awal, terpisah dari katalog statis di root agar deployment existing tidak terganggu. PHP 8.2+, Composer, MySQL. Buat database tco_toyota, lalu dari folder backend jalankan `composer install`, salin `.env.example` ke `.env`, sesuaikan kredensial, `php artisan key:generate`, `php artisan migrate`, `php artisan serve`. Endpoint `/up` untuk health check. Admin panel, autentikasi, CMS menu/halaman dan Media Library tersedia. Migrasi katalog dan integrasi katalog statis belum selesai. Jangan deploy backend sebagai aplikasi produksi pada tahap ini. Document root backend harus menunjuk ke public/.
+Tahap awal, terpisah dari katalog statis di root agar deployment existing tidak terganggu. PHP 8.2+, Composer, MySQL. Buat database tco_toyota, lalu dari folder backend jalankan `composer install`, salin `.env.example` ke `.env`, sesuaikan kredensial, `php artisan key:generate`, `php artisan migrate`. Endpoint `/up` untuk health check. Admin panel, autentikasi, CMS menu/halaman dan Media Library tersedia. Migrasi katalog dan integrasi katalog statis belum selesai. Jangan deploy backend sebagai aplikasi produksi pada tahap ini. Document root backend harus menunjuk ke public/.
 
 
 ## Media Library
@@ -10,7 +10,6 @@ Setelah menarik commit terbaru, jalankan dari `backend/`:
 ```sh
 php artisan migrate
 php artisan optimize:clear
-php artisan serve
 ```
 
 Buka `/admin/media` melalui akun admin. Gambar disimpan di disk Laravel `local` (default Laravel 12: `storage/app/private/media`), tetapi disajikan secara publik melalui `/media/{id}` agar dapat digunakan pada halaman website. Jangan unggah dokumen rahasia. Tidak perlu `storage:link`. Backup database dan folder penyimpanan media bersama-sama. Batas aplikasi: JPG/PNG/WEBP, 5 MB per gambar, 6000 × 6000 piksel, maksimal 10 file per permintaan. Pastikan `upload_max_filesize` minimal 5M, `post_max_size` lebih besar dari 50M bila memakai fitur batch penuh, dan `max_file_uploads` minimal 10 pada PHP Laragon. Restart server setelah konfigurasi PHP diubah.
@@ -49,3 +48,30 @@ Buka `/admin/vehicles` untuk mengelola model, kategori, status, urutan, judul, t
 - Ubah status aktif/nonaktif, urutan, dan grade; pastikan data tersimpan. Hapus unit uji, pastikan warna terhapus tapi media tetap tersimpan.
 - Logout dan pastikan semua route admin kendaraan tidak dapat diakses sebagai guest.
 - Pastikan katalog statis pada root tidak berubah.
+
+
+## TCO & Aksesori
+
+Dari folder `backend/` jalankan:
+
+```sh
+php artisan migrate
+php artisan tco:import-vehicles
+php artisan tco:import-accessories
+php artisan optimize:clear
+```
+
+Impor memakai snapshot katalog saat modul ini dibuat: 141 kartu aksesori pada 15 dari 17 model (bZ4X dan Vellfire belum memiliki part pada data sumber), 56 SKU varian warna, 10 komponen, dan 24 pilihan. Harga dalam rupiah, dengan label RTCO After Tax sesuai sumber proyek; belum merupakan verifikasi ulang dokumen resmi. Tidak ada penjumlahan otomatis harga komponen, varian, atau pilihan. Harga dan grade yang tidak tersedia tetap kosong. Aset gambar lokal yang tidak ada/tidak memenuhi batas Media Library dilewati dengan warning. Part yang unit atau warnanya belum terpetakan dilewati dengan warning dan exit code 1. Impor ulang tidak menimpa part yang sudah ada (kunci unit + kode kartu).
+
+Buka `/admin/accessories` untuk menambah/edit/hapus aksesori, filter model dan jenis, mencari SKU utama maupun rincian, kelola status dan foto. Varian warna harus memakai warna milik unit terkait. Penghapusan unit, warna, atau media yang masih digunakan aksesori ditolak. Aksesori yang dihapus hanya menghapus rincian serta relasi fotonya, bukan file media. Katalog publik statis belum memakai database.
+
+### Uji penerimaan TCO & Aksesori
+
+- Setelah impor kendaraan, impor aksesori; cocokkan 141 kartu dan jumlah rincian dengan data sumber. Catat warning aset yang hilang.
+- Jalankan impor lagi, pastikan tidak muncul duplikat dan data admin tetap.
+- Cari SKU varian Agya; pastikan kartu induk muncul. Filter unit, kategori dan status.
+- Edit harga, grade, dan foto utama; pastikan form menampilkan hasil simpan. Coba harga negatif dan kode kartu duplikat pada unit yang sama; pastikan ditolak.
+- Buat varian untuk warna pada unit yang sama; coba warna milik unit lain via POST dan pastikan ditolak. Tambahkan komponen dan pilihan tanpa warna.
+- Periksa kartu Premium Horn Agya: total 3 komponen bukan harga paket resmi; harga masing-masing komponen disimpan terpisah.
+- Hapus foto yang masih terpakai dan warna/unit yang masih terhubung aksesori; pastikan ditolak. Hapus aksesori uji dan pastikan media tetap tersedia.
+- Pastikan guest tidak dapat membuka atau menjalankan aksi pengelolaan aksesori; katalog statis tetap tidak berubah.

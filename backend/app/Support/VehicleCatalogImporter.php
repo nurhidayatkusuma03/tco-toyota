@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Throwable;
 
@@ -27,7 +26,7 @@ class VehicleCatalogImporter
                 DB::transaction(function () use ($item, $index, $assetRoot, $warn, &$newPaths) {
                     // Use a regular closure to retain the reference for all newly written files.
                     $image = function ($path) use ($assetRoot, $warn, &$newPaths) {
-                        return $this->importImage($path, $assetRoot, $warn, $newPaths);
+                        return app(CatalogImageImporter::class)->importImage($path, $assetRoot, $warn, $newPaths, 'vehicle');
                     };
                     $id = DB::table('vehicles')->insertGetId([
                         'name' => $item['name'], 'slug' => $item['slug'], 'category' => $item['category'],
@@ -57,64 +56,10 @@ class VehicleCatalogImporter
                 });
                 $created++;
             } catch (Throwable $exception) {
-                foreach ($newPaths as $path) {
-                    try {
-                        if (!DB::table('media')->where('path', $path)->exists()) {
-                            Storage::disk('local')->delete($path);
-                        }
-                    } catch (Throwable $cleanupError) {
-                        report($cleanupError);
-                    }
-                }
+                app(CatalogImageImporter::class)->cleanup($newPaths);
                 throw $exception;
             }
         }
         return compact('created', 'skipped');
-    }
-
-    private function importImage(?string $relative, string $assetRoot, callable $warn, array &$newPaths): ?int
-    {
-        if (!$relative) {
-            return null;
-        }
-        if (!str_starts_with($relative, 'assets/')) {
-            $warn('Path bukan aset katalog: '.$relative);
-            return null;
-        }
-        $file = realpath($assetRoot.DIRECTORY_SEPARATOR.substr($relative, 7));
-        if (!$file || !str_starts_with($file, $assetRoot.DIRECTORY_SEPARATOR) || !is_file($file)) {
-            $warn('Foto tidak tersedia: '.$relative);
-            return null;
-        }
-        $size = filesize($file);
-        $info = @getimagesize($file);
-        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-        if (!$info || !isset($extensions[$info['mime']]) || !$size || $size > 5120 * 1024 || $info[0] > 6000 || $info[1] > 6000) {
-            $warn('Foto di luar batas Media Library: '.$relative);
-            return null;
-        }
-        $contents = file_get_contents($file);
-        if ($contents === false) {
-            throw new RuntimeException('Tidak dapat membaca '.$relative);
-        }
-        $path = 'media/imported-'.hash('sha256', $contents).'.'.$extensions[$info['mime']];
-        $existing = DB::table('media')->where('path', $path)->first();
-        $disk = Storage::disk('local');
-        if (!$disk->exists($path)) {
-            if (!$disk->put($path, $contents)) {
-                throw new RuntimeException('Gagal mengimpor '.$relative);
-            }
-            $newPaths[] = $path;
-        }
-        if ($existing) {
-            return $existing->id;
-        }
-        return DB::table('media')->insertGetId([
-            'name' => pathinfo($relative, PATHINFO_FILENAME),
-            'original_name' => basename($relative),
-            'category' => 'vehicle', 'alt_text' => null, 'path' => $path,
-            'mime_type' => $info['mime'], 'size' => $size,
-            'created_at' => now(), 'updated_at' => now(),
-        ]);
     }
 }

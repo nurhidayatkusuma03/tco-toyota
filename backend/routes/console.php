@@ -20,3 +20,9 @@ Artisan::command('tco:import-vehicles', function () {
     $result = app(\App\Support\VehicleCatalogImporter::class)->import(fn ($message) => $this->warn($message));
     $this->info($result['created'].' unit diimpor; '.$result['skipped'].' unit dilewati (slug sudah terdaftar).');
 })->purpose('Import katalog kendaraan dan gambar lokal tanpa menimpa data admin');
+
+Artisan::command('tco:import-accessories', function () {
+    $result = app(\App\Support\AccessoryCatalogImporter::class)->import(fn ($message) => $this->warn($message));
+    $this->info($result['created'].' aksesori diimpor; '.$result['skipped'].' sudah terdaftar; '.$result['unmapped'].' belum dapat dipetakan.');
+    return $result['unmapped'] > 0 ? 1 : 0;
+})->purpose('Import TCO dan aksesori tanpa menimpa data admin');
