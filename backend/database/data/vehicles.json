@@ -1,0 +1,643 @@
+[
+  {
+    "slug": "agya",
+    "name": "Agya",
+    "category": "LCGC",
+    "poster": "assets/posters/agya.png",
+    "frontImage": "assets/agya-front.webp",
+    "rearImage": "assets/agya-rear.webp",
+    "main": "assets/agya-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "NEW|AGYA",
+    "tagline": "Move with your style.",
+    "heroColor": "white",
+    "heroComposite": true,
+    "grades": [
+      "E",
+      "G",
+      "GR"
+    ],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White",
+        "hex": "#f7f7f5",
+        "front": "assets/vehicles/agya/colors/front-white.png"
+      },
+      {
+        "key": "black",
+        "name": "Black",
+        "hex": "#17191b",
+        "front": "assets/vehicles/agya/colors/front-black.png"
+      },
+      {
+        "key": "red",
+        "name": "Red",
+        "hex": "#c32335",
+        "front": "assets/vehicles/agya/colors/front-red.png"
+      },
+      {
+        "key": "yellow",
+        "name": "Yellow",
+        "hex": "#f9d416",
+        "front": "assets/vehicles/agya/colors/front-yellow.png"
+      },
+      {
+        "key": "silver",
+        "name": "Silver Metallic",
+        "hex": "#b7bec3",
+        "front": "assets/vehicles/agya/colors/front-silver.png"
+      },
+      {
+        "key": "gray",
+        "name": "Gray Metallic",
+        "hex": "#5d656b",
+        "front": "assets/vehicles/agya/colors/front-gray.png"
+      },
+      {
+        "key": "orange",
+        "name": "Orange",
+        "hex": "#e77c24",
+        "front": "assets/vehicles/agya/colors/front-orange.png"
+      }
+    ]
+  },
+  {
+    "slug": "calya",
+    "name": "Calya",
+    "category": "LCGC",
+    "poster": "assets/posters/calya.png",
+    "frontImage": "assets/calya-front.webp",
+    "rearImage": "assets/calya-rear.webp",
+    "main": "assets/calya-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "NEW|CALYA",
+    "tagline": "For every journey.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [
+      "E STD",
+      "E",
+      "G"
+    ],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White",
+        "hex": "#f4f5f1",
+        "front": "assets/vehicles/calya/colors/front-white.png",
+        "rear": "assets/vehicles/calya/colors/rear-white.png"
+      },
+      {
+        "key": "silver",
+        "name": "Silver Metallic",
+        "hex": "#bfc4c8",
+        "front": "assets/vehicles/calya/colors/front-silver.png",
+        "rear": "assets/vehicles/calya/colors/rear-silver.png"
+      },
+      {
+        "key": "gray",
+        "name": "Grey Metallic",
+        "hex": "#5d6266",
+        "front": "assets/vehicles/calya/colors/front-gray.png",
+        "rear": "assets/vehicles/calya/colors/rear-gray.png"
+      },
+      {
+        "key": "black",
+        "name": "Black",
+        "hex": "#1a1b1f",
+        "front": "assets/vehicles/calya/colors/front-black.png",
+        "rear": "assets/vehicles/calya/colors/rear-black.png"
+      },
+      {
+        "key": "red",
+        "name": "Red",
+        "hex": "#bb2732",
+        "front": "assets/vehicles/calya/colors/front-red.png",
+        "rear": "assets/vehicles/calya/colors/rear-red.png"
+      },
+      {
+        "key": "orange",
+        "name": "Orange Metallic",
+        "hex": "#d8722c",
+        "front": "assets/vehicles/calya/colors/front-orange.png",
+        "rear": "assets/vehicles/calya/colors/rear-orange.png"
+      },
+      {
+        "key": "bronze",
+        "name": "Bronze Mica Metallic",
+        "hex": "#886e56",
+        "front": "assets/vehicles/calya/colors/front-bronze.png",
+        "rear": "assets/vehicles/calya/colors/rear-bronze.png"
+      }
+    ]
+  },
+  {
+    "slug": "raize",
+    "name": "Raize",
+    "category": "SUV",
+    "poster": "assets/posters/raize.png",
+    "frontImage": "assets/raize-front.webp",
+    "rearImage": "assets/raize-rear.webp",
+    "main": "assets/raize-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "RAIZE",
+    "tagline": "Ready for your next move.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [
+      "G 1.2 MT",
+      "G 1.2 CVT",
+      "G 1.0T MT",
+      "G 1.0T CVT",
+      "GR One Tone",
+      "GR Two Tone"
+    ],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White",
+        "hex": "#f6f7f4",
+        "front": "assets/vehicles/raize/colors/front-white.png",
+        "rear": "assets/vehicles/raize/colors/rear-white.png"
+      },
+      {
+        "key": "black",
+        "name": "Black",
+        "hex": "#161719",
+        "front": "assets/vehicles/raize/colors/front-black.png",
+        "rear": "assets/vehicles/raize/colors/rear-black.png"
+      },
+      {
+        "key": "gray",
+        "name": "Gray Metallic",
+        "hex": "#696f73",
+        "front": "assets/vehicles/raize/colors/front-gray.png",
+        "rear": "assets/vehicles/raize/colors/rear-gray.png"
+      },
+      {
+        "key": "red",
+        "name": "Red",
+        "hex": "#bd2534",
+        "front": "assets/vehicles/raize/colors/front-red.png",
+        "rear": "assets/vehicles/raize/colors/rear-red.png"
+      },
+      {
+        "key": "silver",
+        "name": "Silver Metallic",
+        "hex": "#c2c9ce",
+        "front": "assets/vehicles/raize/colors/front-silver.png",
+        "rear": "assets/vehicles/raize/colors/rear-silver.png"
+      },
+      {
+        "key": "turquoise",
+        "name": "Turquoise MM",
+        "hex": "#37a2a2",
+        "front": "assets/vehicles/raize/colors/front-turquoise.png",
+        "rear": "assets/vehicles/raize/colors/rear-turquoise.png"
+      },
+      {
+        "key": "yellow",
+        "name": "Yellow",
+        "hex": "#eacb24",
+        "front": "assets/vehicles/raize/colors/front-yellow.png",
+        "rear": "assets/vehicles/raize/colors/rear-yellow.png"
+      },
+      {
+        "key": "white-black",
+        "name": "White Black (Two Tone)",
+        "hex": "#e6e9e6",
+        "front": "assets/vehicles/raize/colors/front-white-black.png",
+        "rear": "assets/vehicles/raize/colors/rear-white-black.png",
+        "twoTone": true
+      },
+      {
+        "key": "red-black",
+        "name": "Red Black (Two Tone)",
+        "hex": "#bd2534",
+        "front": "assets/vehicles/raize/colors/front-red-black.png",
+        "rear": "assets/vehicles/raize/colors/rear-red-black.png",
+        "twoTone": true
+      },
+      {
+        "key": "silver-black",
+        "name": "Silver Metallic Black (Two Tone)",
+        "hex": "#9ca4ab",
+        "front": "assets/vehicles/raize/colors/front-silver-black.png",
+        "rear": "assets/vehicles/raize/colors/rear-silver-black.png",
+        "twoTone": true
+      },
+      {
+        "key": "turquoise-black",
+        "name": "Turquoise MM Black (Two Tone)",
+        "hex": "#2e9292",
+        "front": "assets/vehicles/raize/colors/front-turquoise-black.png",
+        "rear": "assets/vehicles/raize/colors/rear-turquoise-black.png",
+        "twoTone": true
+      },
+      {
+        "key": "yellow-black",
+        "name": "Yellow Black (Two Tone)",
+        "hex": "#eacb24",
+        "front": "assets/vehicles/raize/colors/front-yellow-black.png",
+        "rear": "assets/vehicles/raize/colors/rear-yellow-black.png",
+        "twoTone": true
+      }
+    ]
+  },
+  {
+    "slug": "rush",
+    "name": "Rush",
+    "category": "SUV",
+    "poster": "assets/posters/rush.png",
+    "frontImage": "assets/rush-front.webp",
+    "rearImage": "assets/rush-rear.webp",
+    "main": "assets/rush-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "RUSH",
+    "tagline": "Ready for adventure.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/rush/colors/front-white.png",
+        "rear": "assets/vehicles/rush/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "yaris-cross",
+    "name": "Yaris Cross",
+    "category": "SUV",
+    "poster": "assets/posters/yaris-cross.png",
+    "frontImage": "assets/yaris-cross-front.webp",
+    "rearImage": "assets/yaris-cross-rear.webp",
+    "main": "assets/yaris-cross-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "YARIS|CROSS",
+    "tagline": "Explore more possibilities.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/yaris-cross/colors/front-white.png",
+        "rear": "assets/vehicles/yaris-cross/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "fortuner",
+    "name": "Fortuner",
+    "category": "SUV",
+    "poster": "assets/posters/fortuner.png",
+    "frontImage": "assets/fortuner-front.webp",
+    "rearImage": null,
+    "main": "assets/fortuner-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "FORTUNER",
+    "tagline": "Bold in every detail.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/fortuner/colors/front-white.png",
+        "rear": "assets/vehicles/fortuner/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "land-cruiser",
+    "name": "Land Cruiser 300 (LC300)",
+    "category": "SUV",
+    "poster": "assets/posters/land-cruiser.png",
+    "frontImage": "assets/land-cruiser-front.webp",
+    "rearImage": "assets/land-cruiser-rear.webp",
+    "main": "assets/land-cruiser-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "LAND CRUISER|300",
+    "tagline": "Crafted for every journey.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/land-cruiser/colors/front-white.png",
+        "rear": "assets/vehicles/land-cruiser/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "bz4x",
+    "name": "bZ4X",
+    "category": "SUV",
+    "poster": "assets/posters/bz4x.png",
+    "frontImage": "assets/vehicles/bz4x/colors/front-white.png",
+    "rearImage": "",
+    "main": "assets/vehicles/bz4x/colors/front-white.png",
+    "source": "Informasi model dari katalog Kalla Toyota; belum ada daftar aksesori dan harga bZ4X terverifikasi di TCO Juli 2026 yang tersedia pada proyek.",
+    "visualNote": "Poster dan potongan kendaraan merupakan ilustrasi untuk tampilan katalog, bukan dokumentasi resmi; tidak mencantumkan harga aksesori.",
+    "title": "bZ4X",
+    "tagline": "Beyond Zero. Beyond Expectations.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/bz4x/colors/front-white.png",
+        "rear": "assets/vehicles/bz4x/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "avanza",
+    "name": "New Avanza",
+    "category": "MPV",
+    "poster": "assets/posters/avanza.png",
+    "frontImage": "assets/avanza-front.webp",
+    "rearImage": "assets/avanza-rear.webp",
+    "main": "assets/avanza-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "NEW|AVANZA",
+    "tagline": "For the journeys that matter.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/avanza/colors/front-white.png",
+        "rear": "assets/vehicles/avanza/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "veloz",
+    "name": "Veloz Hybrid",
+    "category": "MPV",
+    "poster": "assets/posters/veloz.png",
+    "frontImage": "assets/veloz-front.webp",
+    "rearImage": "assets/veloz-rear.webp",
+    "main": "assets/veloz-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "VELOZ|HYBRID",
+    "tagline": "Style meets innovation.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/veloz/colors/front-white.png",
+        "rear": "assets/vehicles/veloz/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "innova-zenix",
+    "name": "Innova Zenix",
+    "category": "MPV",
+    "poster": "assets/posters/innova-zenix.png",
+    "frontImage": "assets/innova-zenix-front.webp",
+    "rearImage": "assets/innova-zenix-rear.webp",
+    "main": "assets/innova-zenix-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "INNOVA|ZENIX",
+    "tagline": "Elevate Your Next Journey.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White",
+        "hex": "#f6f7f4",
+        "front": "assets/vehicles/innova-zenix/colors/front-white.png",
+        "rear": "assets/vehicles/innova-zenix/colors/rear-white.png"
+      },
+      {
+        "key": "silver",
+        "name": "Silver Metallic",
+        "hex": "#c1c7cb",
+        "front": "assets/vehicles/innova-zenix/colors/front-silver.png",
+        "rear": "assets/vehicles/innova-zenix/colors/rear-silver.png"
+      },
+      {
+        "key": "gray",
+        "name": "Gray Metallic",
+        "hex": "#666d71",
+        "front": "assets/vehicles/innova-zenix/colors/front-gray.png",
+        "rear": "assets/vehicles/innova-zenix/colors/rear-gray.png"
+      },
+      {
+        "key": "black",
+        "name": "Black",
+        "hex": "#191919",
+        "front": "assets/vehicles/innova-zenix/colors/front-black.png",
+        "rear": "assets/vehicles/innova-zenix/colors/rear-black.png"
+      }
+    ]
+  },
+  {
+    "slug": "innova-reborn",
+    "name": "Innova Reborn",
+    "category": "MPV",
+    "poster": "assets/posters/innova-reborn.png",
+    "frontImage": "assets/innova-reborn-placeholder.png",
+    "rearImage": null,
+    "main": "assets/innova-reborn-placeholder.png",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto kendaraan dan aksesori belum tersedia. Untuk saat ini ditampilkan placeholder.",
+    "title": "INNOVA|REBORN",
+    "tagline": "Experience every journey.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/innova-reborn/colors/front-white.png",
+        "rear": "assets/vehicles/innova-reborn/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "voxy",
+    "name": "Voxy",
+    "category": "MPV",
+    "poster": "assets/posters/voxy.png",
+    "frontImage": "assets/voxy-front.webp",
+    "rearImage": "assets/voxy-rear.webp",
+    "main": "assets/voxy-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "VOXY",
+    "tagline": "Refined for your journey.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White Pearl",
+        "hex": "#f4f5f0",
+        "front": "assets/vehicles/voxy/colors/front-white.png",
+        "rear": "assets/vehicles/voxy/colors/rear-white.png"
+      },
+      {
+        "key": "black",
+        "name": "Black",
+        "hex": "#18191a",
+        "front": "assets/vehicles/voxy/colors/front-black.png",
+        "rear": "assets/vehicles/voxy/colors/rear-black.png"
+      },
+      {
+        "key": "silver",
+        "name": "Metal Stream",
+        "hex": "#b6bdc5",
+        "front": "assets/vehicles/voxy/colors/front-silver.png",
+        "rear": "assets/vehicles/voxy/colors/rear-silver.png"
+      }
+    ]
+  },
+  {
+    "slug": "alphard",
+    "name": "Alphard",
+    "category": "MPV",
+    "poster": "assets/posters/alphard.png",
+    "frontImage": "assets/alphard-placeholder.png",
+    "rearImage": null,
+    "main": "assets/alphard-placeholder.png",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto kendaraan dan aksesori belum tersedia. Untuk saat ini ditampilkan placeholder.",
+    "title": "ALPHARD",
+    "tagline": "A new level of comfort.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "Platinum White Pearl",
+        "hex": "#f4f4f1",
+        "front": "assets/vehicles/alphard/colors/front-white.png",
+        "rear": "assets/vehicles/alphard/colors/rear-white.png"
+      },
+      {
+        "key": "black",
+        "name": "Black",
+        "hex": "#1a1a1d",
+        "front": "assets/vehicles/alphard/colors/front-black.png",
+        "rear": "assets/vehicles/alphard/colors/rear-black.png"
+      }
+    ]
+  },
+  {
+    "slug": "vellfire",
+    "name": "Vellfire",
+    "category": "MPV",
+    "poster": "assets/posters/vellfire.png",
+    "frontImage": "assets/vellfire-placeholder.png",
+    "rearImage": null,
+    "main": "assets/vellfire-placeholder.png",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto kendaraan dan aksesori belum tersedia. Untuk saat ini ditampilkan placeholder.",
+    "title": "VELLFIRE",
+    "tagline": "Elevated in every detail.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/vellfire/colors/front-white.png",
+        "rear": "assets/vehicles/vellfire/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "hilux-d-cab",
+    "name": "Hilux D-Cab",
+    "category": "Commercial",
+    "poster": "assets/posters/hilux-d-cab.png",
+    "frontImage": "assets/hilux-front.webp",
+    "rearImage": "assets/hilux-rear.webp",
+    "main": "assets/hilux-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto visual memakai aset Hilux dari katalog 2025; kesesuaian tampilan D-Cab perlu divalidasi.",
+    "title": "HILUX",
+    "tagline": "Built for what comes next.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/hilux-d-cab/colors/front-white.png",
+        "rear": "assets/vehicles/hilux-d-cab/colors/rear-white.png"
+      }
+    ]
+  },
+  {
+    "slug": "hilux-rangga",
+    "name": "Hilux Rangga",
+    "category": "Commercial",
+    "poster": "assets/posters/hilux-rangga.png",
+    "frontImage": "assets/hilux-rangga-front.webp",
+    "rearImage": "assets/hilux-rangga-rear.webp",
+    "main": "assets/hilux-rangga-hero.webp",
+    "source": "TCO Juli 2026 — daftar model",
+    "visualNote": "Foto aksesori berasal dari katalog visual 2025; konfirmasi kesesuaian dengan TCO Juli 2026 sebelum publikasi.",
+    "title": "HILUX|RANGGA",
+    "tagline": "Ready for every business.",
+    "heroColor": "white",
+    "heroComposite": false,
+    "grades": [],
+    "colors": [
+      {
+        "key": "white",
+        "name": "White (foto jika tersedia)",
+        "hex": "#f6f6f4",
+        "front": "assets/vehicles/hilux-rangga/colors/front-white.png",
+        "rear": "assets/vehicles/hilux-rangga/colors/rear-white.png"
+      }
+    ]
+  }
+]

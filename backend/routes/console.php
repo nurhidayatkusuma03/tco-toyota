@@ -15,3 +15,8 @@ Artisan::command('tco:create-admin', function () {
     User::create(['name'=>$name,'email'=>$email,'password'=>$password,'role'=>$role]);
     $this->info('Akun admin berhasil dibuat.'); return 0;
 })->purpose('Create a TCO administrator interactively');
+
+Artisan::command('tco:import-vehicles', function () {
+    $result = app(\App\Support\VehicleCatalogImporter::class)->import(fn ($message) => $this->warn($message));
+    $this->info($result['created'].' unit diimpor; '.$result['skipped'].' unit dilewati (slug sudah terdaftar).');
+})->purpose('Import katalog kendaraan dan gambar lokal tanpa menimpa data admin');

@@ -124,6 +124,14 @@ class MediaController
             if (DB::table('pages')->where('media_id', $id)->exists()) {
                 throw ValidationException::withMessages(['media' => 'Gambar masih digunakan oleh halaman. Lepaskan gambar dari halaman terlebih dahulu.']);
             }
+            $usedByVehicle = DB::table('vehicles')->where(function ($query) use ($id) {
+                $query->where('poster_media_id', $id)->orWhere('front_media_id', $id)
+                    ->orWhere('rear_media_id', $id)->orWhere('hero_media_id', $id);
+            })->exists();
+            $usedByColor = DB::table('vehicle_colors')->where(fn ($query) => $query->where('front_media_id', $id)->orWhere('rear_media_id', $id))->exists();
+            if ($usedByVehicle || $usedByColor) {
+                throw ValidationException::withMessages(['media' => 'Gambar masih digunakan oleh unit kendaraan atau warna. Lepaskan gambar terlebih dahulu.']);
+            }
             DB::table('media')->where('id', $id)->delete();
             return $item->path;
         });

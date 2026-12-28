@@ -2,6 +2,7 @@
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\CmsController;
 use App\Http\Controllers\MediaController;
+use App\Http\Controllers\VehicleController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
 Route::get('/', fn () => redirect()->route('admin.dashboard'));
@@ -24,6 +25,15 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::post('/media', [MediaController::class, 'store'])->name('admin.media.store');
         Route::put('/media/{id}', [MediaController::class, 'update'])->whereNumber('id')->name('admin.media.update');
         Route::delete('/media/{id}', [MediaController::class, 'destroy'])->whereNumber('id')->name('admin.media.destroy');
+        Route::get('/vehicles', [VehicleController::class, 'index'])->name('admin.vehicles.index');
+        Route::get('/vehicles/create', [VehicleController::class, 'edit'])->name('admin.vehicles.create');
+        Route::get('/vehicles/{id}/edit', [VehicleController::class, 'edit'])->whereNumber('id')->name('admin.vehicles.edit');
+        Route::post('/vehicles', [VehicleController::class, 'save'])->name('admin.vehicles.store');
+        Route::put('/vehicles/{id}', [VehicleController::class, 'save'])->whereNumber('id')->name('admin.vehicles.update');
+        Route::delete('/vehicles/{id}', [VehicleController::class, 'destroy'])->whereNumber('id')->name('admin.vehicles.destroy');
+        Route::post('/vehicles/{vehicleId}/colors', [VehicleController::class, 'saveColor'])->whereNumber('vehicleId')->name('admin.vehicles.colors.store');
+        Route::put('/vehicles/{vehicleId}/colors/{colorId}', [VehicleController::class, 'saveColor'])->whereNumber(['vehicleId','colorId'])->name('admin.vehicles.colors.update');
+        Route::delete('/vehicles/{vehicleId}/colors/{colorId}', [VehicleController::class, 'destroyColor'])->whereNumber(['vehicleId','colorId'])->name('admin.vehicles.colors.destroy');
         Route::get('/cms/{kind}',[CmsController::class,'index'])->whereIn('kind',['menus','pages'])->name('admin.cms.index');
         Route::get('/cms/{kind}/{id}/edit',[CmsController::class,'edit'])->whereIn('kind',['menus','pages'])->whereNumber('id')->name('admin.cms.edit');
         Route::post('/cms/{kind}',[CmsController::class,'save'])->whereIn('kind',['menus','pages'])->name('admin.cms.store');
