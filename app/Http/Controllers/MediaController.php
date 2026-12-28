@@ -121,7 +121,7 @@ class MediaController
         $path = DB::transaction(function () use ($id) {
             $item = DB::table('media')->where('id', $id)->lockForUpdate()->first();
             abort_unless($item, 404);
-            if (DB::table('pages')->where('media_id', $id)->exists()) {
+            if (DB::table('pages')->where('media_id', $id)->exists() || DB::table('page_block_media')->where('media_id',$id)->exists()) {
                 throw ValidationException::withMessages(['media' => 'Gambar masih digunakan oleh halaman. Lepaskan gambar dari halaman terlebih dahulu.']);
             }
             $usedByVehicle = DB::table('vehicles')->where(function ($query) use ($id) {

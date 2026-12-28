@@ -31,3 +31,6 @@ node tests/check-assets.mjs
 php tests/catalog-smoke.php
 ```
 Smoke test PHP memerlukan vendor Laravel dan ekstensi pdo_sqlite. Ia menggunakan SQLite in-memory yang terpisah dan storage media palsu, bukan database atau Media Library lokal. Uji manual di Laragon: buka /, pilih unit dan warna, ubah harga atau SKU di admin lalu reload detail; uji status nonaktif, merchandise, foto, dan menu CMS. Verifikasi database tco_toyota dan login admin.
+
+## Page Builder
+Manajemen Halaman menggunakan blok JSON yang dapat disusun ulang, dengan hero, teks, gambar, gambar dan teks, galeri, katalog kendaraan/merchandise, tabel, FAQ dan pemisah. Pilih gambar dari Media Library; referensi gambar tersimpan pada tabel page_block_media agar tidak dapat dihapus selama masih digunakan. Jalankan migration normal saat memperbarui. Halaman lama tetap terbuka; saat diedit, gambar cover dan teks lama dikonversi menjadi blok. Preview memakai renderer publik dan tidak menyimpan data. Simpan Draft menyembunyikan halaman (termasuk versi yang sebelumnya terbit); Publikasikan langsung menampilkan konfigurasi terbaru. Katalog Ban belum tersedia sebagai sumber data sampai modul Ban dibangun.

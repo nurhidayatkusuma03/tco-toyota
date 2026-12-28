@@ -106,3 +106,58 @@ $user=\App\Models\User::create(['name'=>'Test Admin','email'=>'menu-test@example
 foreach (['/admin/cms/menus','/admin/cms/menus/create','/admin/cms/menus/'.$id.'/edit','/admin/cms/pages'] as $path) {
     check($call($path)->getStatusCode()===200,'admin GET '.$path);
 }
+
+// Builder: preserve legacy pages, manage safe block data, render exact preview and public content.
+$builder=app(\App\Support\PageBuilder::class);
+$photo=DB::table('media')->first();
+$legacy=DB::table('pages')->insertGetId(['title'=>'Legacy','slug'=>'legacy','template'=>'content','sections'=>json_encode([['type'=>'text','body'=>'Legacy body']]),'media_id'=>$photo->id,'published_at'=>now()->subMinute(),'created_at'=>now(),'updated_at'=>now()]);
+$oldPage=DB::table('pages')->find($legacy);
+check($builder->editorBlocks($oldPage)[0]['media_id']===$photo->id && $builder->editorBlocks($oldPage)[1]['body']==='Legacy body','legacy page conversion retains cover and body');
+check($call('/pages/legacy')->getStatusCode()===200 && str_contains($call('/pages/legacy')->getContent(),'Legacy body'),'legacy page still renders');
+$standalone=(array)$photo;
+unset($standalone['id']);
+$standalone['path']='media/test-builder-only.png';
+$standalone['name']='Builder only';
+$standaloneId=DB::table('media')->insertGetId($standalone);
+$photo=DB::table('media')->find($standaloneId);
+
+$blocks=[
+    ['type'=>'hero','heading'=>'Ban Toyota','body'=>'Katalog informasi','media_id'=>$photo->id],
+    ['type'=>'text','heading'=>'Informasi','body'=>'<script>alert(1)</script>','background'=>'#f0f0f0'],
+    ['type'=>'image','media_id'=>$photo->id],['type'=>'split','heading'=>'Detail','image_side'=>'right','media_id'=>$photo->id],
+    ['type'=>'gallery','media_ids'=>[$photo->id],'columns'=>2],
+    ['type'=>'catalog','source'=>'vehicles','columns'=>3],
+    ['type'=>'catalog','source'=>'merchandise','columns'=>3],
+    ['type'=>'table','rows'=>[['left'=>'Ukuran','right'=>'185/65 R15']]],
+    ['type'=>'faq','rows'=>[['left'=>'Apa itu TCO?','right'=>'Pilihan personalisasi.']]],
+    ['type'=>'divider'],
+];
+$payload=['title'=>'Builder Test','slug'=>'builder-test','blocks'=>json_encode($blocks),'published'=>'0'];
+$cms->save($make($payload),'pages');
+$built=DB::table('pages')->where('slug','builder-test')->first();
+check($built->template==='builder' && count(json_decode($built->sections,true))===10 && DB::table('page_block_media')->where('page_id',$built->id)->count()===1,'builder stores ordered JSON and unique protected media reference');
+check($call('/pages/builder-test')->getStatusCode()===404,'draft builder page hidden');
+$preview=$cms->previewPage($make($payload),$builder)->getContent();
+check(str_contains($preview,'Ban Toyota') && str_contains($preview,'185/65 R15') && str_contains($preview,'Apa itu TCO?'),'preview renders hero, table and FAQ');
+check(!str_contains($preview,'<script>alert(1)</script>') && str_contains($preview,'&lt;script&gt;'),'builder treats content as text, not executable HTML');
+check(str_contains($preview,'merchandise-detail.html?category=') && str_contains($preview,'detail.html?unit='),'preview includes live catalog links');
+$payload['published']='1';$cms->save($make($payload),'pages',$built->id);
+check($call('/pages/builder-test')->getStatusCode()===200,'published builder page accessible');
+$refused=false;
+try { app(\App\Http\Controllers\MediaController::class)->destroy($photo->id); } catch (\Illuminate\Validation\ValidationException $e) { $refused=true; }
+check($refused,'media still in use cannot be deleted');
+foreach ([
+    [['type'=>'unknown']],
+    [['type'=>'catalog','source'=>'ban']],
+    [['type'=>'image','media_id'=>9999999]],
+    [['type'=>'text','background'=>'red;display:none']],
+] as $bad) {
+    $refused=false;
+    try { $builder->validateBlocks(json_encode($bad)); } catch (\Illuminate\Validation\ValidationException $e) { $refused=true; }
+    check($refused,'invalid block data rejected');
+}
+$payload['blocks']=json_encode([['type'=>'text','body'=>'Replaced']]);$cms->save($make($payload),'pages',$built->id);
+check(DB::table('page_block_media')->where('page_id',$built->id)->count()===0,'removing block releases media reference');
+foreach (['/admin/cms/pages/create','/admin/cms/pages/'.$built->id.'/edit','/admin/cms/pages/media-options'] as $path) {
+    check($call($path)->getStatusCode()===200,'builder GET '.$path);
+}

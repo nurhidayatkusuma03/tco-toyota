@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
+use App\Support\PageBuilder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -59,23 +60,73 @@ class CmsController {
         return redirect()->route('admin.cms.index','menus')->with('status','Status menu diperbarui.');
     }
 
+    private function pageForm(?object $page=null) {
+        $builder=app(PageBuilder::class);
+        return view('admin.pages.form',[
+            'editing'=>$page,'blocks'=>$builder->editorBlocks($page),
+            'types'=>PageBuilder::TYPES,
+            'media'=>$this->builderMedia(),
+        ]);
+    }
+
+    private function builderMedia(): array {
+        return DB::table('media')->orderBy('name')->get(['id','name','category','alt_text'])->map(fn($m)=>[
+            'id'=>(int)$m->id,'name'=>$m->name,'category'=>$m->category,'alt'=>$m->alt_text,'url'=>route('public.media',$m->id),
+        ])->all();
+    }
+
+    public function pageMediaOptions() {
+        return response()->json($this->builderMedia())->header('Cache-Control','no-store');
+    }
+
+    public function createPage() {
+        return $this->pageForm();
+    }
+
+    public function previewPage(Request $request, PageBuilder $builder) {
+        $data=$request->validate(['title'=>'nullable|string|max:255','blocks'=>'required|string|max:500000']);
+        $page=(object)['title'=>$data['title']??'Pratinjau Halaman','template'=>'builder','media_id'=>null];
+        return response()->view('public.page',$builder->renderData($page,$builder->validateBlocks($data['blocks'])))->header('Cache-Control','no-store');
+    }
+
     public function index(string $kind) {
         if ($kind==='menus') return $this->menuList();
-        return view('admin.cms', ['kind'=>$kind,'items'=>DB::table('pages')->orderBy('id')->paginate(20),'media'=>DB::table('media')->orderBy('name')->get(['id','name','category']),'editing'=>null]);
+        return view('admin.pages.index', ['items'=>DB::table('pages')->orderBy('id')->paginate(20)]);
     }
     public function edit(string $kind, int $id) {
         $item=DB::table($kind)->find($id); abort_unless($item,404);
         if ($kind==='menus') return $this->menuForm($item);
-        return view('admin.cms',['kind'=>$kind,'items'=>DB::table('pages')->orderBy('id')->paginate(20),'media'=>DB::table('media')->orderBy('name')->get(['id','name','category']),'editing'=>$item]);
+        return $this->pageForm($item);
     }
     public function save(Request $request,string $kind, ?int $id=null) {
         if($id!==null) abort_unless(DB::table($kind)->find($id),404);
         if($kind==='pages') {
-            $data=$request->validate(['title'=>'required|string|max:255','slug'=>['required','max:255','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',Rule::unique('pages','slug')->ignore($id)],'body'=>'nullable|string|max:50000','media_id'=>'nullable|integer|exists:media,id','published'=>'nullable|boolean']);
-            $data['media_id']=$data['media_id']??null;
-            $data['sections']=json_encode([['type'=>'text','body'=>$data['body']??'']],JSON_THROW_ON_ERROR);
-            $data['published_at']=$request->boolean('published')?now():null;
-            unset($data['body'],$data['published']);
+            $data=$request->validate([
+                'title'=>'required|string|max:255',
+                'slug'=>['required','max:255','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',Rule::unique('pages','slug')->ignore($id)],
+                'blocks'=>'required|string|max:500000','published'=>'required|boolean',
+            ]);
+            $builder=app(PageBuilder::class);
+            $blocks=$builder->validateBlocks($data['blocks']);
+            if ($request->boolean('published') && !$blocks) {
+                throw ValidationException::withMessages(['blocks'=>'Tambahkan minimal satu komponen sebelum publikasi.']);
+            }
+            return DB::transaction(function () use($id,$data,$blocks,$builder,$request) {
+                $ids=$builder->mediaIds($blocks);
+                $available=DB::table('media')->whereIn('id',$ids)->lockForUpdate()->pluck('id');
+                if ($available->count()!==count($ids)) throw ValidationException::withMessages(['blocks'=>'Salah satu gambar sudah tidak tersedia.']);
+                $values=['title'=>$data['title'],'slug'=>$data['slug'],'template'=>'builder','media_id'=>null,
+                    'sections'=>json_encode($blocks,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),
+                    'published_at'=>$request->boolean('published')?now():null,'updated_at'=>now()];
+                if ($id===null) $id=DB::table('pages')->insertGetId($values+['created_at'=>now()]);
+                else {
+                    abort_unless(DB::table('pages')->where('id',$id)->lockForUpdate()->first(),404);
+                    DB::table('pages')->where('id',$id)->update($values);
+                }
+                DB::table('page_block_media')->where('page_id',$id)->delete();
+                foreach ($ids as $mediaId) DB::table('page_block_media')->insert(['page_id'=>$id,'media_id'=>$mediaId]);
+                return redirect()->route('admin.cms.edit',['pages',$id])->with('status','Halaman berhasil disimpan.');
+            });
         } else {
             $data=$request->validate([
                 'label'=>'required|string|max:255',
@@ -119,9 +170,6 @@ class CmsController {
                 return redirect()->route('admin.cms.index','menus')->with('status','Menu berhasil disimpan.');
             });
         }
-        $data['updated_at']=now();
-        if($id===null) DB::table($kind)->insert($data+['created_at'=>now()]); else DB::table($kind)->where('id',$id)->update($data);
-        return redirect()->route('admin.cms.index',$kind)->with('status','Data berhasil disimpan.');
     }
     public function destroy(string $kind,int $id) {
         abort_unless(DB::table($kind)->find($id),404);

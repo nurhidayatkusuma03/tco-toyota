@@ -15,8 +15,8 @@ Route::get('/catalog/units/{slug}', [\App\Http\Controllers\PublicCatalogControll
 Route::get('/media/{id}', [MediaController::class, 'show'])->whereNumber('id')->name('public.media');
 Route::get('/pages/{slug}',function(string $slug){
     $page=DB::table('pages')->where('slug',$slug)->where('published_at','<=',now())->first(); abort_unless($page,404);
-    $mediaAlt=$page->media_id ? DB::table('media')->where('id',$page->media_id)->value('alt_text') : null;
-    return view('public.page',compact('page','mediaAlt') + ['menus'=>app(\App\Support\PublicCatalog::class)->menus(), 'section'=>null]);
+    $builder=app(\App\Support\PageBuilder::class);
+    return view('public.page',$builder->renderData($page,json_decode($page->sections??'[]',true)??[]));
 })->name('public.page');
 Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [AdminAuthController::class,'show'])->name('login');
@@ -64,6 +64,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::post('/merchandise/{id}/skus',[MerchandiseController::class,'saveSku'])->whereNumber('id')->name('admin.merchandise.skus.store');
         Route::put('/merchandise/{id}/skus/{skuId}',[MerchandiseController::class,'saveSku'])->whereNumber(['id','skuId'])->name('admin.merchandise.skus.update');
         Route::delete('/merchandise/{id}/skus/{skuId}',[MerchandiseController::class,'destroySku'])->whereNumber(['id','skuId'])->name('admin.merchandise.skus.destroy');
+        Route::get('/cms/pages/create',[CmsController::class,'createPage'])->name('admin.cms.page.create');
+        Route::get('/cms/pages/media-options',[CmsController::class,'pageMediaOptions'])->name('admin.cms.page.media');
+        Route::post('/cms/pages/preview',[CmsController::class,'previewPage'])->name('admin.cms.page.preview');
         Route::get('/cms/menus/create',[CmsController::class,'createMenu'])->name('admin.cms.menu.create');
         Route::post('/cms/menus/{id}/move',[CmsController::class,'moveMenu'])->whereNumber('id')->name('admin.cms.menu.move');
         Route::post('/cms/menus/{id}/status',[CmsController::class,'toggleMenu'])->whereNumber('id')->name('admin.cms.menu.status');

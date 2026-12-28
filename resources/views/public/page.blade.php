@@ -1,1 +1,30 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ $page->title }} | TCO Toyota</title><link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}"><link rel="stylesheet" href="{{ asset('assets/css/style.css') }}"><link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}"></head><body>@include('frontend.partials.navbar')<main class="content" style="max-width:900px;margin:auto"><div class="brand">TCO <span>TOYOTA</span></div><h1>{{ $page->title }}</h1>@if($page->media_id)<img src="{{ route('public.media',$page->media_id) }}" alt="{{ $mediaAlt ?? '' }}" style="display:block;width:100%;max-height:480px;object-fit:contain;margin:20px 0">@endif @foreach(json_decode($page->sections??'[]',true)??[] as $section)<p style="white-space:pre-wrap">{{ $section['body']??'' }}</p>@endforeach</main><script>const menu=document.querySelector("#menu-button"), nav=document.querySelector("#mobile-nav"); menu.addEventListener("click",()=>{nav.hidden=!nav.hidden;menu.setAttribute("aria-expanded",String(!nav.hidden));});</script></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ $page->title }} | TCO Toyota</title>
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/public-page.css') }}">
+</head>
+<body class="tco-content-page">
+@include('frontend.partials.navbar')
+<main class="tco-page-main">
+@if($page->template==='builder')
+    @unless(($blocks[0]['type']??null)==='hero')<div class="tco-page-title"><h1>{{ $page->title }}</h1></div>@endunless
+    @foreach($blocks as $block)
+        @include('public.page-block',['block'=>$block])
+    @endforeach
+    @if(!$blocks)<div class="tco-page-title"><p>Belum ada konten.</p></div>@endif
+@else
+    <div class="tco-legacy-page">
+        <h1>{{ $page->title }}</h1>
+        @if($page->media_id && isset($blockMedia[$page->media_id]))
+            <img class="tco-legacy-cover" src="{{ route('public.media',$page->media_id) }}" alt="{{ $blockMedia[$page->media_id]->alt_text??'' }}">
+        @endif
+        @foreach($blocks as $block)<p class="tco-preserve">{{ $block['body']??'' }}</p>@endforeach
+    </div>
+@endif
+</main>
+<script>const menu=document.querySelector("#menu-button"), nav=document.querySelector("#mobile-nav"); if(menu&&nav)menu.addEventListener("click",()=>{nav.hidden=!nav.hidden;menu.setAttribute("aria-expanded",String(!nav.hidden));});</script>
+</body></html>
