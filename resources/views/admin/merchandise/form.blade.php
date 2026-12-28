@@ -21,7 +21,7 @@
             <label>Sumber<input name="source" maxlength="255" value="{{ $value('source',$product->source??'GR Apparel & Merchandise Catalog') }}"></label>
         </section>
         <section class="panel">
-            <h2>Foto dan pengaturan</h2><a class="cancel" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Buka Media Library</a>
+            <h2>Foto dan pengaturan</h2>
             @include('admin.vehicles.media-select',['field'=>'media_id','label'=>'Foto produk','selected'=>$value('media_id',$product->media_id??null)])
             <label>Urutan<input name="sort_order" type="number" required min="0" max="100000" value="{{ $value('sort_order',$product->sort_order??0) }}"></label>
             <input type="hidden" name="is_active" value="0"><label class="check"><input type="checkbox" name="is_active" value="1" @checked($value('is_active',$product->is_active??false))> Aktif</label>

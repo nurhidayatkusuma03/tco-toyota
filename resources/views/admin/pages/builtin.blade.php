@@ -68,9 +68,9 @@
                         @if($key==='home' && $id==='home')
                             </div>
                             <div data-native-tab-panel="appearance">
-                            <div class="native-field"><label for="native-hero-media">Gambar banner</label>
-                            <select id="native-hero-media" name="hero_media_id"><option value="">Gambar bawaan</option>@foreach($media as $m)<option value="{{ $m->id }}" @selected((string)old('hero_media_id',$layout['hero_media_id'])===(string)$m->id)>{{ $m->name }}</option>@endforeach</select>
-                            <a class="native-media-link" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Media Library ↗</a></div>
+                            <div class="native-field media-field" data-media-field data-category="banner" data-empty-label="Gambar bawaan"><label for="native-hero-media">Gambar banner</label>
+                            <select id="native-hero-media" name="hero_media_id"><option value="">Gambar bawaan</option>@foreach($media as $m)<option data-url="{{ route('public.media',$m->id) }}" data-name="{{ $m->name }}" value="{{ $m->id }}" @selected((string)old('hero_media_id',$layout['hero_media_id'])===(string)$m->id)>{{ $m->name }}</option>@endforeach</select>
+                            <img class="vehicle-media-preview" data-media-preview hidden alt=""><div class="media-field-actions" data-media-actions hidden><button class="secondary" type="button" data-media-pick>Pilih gambar</button><button class="secondary" type="button" data-media-upload>+ Unggah</button><button class="media-clear" type="button" data-media-clear>Kembalikan bawaan</button></div><p data-media-name class="media-field-name" hidden></p></div>
                             <div class="native-position">
                                 <div class="native-pane-heading"><h3>Posisi gambar</h3><button type="button" class="native-reset" id="native-reset-position">Reset</button></div>
                                 <p class="native-hint">Geser slider atau tarik gambar pada pratinjau.</p>

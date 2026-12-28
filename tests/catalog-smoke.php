@@ -210,3 +210,27 @@ try { $native->validate('home',array_replace($home,['position'=>['x'=>100,'y'=>0
 check($rejected,'out-of-range banner position rejected');
 $editor=$call('/admin/cms/builtin/home/edit')->getContent();
 check(str_contains($editor,'data-grip') && str_contains($editor,'name="position[x]"') && str_contains($editor,'form="builtin-editor"'),'compact native editor exposes drag handle, slider and toolbar save');
+
+// Shared media picker: upload a real PNG, retain stable URLs and protect bulk deletes.
+$mediaController=app(\App\Http\Controllers\MediaController::class);
+$png=base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jNocAAAAASUVORK5CYII=');
+$uploadRequest=Request::create('/admin/media','POST',['category'=>'banner'],[],['files'=>[
+    \Illuminate\Http\UploadedFile::fake()->createWithContent('inline-a.png',$png),
+    \Illuminate\Http\UploadedFile::fake()->createWithContent('inline-b.png',$png),
+]],['HTTP_ACCEPT'=>'application/json']);
+$uploaded=$mediaController->store($uploadRequest);
+check($uploaded->getStatusCode()===201 && count($uploaded->getData(true)['media'])===2,'direct upload returns selectable media records');
+[$a,$b]=$uploaded->getData(true)['media'];
+check($a['category']==='banner' && str_contains($a['url'],'/media/'.$a['id']),'direct upload retains category and stable media URL');
+$paths=DB::table('media')->whereIn('id',[$a['id'],$b['id']])->pluck('path','id');
+check(Storage::disk('local')->exists($paths[$a['id']]) && Storage::disk('local')->exists($paths[$b['id']]),'inline upload writes files to shared media storage');
+$state=$native->get('home');$state['hero_media_id']=$a['id'];$native->save('home',$state);
+$refused=false;
+try { $mediaController->bulkDestroy($make(['ids'=>[$a['id'],$b['id']]])); } catch (\Illuminate\Validation\ValidationException $e) { $refused=true; }
+check($refused && DB::table('media')->whereIn('id',[$a['id'],$b['id']])->count()===2 && Storage::disk('local')->exists($paths[$b['id']]),'bulk deletion refuses entire selection when one image is in use');
+$mediaController->bulkDestroy($make(['ids'=>[$b['id']]]));
+check(!DB::table('media')->where('id',$b['id'])->exists() && !Storage::disk('local')->exists($paths[$b['id']]),'unused media deleted from database and storage');
+$gallery=$call('/admin/media')->getContent();
+check(str_contains($gallery,'inline-a') && str_contains($gallery,'Digunakan') && str_contains($gallery,'media-upload-dialog'),'library lists usage and upload dialog');
+$nativeEditor=$call('/admin/cms/builtin/home/edit')->getContent();
+check(str_contains($nativeEditor,'data-media-upload') && str_contains($nativeEditor,'data-media-pick'),'native builder has shared image picker');

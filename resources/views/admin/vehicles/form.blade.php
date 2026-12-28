@@ -26,7 +26,7 @@
         </section>
         <section class="panel">
             <h2>Foto kendaraan</h2>
-            <a class="cancel" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Buka Media Library</a>
+
             @foreach(['poster_media_id'=>'Poster','hero_media_id'=>'Foto utama','front_media_id'=>'Tampak depan','rear_media_id'=>'Tampak belakang'] as $field=>$label)
                 @include('admin.vehicles.media-select',['field'=>$field,'label'=>$label,'selected'=>$value($field,$vehicle?->{$field})])
             @endforeach

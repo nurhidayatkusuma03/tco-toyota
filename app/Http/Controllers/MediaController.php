@@ -25,6 +25,27 @@ class MediaController
 
     private const IMAGE_RULES = ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=6000,max_height=6000'];
 
+    // Keep this map aligned with every foreign-key reference to media.
+    private const REFERENCES = [
+        'pages'=>['media_id'], 'page_block_media'=>['media_id'], 'builtin_page_layouts'=>['hero_media_id'],
+        'vehicles'=>['poster_media_id','front_media_id','rear_media_id','hero_media_id'],
+        'vehicle_colors'=>['front_media_id','rear_media_id'], 'accessories'=>['media_id'],
+        'accessory_images'=>['media_id'], 'merchandise_products'=>['media_id'],
+        'merchandise_groups'=>['media_id','model_media_id'],
+    ];
+
+    private function usedIds(array $ids): array
+    {
+        $used=[];
+        if (!$ids) return $used;
+        foreach (self::REFERENCES as $table=>$columns) {
+            foreach ($columns as $column) {
+                foreach (DB::table($table)->whereIn($column,$ids)->distinct()->pluck($column) as $id) $used[(int)$id]=true;
+            }
+        }
+        return $used;
+    }
+
     public function index(Request $request, ?int $id = null)
     {
         $filters = $request->validate([
@@ -42,8 +63,10 @@ class MediaController
         $editing = $id === null ? null : DB::table('media')->find($id);
         abort_if($id !== null && !$editing, 404);
 
+        $items=$query->paginate(24)->withQueryString();
         return view('admin.media', [
-            'items' => $query->paginate(18)->withQueryString(),
+            'items' => $items,
+            'used' => $this->usedIds($items->pluck('id')->all()),
             'categories' => self::CATEGORIES,
             'filters' => $filters,
             'editing' => $editing,
@@ -57,19 +80,21 @@ class MediaController
             'files.*' => ['required', ...self::IMAGE_RULES],
             'category' => ['required', Rule::in(array_keys(self::CATEGORIES))],
         ]);
-        $paths = [];
+        $paths = []; $created = [];
         try {
-            DB::transaction(function () use ($data, &$paths) {
+            DB::transaction(function () use ($data, &$paths, &$created) {
                 foreach ($data['files'] as $file) {
                     $record = $this->putImage($file);
                     $paths[] = $record['path'];
-                    DB::table('media')->insert($record + [
-                        'name' => Str::limit(pathinfo($record['original_name'], PATHINFO_FILENAME), 255, ''),
+                    $name=Str::limit(pathinfo($record['original_name'], PATHINFO_FILENAME), 255, '');
+                    $id=DB::table('media')->insertGetId($record + [
+                        'name' => $name,
                         'category' => $data['category'],
                         'alt_text' => null,
                         'created_at' => now(),
                         'updated_at' => now(),
                     ]);
+                    $created[]=['id'=>(int)$id,'name'=>$name,'category'=>$data['category'],'alt'=>null,'url'=>route('public.media',$id)];
                 }
             });
         } catch (Throwable $exception) {
@@ -79,6 +104,7 @@ class MediaController
             throw $exception;
         }
 
+        if ($request->expectsJson()) return response()->json(['media'=>$created],201);
         return redirect()->route('admin.media.index')->with('status', count($paths).' gambar berhasil diunggah.');
     }
 
@@ -116,34 +142,32 @@ class MediaController
         return redirect()->route('admin.media.index')->with('status', 'Media berhasil diperbarui.');
     }
 
+    private function deleteUnused(array $ids): void
+    {
+        $ids=array_values(array_unique(array_map('intval',$ids)));
+        $paths=DB::transaction(function () use ($ids) {
+            $items=DB::table('media')->whereIn('id',$ids)->orderBy('id')->lockForUpdate()->get();
+            abort_unless($items->count()===count($ids),404);
+            if ($this->usedIds($ids)) {
+                throw ValidationException::withMessages(['media'=>'Ada gambar yang masih digunakan. Tidak ada gambar yang dihapus; lepaskan referensinya terlebih dahulu.']);
+            }
+            DB::table('media')->whereIn('id',$ids)->delete();
+            return $items->pluck('path')->all();
+        });
+        foreach ($paths as $path) $this->cleanup($path);
+    }
+
     public function destroy(int $id)
     {
-        $path = DB::transaction(function () use ($id) {
-            $item = DB::table('media')->where('id', $id)->lockForUpdate()->first();
-            abort_unless($item, 404);
-            if (DB::table('pages')->where('media_id', $id)->exists() || DB::table('page_block_media')->where('media_id',$id)->exists() || DB::table('builtin_page_layouts')->where('hero_media_id',$id)->exists()) {
-                throw ValidationException::withMessages(['media' => 'Gambar masih digunakan oleh halaman. Lepaskan gambar dari halaman terlebih dahulu.']);
-            }
-            $usedByVehicle = DB::table('vehicles')->where(function ($query) use ($id) {
-                $query->where('poster_media_id', $id)->orWhere('front_media_id', $id)
-                    ->orWhere('rear_media_id', $id)->orWhere('hero_media_id', $id);
-            })->exists();
-            $usedByColor = DB::table('vehicle_colors')->where(fn ($query) => $query->where('front_media_id', $id)->orWhere('rear_media_id', $id))->exists();
-            if ($usedByVehicle || $usedByColor) {
-                throw ValidationException::withMessages(['media' => 'Gambar masih digunakan oleh unit kendaraan atau warna. Lepaskan gambar terlebih dahulu.']);
-            }
-            if (DB::table('accessories')->where('media_id', $id)->exists() || DB::table('accessory_images')->where('media_id', $id)->exists()) {
-                throw ValidationException::withMessages(['media' => 'Gambar masih digunakan oleh aksesori. Lepaskan gambar terlebih dahulu.']);
-            }
-            if (DB::table('merchandise_products')->where('media_id',$id)->exists() ||
-                DB::table('merchandise_groups')->where(fn ($q)=>$q->where('media_id',$id)->orWhere('model_media_id',$id))->exists()) {
-                throw ValidationException::withMessages(['media'=>'Gambar masih digunakan oleh merchandise. Lepaskan gambar terlebih dahulu.']);
-            }
-            DB::table('media')->where('id', $id)->delete();
-            return $item->path;
-        });
-        $this->cleanup($path);
+        $this->deleteUnused([$id]);
         return redirect()->route('admin.media.index')->with('status', 'Media berhasil dihapus.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $data=$request->validate(['ids'=>'required|array|min:1|max:100','ids.*'=>'required|integer|distinct|exists:media,id']);
+        $this->deleteUnused($data['ids']);
+        return redirect()->route('admin.media.index')->with('status', count($data['ids']).' gambar berhasil dihapus.');
     }
 
     public function show(int $id)

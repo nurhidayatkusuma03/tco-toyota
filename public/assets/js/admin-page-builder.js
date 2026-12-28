@@ -49,6 +49,16 @@
         };
         select.addEventListener('change',()=>{callback(select.value?Number(select.value):null);update();changed();});
         update();outer.append(select,image);
+        if(window.TCOMediaPicker){
+            const actions=node('div',null,'media-field-actions');
+            const pick=mode=>window.TCOMediaPicker.open({category:'banner',mode,onSelect:m=>{
+                if(!config.media.some(x=>String(x.id)===String(m.id)))config.media.push(m);
+                callback(Number(m.id));render();changed();
+            }});
+            actions.append(button('Pilih gambar',()=>pick('library')),button('+ Unggah',()=>pick('upload')));
+            if(value)actions.append(button('Hapus pilihan',()=>{callback(null);render();changed();},'media-clear'));
+            select.hidden=true;outer.append(actions);
+        }
         return outer;
     }
     function swap(from,to){

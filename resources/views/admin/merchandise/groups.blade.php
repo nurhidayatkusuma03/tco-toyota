@@ -12,7 +12,7 @@
             <label>Nama grup<input name="title" required maxlength="255" value="{{ old('title',$editing->title??'') }}"></label>
             <label>Slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ old('slug',$editing->slug??'') }}" placeholder="light-jacket"></label>
             <label>Kategori<select name="category" required>@foreach($categories as $category)<option value="{{ $category }}" @selected(old('category',$editing->category??'Apparel')===$category)>{{ $category }}</option>@endforeach</select></label>
-            <a class="cancel" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Buka Media Library</a>
+
             @include('admin.vehicles.media-select',['field'=>'media_id','label'=>'Foto grup','selected'=>old('media_id',$editing->media_id??null)])
             @include('admin.vehicles.media-select',['field'=>'model_media_id','label'=>'Foto model / hero','selected'=>old('model_media_id',$editing->model_media_id??null)])
             <label>Urutan<input type="number" name="sort_order" required min="0" max="100000" value="{{ old('sort_order',$editing->sort_order??0) }}"></label>

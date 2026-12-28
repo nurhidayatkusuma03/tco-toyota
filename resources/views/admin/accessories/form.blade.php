@@ -39,7 +39,7 @@
             <label>Harga referensi (Rp)<input name="reference_price" type="number" min="0" max="999999999999" value="{{ $value('reference_price',$part->reference_price??'') }}"></label>
             <label>Catatan komponen<textarea name="components_note" rows="2" maxlength="10000">{{ $value('components_note',$part->components_note??'') }}</textarea></label>
             <h2 class="accessory-section-title">Foto dan posisi hotspot</h2>
-            <a class="cancel" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Buka Media Library</a>
+
             @include('admin.vehicles.media-select',['field'=>'media_id','label'=>'Foto utama','selected'=>$value('media_id',$part->media_id??null)])
             @foreach(['front'=>'Depan','rear'=>'Belakang','composite'=>'Gabungan'] as $position=>$label)
             <div class="accessory-position"><span>{{ $label }}</span><label>X (%)<input type="number" name="{{ $position }}_x" min="0" max="100" step="any" value="{{ $value($position.'_x',$positions[$position][0]??'') }}"></label><label>Y (%)<input type="number" name="{{ $position }}_y" min="0" max="100" step="any" value="{{ $value($position.'_y',$positions[$position][1]??'') }}"></label></div>

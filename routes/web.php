@@ -30,6 +30,7 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::get('/media/{id}/edit', [MediaController::class, 'index'])->whereNumber('id')->name('admin.media.edit');
         Route::post('/media', [MediaController::class, 'store'])->name('admin.media.store');
         Route::put('/media/{id}', [MediaController::class, 'update'])->whereNumber('id')->name('admin.media.update');
+        Route::delete('/media/bulk', [MediaController::class, 'bulkDestroy'])->name('admin.media.bulk-destroy');
         Route::delete('/media/{id}', [MediaController::class, 'destroy'])->whereNumber('id')->name('admin.media.destroy');
         Route::get('/vehicles', [VehicleController::class, 'index'])->name('admin.vehicles.index');
         Route::get('/vehicles/create', [VehicleController::class, 'edit'])->name('admin.vehicles.create');
