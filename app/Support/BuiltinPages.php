@@ -53,7 +53,7 @@ class BuiltinPages
     public function defaults(string $key): array {
         $def=$this->definition($key); $fields=[];
         foreach ($def['sections'] as $section) foreach ($section['fields'] as $name=>$spec) $fields[$name]=$spec[1];
-        return ['order'=>array_keys($def['sections']),'fields'=>$fields,'columns'=>['katalog'=>'default','merchandise'=>'default','products'=>'default'],'hero_media_id'=>null];
+        return ['order'=>array_keys($def['sections']),'fields'=>$fields,'columns'=>['katalog'=>'default','merchandise'=>'default','products'=>'default'],'hero_media_id'=>null,'position'=>['x'=>0,'y'=>0,'scale'=>100]];
     }
     public function get(string $key): array {
         $defaults=$this->defaults($key);
@@ -61,7 +61,7 @@ class BuiltinPages
         $row=DB::table('builtin_page_layouts')->where('key',$key)->first();
         if (!$row) return $defaults;
         $data=json_decode($row->settings,true)?:[];
-        return ['order'=>$data['order']??$defaults['order'],'fields'=>array_replace($defaults['fields'],$data['fields']??[]),'columns'=>array_replace($defaults['columns'],$data['columns']??[]),'hero_media_id'=>$row->hero_media_id];
+        return ['order'=>$data['order']??$defaults['order'],'fields'=>array_replace($defaults['fields'],$data['fields']??[]),'columns'=>array_replace($defaults['columns'],$data['columns']??[]),'hero_media_id'=>$row->hero_media_id,'position'=>array_replace($defaults['position'],$data['position']??[])];
     }
     public function validate(string $key, array $input): array {
         $def=$this->definition($key); $sections=array_keys($def['sections']);
@@ -70,19 +70,25 @@ class BuiltinPages
             $rules['fields.'.$name]=['required','string','max:'.($spec[2]==='textarea'?5000:($spec[2]==='url'?2048:255)),...($spec[2]==='url'?['regex:~^https://[^\s]+$~D']:[])];
         foreach (array_intersect(['katalog','merchandise','products'],$sections) as $id)
             $rules['columns.'.$id]='nullable|in:default,2,3,4';
-        if ($key==='home') $rules['hero_media_id']='nullable|integer|exists:media,id';
+        if ($key==='home') {
+            $rules['hero_media_id']='nullable|integer|exists:media,id';
+            $rules['position']='sometimes|array:x,y,scale';
+            $rules['position.x']='required_with:position|integer|between:-15,15';
+            $rules['position.y']='required_with:position|integer|between:-15,15';
+            $rules['position.scale']='required_with:position|integer|between:80,120';
+        }
         $validated=Validator::make($input,$rules)->validate();
         if (!array_is_list($validated['order'])) throw ValidationException::withMessages(['order'=>'Urutan tidak valid.']);
         // Hero must remain first; navigation and detail interactions depend on its role.
         if ($validated['order'][0]!==$sections[0]) throw ValidationException::withMessages(['order'=>'Banner harus tetap pada posisi pertama.']);
         $fields=array_intersect_key($validated['fields'],$this->defaults($key)['fields']);
-        return ['order'=>$validated['order'],'fields'=>$fields,'columns'=>array_replace($this->defaults($key)['columns'],$validated['columns']??[]),'hero_media_id'=>$validated['hero_media_id']??null];
+        return ['order'=>$validated['order'],'fields'=>$fields,'columns'=>array_replace($this->defaults($key)['columns'],$validated['columns']??[]),'hero_media_id'=>$validated['hero_media_id']??null,'position'=>array_map('intval',array_replace($this->defaults($key)['position'],$validated['position']??[]))];
     }
     public function save(string $key,array $layout): void {
         DB::transaction(function() use($key,$layout) {
             if ($layout['hero_media_id'] && !DB::table('media')->where('id',$layout['hero_media_id'])->lockForUpdate()->first())
                 throw ValidationException::withMessages(['hero_media_id'=>'Gambar tidak tersedia.']);
-            $values=['settings'=>json_encode(['order'=>$layout['order'],'fields'=>$layout['fields'],'columns'=>$layout['columns']],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),
+            $values=['settings'=>json_encode(['order'=>$layout['order'],'fields'=>$layout['fields'],'columns'=>$layout['columns'],'position'=>$layout['position']],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),
                 'hero_media_id'=>$layout['hero_media_id'],'updated_at'=>now()];
             if (DB::table('builtin_page_layouts')->where('key',$key)->exists()) DB::table('builtin_page_layouts')->where('key',$key)->update($values);
             else DB::table('builtin_page_layouts')->insert(['key'=>$key,'created_at'=>now()]+$values);

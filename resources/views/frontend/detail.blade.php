@@ -14,7 +14,7 @@
 <body>
   @include('frontend.partials.navbar')
   <main>
-    <section class="hero">
+    <section class="hero" id="hero">
       <div class="hero-inner">
         <div class="breadcrumbs"><a href="index.html#katalog">Aksesori Toyota</a><span>›</span><strong id="breadcrumb-unit">Agya</strong></div>
         <div class="hero-copy"><span class="eyebrow">{{ $copy['detail_kicker'] }}</span><h1 id="hero-title">NEW <em>AGYA</em></h1><p id="hero-tagline" class="tagline">Explore the details.</p></div>
@@ -37,7 +37,7 @@
         <div class="hero-stats"><div class="stat"><strong id="hero-category">Hatchback</strong><small>Model Toyota</small></div><div class="stat"><strong>Juli 2026</strong><small>Periode harga TCO</small></div><div class="stat"><strong>Katalog Informasi</strong><small>Bukan transaksi</small></div></div>
       </div>
     </section>
-    <section class="details-section">
+    <section class="details-section" id="parts">
       <div class="content-wrap">
         <div class="unit-switcher" id="swipe-zone" aria-label="Navigasi unit"><button class="unit-arrow" id="prev-unit" type="button" aria-label="Unit sebelumnya">←</button><div class="unit-switcher-center"><small>EXPLORE TOYOTA MODELS</small><strong id="unit-switch-label">AGYA</strong><span id="unit-counter">01 / 17</span></div><button class="unit-arrow" id="next-unit" type="button" aria-label="Unit berikutnya">→</button></div>
         <div class="detail-tabs" role="tablist" aria-label="Kategori part"><button type="button" role="tab" data-tab="all" class="active" aria-selected="true">All <span id="part-count" class="tab-count">0</span></button><button type="button" role="tab" data-tab="interior">Interior</button><button type="button" role="tab" data-tab="exterior">Exterior</button></div>
@@ -59,5 +59,6 @@ window.TCO_UNIT_DATA = {{ Illuminate\Support\Js::from($previewUnit) }};
 window.TCO_UNIT_ENDPOINT = {{ Illuminate\Support\Js::from(url('catalog/units')) }};
 </script>
 <script src="{{ asset('assets/js/detail.js') }}"></script>
+@if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}" defer></script>@endif
 </body>
 </html>

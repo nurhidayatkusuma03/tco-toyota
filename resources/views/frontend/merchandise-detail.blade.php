@@ -17,7 +17,7 @@
 <body class="merch-detail-page">
   @include('frontend.partials.navbar')
   <main class="merch-detail-main">
-    <section class="merch-detail-hero">
+    <section class="merch-detail-hero" id="hero">
       <div class="wide-container">
         <div class="merch-breadcrumb"><a href="index.html#merchandise">Merchandise</a><span> / </span><strong id="merch-breadcrumb-title">Koleksi</strong></div>
         <div class="merch-detail-hero-grid">
@@ -31,7 +31,7 @@
         </div>
       </div>
     </section>
-    <section class="merch-products-section">
+    <section class="merch-products-section" id="products">
       <div class="wide-container">
         <div class="merch-category-switcher" aria-label="Navigasi kategori merchandise"><button type="button" id="prev-merch-category" aria-label="Kategori sebelumnya">←</button><div><small>EXPLORE GR COLLECTION</small><strong id="merch-category-label">POLO SHIRT</strong><span id="merch-category-counter">01 / 09</span></div><button type="button" id="next-merch-category" aria-label="Kategori berikutnya">→</button></div>
         <div class="merch-products-heading">
@@ -52,5 +52,6 @@ window.TCO_LAYOUT_PREVIEW = {{ $layoutPreview ? 'true' : 'false' }};
 window.GR_MERCHANDISE = {{ Illuminate\Support\Js::from($merchandise) }};
 </script>
 <script src="{{ asset('assets/js/merchandise-detail.js') }}"></script>
+@if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}" defer></script>@endif
 </body>
 </html>

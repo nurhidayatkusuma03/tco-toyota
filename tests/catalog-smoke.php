@@ -195,3 +195,18 @@ foreach (['detail'=>'detail_kicker','merchandise-detail'=>'merch_kicker'] as $ke
     check(str_contains($call($native->definition($key)['path'])->getContent(),'Custom detail header'),'existing dynamic template editable '.$key);
 }
 check(count($catalog->vehicles())===16 && count($catalog->merchandise())===9,'native editor preserves product database');
+
+// Built-in workspace: persisted banner positioning uses bounded numbers only.
+$home['position']=['x'=>-7,'y'=>9,'scale'=>115];
+$nativeController->update($make($home),'home',$native);
+$layout=$native->get('home');
+check($layout['position']===['x'=>-7,'y'=>9,'scale'=>115],'banner position persists in existing layout JSON');
+$positioned=$call('/')->getContent();
+check(str_contains($positioned,'translate: -7% 9%; scale: 1.15;') && !str_contains($positioned,'builtin-preview.js'),'public banner placement is rendered without admin drag script');
+$nativePreview=$nativeController->preview($make($home),'home',$native)->getContent();
+check(str_contains($nativePreview,'builtin-preview.js'),'admin preview receives drag bridge');
+$rejected=false;
+try { $native->validate('home',array_replace($home,['position'=>['x'=>100,'y'=>0,'scale'=>100]])); } catch (\Illuminate\Validation\ValidationException $e) { $rejected=true; }
+check($rejected,'out-of-range banner position rejected');
+$editor=$call('/admin/cms/builtin/home/edit')->getContent();
+check(str_contains($editor,'data-grip') && str_contains($editor,'name="position[x]"') && str_contains($editor,'form="builtin-editor"'),'compact native editor exposes drag handle, slider and toolbar save');

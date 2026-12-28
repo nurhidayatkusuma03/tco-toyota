@@ -46,7 +46,7 @@
         <!-- Layer mobil PNG/WebP transparan bisa dianimasikan tanpa menggerakkan background. -->
         <!-- Satu foto gabungan tiga mobil. Background CSS tetap terpisah. -->
         <div class="hero-visual hero-visual-v08">
-          <img class="hero-trio-combined" src="{{ $layout['hero_media_id'] ? route('public.media',$layout['hero_media_id']) : asset('assets/branding/hero-trio-combined.png') }}" width="1983" height="793" alt="{{ $layout['hero_media_id'] ? 'Banner Toyota' : 'Toyota Agya putih, Innova Zenix hitam, dan Raize abu-abu' }}" fetchpriority="high" decoding="async">
+          <img class="hero-trio-combined" @if($layout['position'] !== ['x'=>0,'y'=>0,'scale'=>100]) style="translate: {{ $layout['position']['x'] }}% {{ $layout['position']['y'] }}%; scale: {{ $layout['position']['scale']/100 }};" @endif data-layout-banner src="{{ $layout['hero_media_id'] ? route('public.media',$layout['hero_media_id']) : asset('assets/branding/hero-trio-combined.png') }}" width="1983" height="793" alt="{{ $layout['hero_media_id'] ? 'Banner Toyota' : 'Toyota Agya putih, Innova Zenix hitam, dan Raize abu-abu' }}" fetchpriority="high" decoding="async">
         </div>
         <div class="hero-bottom">
           <a href="#katalog" class="scroll-indicator" aria-label="Scroll ke Aksesori Toyota"><span class="mouse-outline"><span class="mouse-wheel"></span></span><span>SCROLL<br>TO EXPLORE</span></a>
@@ -121,5 +121,6 @@ window.GR_MERCHANDISE = {{ Illuminate\Support\Js::from($merchandise) }};
 <script src="{{ asset('assets/js/app.js') }}"></script>
 
   <script src="{{ asset('assets/js/merchandise.js') }}"></script>
+@if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}" defer></script>@endif
 </body>
 </html>
