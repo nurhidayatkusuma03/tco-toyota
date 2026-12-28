@@ -11,8 +11,8 @@ class MerchandiseCatalogImporter
     public function import(callable $warn): array
     {
         $catalog = json_decode(file_get_contents(database_path('data/merchandise.json')), true, 512, JSON_THROW_ON_ERROR);
-        $assetRoot = realpath(base_path('../assets'));
-        if ($assetRoot === false) throw new RuntimeException('Folder assets pada root repository tidak ditemukan.');
+        $assetRoot = realpath(database_path('assets'));
+        if ($assetRoot === false) throw new RuntimeException('Folder database/assets tidak ditemukan.');
         $images = app(CatalogImageImporter::class);
         $groups = $created = $skipped = 0;
         foreach ($catalog as $index => $item) {

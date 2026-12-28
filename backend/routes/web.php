@@ -7,12 +7,16 @@ use App\Http\Controllers\AccessoryController;
 use App\Http\Controllers\MerchandiseController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
-Route::get('/', fn () => redirect()->route('admin.dashboard'));
+Route::get('/', [\App\Http\Controllers\PublicCatalogController::class, 'home'])->name('public.home');
+Route::get('/index.html', [\App\Http\Controllers\PublicCatalogController::class, 'home']);
+Route::get('/detail.html', [\App\Http\Controllers\PublicCatalogController::class, 'detail'])->name('public.detail');
+Route::get('/merchandise-detail.html', [\App\Http\Controllers\PublicCatalogController::class, 'merchandise'])->name('public.merchandise');
+Route::get('/catalog/units/{slug}', [\App\Http\Controllers\PublicCatalogController::class, 'unit'])->where('slug', '[a-z0-9-]+')->name('public.unit');
 Route::get('/media/{id}', [MediaController::class, 'show'])->whereNumber('id')->name('public.media');
 Route::get('/pages/{slug}',function(string $slug){
     $page=DB::table('pages')->where('slug',$slug)->where('published_at','<=',now())->first(); abort_unless($page,404);
     $mediaAlt=$page->media_id ? DB::table('media')->where('id',$page->media_id)->value('alt_text') : null;
-    return view('public.page',compact('page','mediaAlt'));
+    return view('public.page',compact('page','mediaAlt') + ['menus'=>app(\App\Support\PublicCatalog::class)->menus(), 'section'=>null]);
 })->name('public.page');
 Route::middleware('guest')->group(function () {
     Route::get('/admin/login', [AdminAuthController::class,'show'])->name('login');

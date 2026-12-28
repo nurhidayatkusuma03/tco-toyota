@@ -1,0 +1,25 @@
+name: TCO catalog checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_sqlite, mbstring, fileinfo
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: find app config database/migrations routes tests -name '*.php' -print0 | xargs -0 -n 1 php -l
+      - run: node tests/check-assets.mjs
+      - run: for file in public/assets/js/*.js; do node --check "$file" || exit 1; done
+      - run: php tests/catalog-smoke.php
