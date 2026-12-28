@@ -14,7 +14,7 @@
   window.addEventListener('scroll',updateHeader,{passive:true});
   window.addEventListener('resize',updateHeader);
   updateHeader();
-  function setNav(){let current='home';const contact=$('#contact'), merch=$('#merchandise');const y=window.scrollY+header.offsetHeight+130;if(contact&&y>=contact.offsetTop)current='contact';else if(merch&&y>=merch.offsetTop)current='merchandise';else if(y>=catalog.offsetTop)current='katalog';$$('.main-nav a').forEach(a=>a.classList.toggle('active',a.dataset.section===current));$$('.progress-item').forEach(b=>{let on=b.dataset.jump===current;b.classList.toggle('current',on);on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
+  function setNav(){let current='home';const y=window.scrollY+header.offsetHeight+130;for(const section of $$('main > .section-anchor')){if(y>=section.offsetTop)current=section.id;}$$('.main-nav a').forEach(a=>a.classList.toggle('active',a.dataset.section===current));$$('.progress-item').forEach(b=>{let on=b.dataset.jump===current;b.classList.toggle('current',on);on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
   window.addEventListener('scroll',setNav,{passive:true});setNav();
   $$('.progress-item').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.jump)?.scrollIntoView({behavior:'smooth'})));
   const menu=$('#menu-button'),mobile=$('#mobile-nav');

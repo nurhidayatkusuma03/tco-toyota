@@ -4,7 +4,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>Number.isFinite(v) ? "Rp "+v.toLocaleString("id-ID") : "Harga belum tercantum";
 const all=Array.isArray(window.GR_MERCHANDISE)?window.GR_MERCHANDISE:[];
-const params=new URLSearchParams(location.search),id=params.get("category")||"";
+const params=new URLSearchParams(location.search),id=params.get("category")||(window.TCO_LAYOUT_PREVIEW?all[0]?.id:"");
 const index=all.findIndex(x=>x.id===id),category=all[index];
 const menu=$("#menu-button"),mobile=$("#mobile-nav");
 menu?.addEventListener("click",()=>{mobile.hidden=!mobile.hidden;menu.setAttribute("aria-expanded",String(!mobile.hidden));});

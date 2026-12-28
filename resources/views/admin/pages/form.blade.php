@@ -2,7 +2,7 @@
 @section('title',$editing?'Edit Halaman':'Tambah Halaman')
 @section('content')
 <link rel="stylesheet" href="{{ asset('assets/css/page-builder.css') }}">
-<div class="menu-page-heading"><div><a class="menu-back" href="{{ route('admin.cms.index','pages') }}">← Kembali ke Manajemen Halaman</a><h1>@yield('title')</h1></div>
+<div class="menu-page-heading"><div class="menu-editor-heading"><a class="menu-back-box" aria-label="Kembali" href="{{ route('admin.cms.index','pages') }}"><span class="menu-back-chevron" aria-hidden="true"></span></a><h1>@yield('title')</h1></div>
     @if($editing && $editing->published_at)<a class="menu-secondary-link" href="{{ route('public.page',$editing->slug) }}" target="_blank" rel="noopener">Lihat halaman ↗</a>@endif
 </div>
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif

@@ -1,0 +1,6 @@
+/* Opt-in desktop grid changes. Original breakpoints remain intact. */
+@media(min-width:1000px){
+  #model-grid.native-cols-2,#merch-grid.native-cols-2,#merch-product-grid.native-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #model-grid.native-cols-3,#merch-grid.native-cols-3,#merch-product-grid.native-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #model-grid.native-cols-4,#merch-grid.native-cols-4,#merch-product-grid.native-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

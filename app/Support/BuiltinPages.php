@@ -1,0 +1,109 @@
+<?php
+namespace App\Support;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
+
+class BuiltinPages
+{
+    // [label, default, input type]. Keep original content and markup on a fresh install.
+    public const PAGES = [
+        'home'=>['title'=>'Home','view'=>'frontend.index','path'=>'/','sections'=>[
+            'home'=>['label'=>'Home / Banner','fields'=>[
+                'hero_kicker'=>['Teks pembuka','TOYOTA CUSTOMIZATION OPTION','text'],
+                'hero_title'=>['Judul baris pertama','MORE STYLE','text'],
+                'hero_accent'=>['Judul baris kedua','MORE YOU','text'],
+                'hero_body'=>['Deskripsi','Lengkapi perjalananmu dengan berbagai pilihan aksesori original Toyota, dirancang untuk gaya, kenyamanan, dan pengalaman berkendara yang lebih maksimal.','textarea'],
+            ]],
+            'katalog'=>['label'=>'Aksesori Toyota','fields'=>[
+                'catalog_title'=>['Judul','Aksesori','text'],'catalog_accent'=>['Judul aksen','Toyota.','text'],
+                'catalog_body'=>['Deskripsi','Temukan mobil pilihanmu dan lihat detail aksesori yang membuatnya berbeda.','textarea'],
+            ]],
+            'merchandise'=>['label'=>'Merchandise','fields'=>[
+                'merch_title'=>['Judul','GR','text'],'merch_accent'=>['Judul aksen','Merchandise.','text'],
+                'merch_body'=>['Deskripsi','Ekspresikan semangat Toyota Gazoo Racing melalui koleksi apparel dan gears untuk aktivitas sehari-hari.','textarea'],
+            ]],
+            'contact'=>['label'=>'Hubungi Kami','fields'=>[
+                'contact_title'=>['Judul baris pertama','Make every','text'],'contact_title2'=>['Judul baris kedua','detail','text'],'contact_accent'=>['Judul aksen','count.','text'],
+                'contact_body'=>['Deskripsi','Sudah menemukan aksesori yang cocok? Beritahu kami pilihanmu melalui formulir dan lanjutkan eksplorasi personalisasi Toyota.','textarea'],
+                'contact_button'=>['Teks tombol','Saya Tertarik','text'],'contact_url'=>['URL formulir','https://forms.gle/zAGeV5SVQxKqUwxP8','url'],
+            ]],
+        ]],
+        'detail'=>['title'=>'Detail Aksesori Toyota','view'=>'frontend.detail','path'=>'/detail.html','sections'=>[
+            'hero'=>['label'=>'Detail kendaraan','fields'=>['detail_kicker'=>['Teks pembuka','TOYOTA CUSTOMIZATION OPTION','text']]],
+            'parts'=>['label'=>'Daftar sparepart dan harga','fields'=>[
+                'parts_title'=>['Judul daftar','Daftar sparepart & harga','text'],
+                'info_title'=>['Judul informasi harga','Informasi harga TCO','text'],
+                'info_body'=>['Informasi harga','Harga dan kecocokan grade mengikuti tabel sumber. Jika harga belum tercantum atau nama part berbeda antara tabel paket dan satuan, statusnya ditampilkan apa adanya. Tidak tersedia keranjang, checkout, maupun pembayaran.','textarea'],
+            ]],
+        ]],
+        'merchandise-detail'=>['title'=>'Detail Merchandise','view'=>'frontend.merchandise-detail','path'=>'/merchandise-detail.html','sections'=>[
+            'hero'=>['label'=>'Detail kategori','fields'=>['merch_kicker'=>['Teks pembuka','TOYOTA GAZOO RACING / OFFICIAL COLLECTION','text']]],
+            'products'=>['label'=>'Daftar produk','fields'=>[
+                'products_title'=>['Judul','Daftar','text'],'products_accent'=>['Judul aksen','Produk.','text'],
+                'products_body'=>['Deskripsi','Pilih dan pelajari detail setiap produk dalam kategori ini.','textarea'],
+                'products_note'=>['Informasi produk','Informasi harga, material, warna, dan Part Number mengikuti katalog GR Apparel & Merchandise yang menjadi referensi. Ketersediaan stok aktual perlu dikonfirmasi kepada GR Places.','textarea'],
+            ]],
+        ]],
+    ];
+
+    public function definition(string $key): array { abort_unless(isset(self::PAGES[$key]),404); return self::PAGES[$key]; }
+    public function defaults(string $key): array {
+        $def=$this->definition($key); $fields=[];
+        foreach ($def['sections'] as $section) foreach ($section['fields'] as $name=>$spec) $fields[$name]=$spec[1];
+        return ['order'=>array_keys($def['sections']),'fields'=>$fields,'columns'=>['katalog'=>'default','merchandise'=>'default','products'=>'default'],'hero_media_id'=>null];
+    }
+    public function get(string $key): array {
+        $defaults=$this->defaults($key);
+        if (!Schema::hasTable('builtin_page_layouts')) return $defaults;
+        $row=DB::table('builtin_page_layouts')->where('key',$key)->first();
+        if (!$row) return $defaults;
+        $data=json_decode($row->settings,true)?:[];
+        return ['order'=>$data['order']??$defaults['order'],'fields'=>array_replace($defaults['fields'],$data['fields']??[]),'columns'=>array_replace($defaults['columns'],$data['columns']??[]),'hero_media_id'=>$row->hero_media_id];
+    }
+    public function validate(string $key, array $input): array {
+        $def=$this->definition($key); $sections=array_keys($def['sections']);
+        $rules=['order'=>'required|array|size:'.count($sections),'order.*'=>'required|distinct|in:'.implode(',',$sections),'fields'=>'required|array'];
+        foreach ($def['sections'] as $section) foreach ($section['fields'] as $name=>$spec)
+            $rules['fields.'.$name]=['required','string','max:'.($spec[2]==='textarea'?5000:($spec[2]==='url'?2048:255)),...($spec[2]==='url'?['regex:~^https://[^\s]+$~D']:[])];
+        foreach (array_intersect(['katalog','merchandise','products'],$sections) as $id)
+            $rules['columns.'.$id]='nullable|in:default,2,3,4';
+        if ($key==='home') $rules['hero_media_id']='nullable|integer|exists:media,id';
+        $validated=Validator::make($input,$rules)->validate();
+        if (!array_is_list($validated['order'])) throw ValidationException::withMessages(['order'=>'Urutan tidak valid.']);
+        // Hero must remain first; navigation and detail interactions depend on its role.
+        if ($validated['order'][0]!==$sections[0]) throw ValidationException::withMessages(['order'=>'Banner harus tetap pada posisi pertama.']);
+        $fields=array_intersect_key($validated['fields'],$this->defaults($key)['fields']);
+        return ['order'=>$validated['order'],'fields'=>$fields,'columns'=>array_replace($this->defaults($key)['columns'],$validated['columns']??[]),'hero_media_id'=>$validated['hero_media_id']??null];
+    }
+    public function save(string $key,array $layout): void {
+        DB::transaction(function() use($key,$layout) {
+            if ($layout['hero_media_id'] && !DB::table('media')->where('id',$layout['hero_media_id'])->lockForUpdate()->first())
+                throw ValidationException::withMessages(['hero_media_id'=>'Gambar tidak tersedia.']);
+            $values=['settings'=>json_encode(['order'=>$layout['order'],'fields'=>$layout['fields'],'columns'=>$layout['columns']],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),
+                'hero_media_id'=>$layout['hero_media_id'],'updated_at'=>now()];
+            if (DB::table('builtin_page_layouts')->where('key',$key)->exists()) DB::table('builtin_page_layouts')->where('key',$key)->update($values);
+            else DB::table('builtin_page_layouts')->insert(['key'=>$key,'created_at'=>now()]+$values);
+        });
+    }
+    public function render(string $key,array $layout, bool $preview=false) {
+        $catalog=app(PublicCatalog::class);
+        $data=['layout'=>$layout,'copy'=>$layout['fields'],'layoutPreview'=>$preview,'menus'=>$catalog->menus(),'section'=>match($key){'home'=>'home','detail'=>'katalog',default=>'merchandise'}];
+        if ($key!=='merchandise-detail') $data['vehicles']=$catalog->vehicles();
+        if ($key!=='detail') $data['merchandise']=$catalog->merchandise();
+        if ($preview && $key==='detail' && !empty($data['vehicles'])) {
+            $slug=$data['vehicles'][0]['slug']; $data['previewUnit']=[$slug=>$catalog->unit($slug)];
+        }
+        return response()->view($this->definition($key)['view'],$data)->header('Cache-Control','no-store');
+    }
+    public function publicUrl(string $key): string {
+        $catalog=app(PublicCatalog::class);
+        return match($key) {
+            'detail'=>route('public.detail',['unit'=>$catalog->vehicles()[0]['slug']??'']),
+            'merchandise-detail'=>route('public.merchandise',['category'=>$catalog->merchandise()[0]['id']??'']),
+            default=>route('public.home'),
+        };
+    }
+}

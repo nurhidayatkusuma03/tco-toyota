@@ -17,7 +17,7 @@
     <section class="hero">
       <div class="hero-inner">
         <div class="breadcrumbs"><a href="index.html#katalog">Aksesori Toyota</a><span>›</span><strong id="breadcrumb-unit">Agya</strong></div>
-        <div class="hero-copy"><span class="eyebrow">TOYOTA CUSTOMIZATION OPTION</span><h1 id="hero-title">NEW <em>AGYA</em></h1><p id="hero-tagline" class="tagline">Explore the details.</p></div>
+        <div class="hero-copy"><span class="eyebrow">{{ $copy['detail_kicker'] }}</span><h1 id="hero-title">NEW <em>AGYA</em></h1><p id="hero-tagline" class="tagline">Explore the details.</p></div>
         <div class="hero-visual" id="hero-visual" aria-label="Foto unit depan dan belakang">
           <div class="hero-angle hero-angle-front" data-angle="front">
             <img id="hero-car" src="" alt="Tampak depan unit" draggable="false">
@@ -42,8 +42,8 @@
         <div class="unit-switcher" id="swipe-zone" aria-label="Navigasi unit"><button class="unit-arrow" id="prev-unit" type="button" aria-label="Unit sebelumnya">←</button><div class="unit-switcher-center"><small>EXPLORE TOYOTA MODELS</small><strong id="unit-switch-label">AGYA</strong><span id="unit-counter">01 / 17</span></div><button class="unit-arrow" id="next-unit" type="button" aria-label="Unit berikutnya">→</button></div>
         <div class="detail-tabs" role="tablist" aria-label="Kategori part"><button type="button" role="tab" data-tab="all" class="active" aria-selected="true">All <span id="part-count" class="tab-count">0</span></button><button type="button" role="tab" data-tab="interior">Interior</button><button type="button" role="tab" data-tab="exterior">Exterior</button></div>
 
-        <section class="parts-section"><div class="section-heading"><h2>Daftar sparepart &amp; harga</h2><p>Harga merupakan <strong>RTCO After Tax (Selling Price to Customer)</strong> pada dokumen National TCO Master Part and Price List Juli 2026. Bukan harga transaksi maupun penawaran aktif.</p></div><div id="tab-content" role="tabpanel" aria-live="polite"></div></section>
-        <div class="information-note"><strong>Informasi harga TCO</strong><p>Harga dan kecocokan grade mengikuti tabel sumber. Jika harga belum tercantum atau nama part berbeda antara tabel paket dan satuan, statusnya ditampilkan apa adanya. Tidak tersedia keranjang, checkout, maupun pembayaran.</p></div>
+        <section class="parts-section"><div class="section-heading"><h2>{{ $copy['parts_title'] }}</h2><p>Harga merupakan <strong>RTCO After Tax (Selling Price to Customer)</strong> pada dokumen National TCO Master Part and Price List Juli 2026. Bukan harga transaksi maupun penawaran aktif.</p></div><div id="tab-content" role="tabpanel" aria-live="polite"></div></section>
+        <div class="information-note"><strong>{{ $copy['info_title'] }}</strong><p>{{ $copy['info_body'] }}</p></div>
       </div>
     </section>
   </main>
@@ -51,7 +51,11 @@
   <div id="hero-part-tooltip" class="hero-part-tooltip" role="tooltip" hidden></div>
 
   <script>
+window.TCO_LAYOUT_PREVIEW = {{ $layoutPreview ? 'true' : 'false' }};
 window.CATALOG = {{ Illuminate\Support\Js::from($vehicles) }};
+@if(!empty($previewUnit))
+window.TCO_UNIT_DATA = {{ Illuminate\Support\Js::from($previewUnit) }};
+@endif
 window.TCO_UNIT_ENDPOINT = {{ Illuminate\Support\Js::from(url('catalog/units')) }};
 </script>
 <script src="{{ asset('assets/js/detail.js') }}"></script>

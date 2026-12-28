@@ -64,6 +64,9 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::post('/merchandise/{id}/skus',[MerchandiseController::class,'saveSku'])->whereNumber('id')->name('admin.merchandise.skus.store');
         Route::put('/merchandise/{id}/skus/{skuId}',[MerchandiseController::class,'saveSku'])->whereNumber(['id','skuId'])->name('admin.merchandise.skus.update');
         Route::delete('/merchandise/{id}/skus/{skuId}',[MerchandiseController::class,'destroySku'])->whereNumber(['id','skuId'])->name('admin.merchandise.skus.destroy');
+        Route::get('/cms/builtin/{key}/edit',[\App\Http\Controllers\BuiltinPageController::class,'edit'])->name('admin.builtin.edit');
+        Route::put('/cms/builtin/{key}',[\App\Http\Controllers\BuiltinPageController::class,'update'])->name('admin.builtin.update');
+        Route::post('/cms/builtin/{key}/preview',[\App\Http\Controllers\BuiltinPageController::class,'preview'])->name('admin.builtin.preview');
         Route::get('/cms/pages/create',[CmsController::class,'createPage'])->name('admin.cms.page.create');
         Route::get('/cms/pages/media-options',[CmsController::class,'pageMediaOptions'])->name('admin.cms.page.media');
         Route::post('/cms/pages/preview',[CmsController::class,'previewPage'])->name('admin.cms.page.preview');

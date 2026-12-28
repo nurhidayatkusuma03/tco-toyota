@@ -94,6 +94,7 @@
 
 
   async function loadUnit(slug) {
+    if(window.TCO_LAYOUT_PREVIEW && window.TCO_UNIT_DATA[slug]) return true;
     try {
       const response = await fetch(window.TCO_UNIT_ENDPOINT + '/' + encodeURIComponent(slug), {cache: 'no-store'});
       if (!response.ok) return false;

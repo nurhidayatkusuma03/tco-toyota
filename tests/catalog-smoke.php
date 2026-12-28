@@ -161,3 +161,37 @@ check(DB::table('page_block_media')->where('page_id',$built->id)->count()===0,'r
 foreach (['/admin/cms/pages/create','/admin/cms/pages/'.$built->id.'/edit','/admin/cms/pages/media-options'] as $path) {
     check($call($path)->getStatusCode()===200,'builder GET '.$path);
 }
+
+// Existing website layouts remain public, editable, and independent from custom-page rows.
+$native=app(\App\Support\BuiltinPages::class);
+$nativeController=app(\App\Http\Controllers\BuiltinPageController::class);
+$listing=$call('/admin/cms/pages')->getContent();
+foreach (['Home','Aksesori Toyota','Detail Aksesori Toyota','Merchandise','Detail Merchandise','Hubungi Kami'] as $name)
+    check(str_contains($listing,$name),'built-in page listed: '.$name);
+foreach (array_keys(\App\Support\BuiltinPages::PAGES) as $key)
+    check($call('/admin/cms/builtin/'.$key.'/edit')->getStatusCode()===200,'built-in editor '.$key);
+$original=$call('/')->getContent();
+check(str_contains($original,'MORE STYLE') && strpos($original,'id="katalog"')<strpos($original,'id="merchandise"'),'default home layout preserved');
+$home=$native->defaults('home');
+$home['fields']['hero_title']='Layout Test <script>alert(9)</script>';
+$home['order']=['home','merchandise','katalog','contact'];
+$home['columns']['katalog']='2';
+$home['hero_media_id']=$photo->id;
+$preview=$nativeController->preview($make($home),'home',$native)->getContent();
+check(str_contains($preview,'Layout Test &lt;script&gt;') && !str_contains($preview,'<script>alert(9)</script>') && str_contains($preview,'native-cols-2'),'built-in preview escapes content and applies columns');
+check(!str_contains($call('/')->getContent(),'Layout Test'),'preview does not publish');
+$nativeController->update($make($home),'home',$native);
+$html=$call('/index.html')->getContent();
+check(str_contains($html,'Layout Test') && strpos($html,'id="merchandise"')<strpos($html,'id="katalog"') && str_contains($html,'id="model-grid"'),'saved native layout changes live homepage without removing catalog');
+$rejected=false;
+try { $native->validate('home',array_replace($home,['order'=>['home','contact','contact','katalog']])); } catch (\Illuminate\Validation\ValidationException $e) { $rejected=true; }
+check($rejected,'mandatory built-in sections cannot be removed or duplicated');
+$rejected=false;
+try { app(\App\Http\Controllers\MediaController::class)->destroy($photo->id); } catch (\Illuminate\Validation\ValidationException $e) { $rejected=true; }
+check($rejected,'built-in banner media protected');
+foreach (['detail'=>'detail_kicker','merchandise-detail'=>'merch_kicker'] as $key=>$field) {
+    $data=$native->defaults($key); $data['fields'][$field]='Custom detail header';
+    $nativeController->update($make($data),$key,$native);
+    check(str_contains($call($native->definition($key)['path'])->getContent(),'Custom detail header'),'existing dynamic template editable '.$key);
+}
+check(count($catalog->vehicles())===16 && count($catalog->merchandise())===9,'native editor preserves product database');
