@@ -246,3 +246,44 @@ $largePagination=view('admin.partials.pagination',['items'=>$largePaginator])->r
 check(substr_count($largePagination,'class="pagination-gap"')===2 && str_contains($largePagination,'aria-current="page" aria-label="Halaman 25"'),'large pagination keeps compact window with first and last page');
 $nativeEditor=$call('/admin/cms/builtin/home/edit')->getContent();
 check(str_contains($nativeEditor,'data-media-upload') && str_contains($nativeEditor,'data-media-pick'),'native builder has shared image picker');
+
+// Card editor: keep database catalog intact, protect media and render the same in preview/public.
+$cardFixture=(array)$photo;unset($cardFixture['id']);
+$cardFixture['path']='media/test-custom-card.png';
+$cardFixture['name']='Card media only';
+$cardMediaId=DB::table('media')->insertGetId($cardFixture);
+$cardConfig=['enabled'=>true,'radius'=>23,'gap'=>9,'ratio'=>'16:9','columns'=>2,'placement'=>'before','items'=>[
+    ['title'=>'Card custom <script>','body'=>'Info katalog','media_id'=>$cardMediaId,'link'=>'/pages/ban','label'=>'Lihat','image_position'=>'left'],
+    ['title'=>'Card kedua','link'=>'https://example.com'],
+]];
+$home['card_config']=['katalog'=>json_encode($cardConfig)];
+$preview=$nativeController->preview($make($home),'home',$native)->getContent();
+check(str_contains($preview,'--card-radius:23px') && str_contains($preview,'Card custom &lt;script&gt;') && strpos($preview,'Card custom &lt;script&gt;')<strpos($preview,'id="model-grid"'),'card preview applies design, escapes text and positions custom cards before catalog');
+check(!str_contains($call('/')->getContent(),'Card custom &lt;script&gt;'),'card preview does not publish');
+$nativeController->update($make($home),'home',$native);
+$homeHtml=$call('/')->getContent();
+check(str_contains($homeHtml,'data-card-style') && str_contains($homeHtml,'Card custom &lt;script&gt;') && str_contains($homeHtml,'id="model-grid"') && DB::table('builtin_card_media')->where('media_id',$cardMediaId)->count()===1,'card settings persist with catalog and protected media');
+$refused=false;
+try { $mediaController->destroy($cardMediaId); } catch (\Illuminate\Validation\ValidationException $e) { $refused=true; }
+check($refused,'built-in custom card media cannot be deleted');
+foreach (['detail'=>'parts','merchandise-detail'=>'products'] as $key=>$section) {
+    $layout=$native->defaults($key);$layout['columns'][$section]='2';$layout['card_config']=[$section=>json_encode($cardConfig)];
+    $nativeController->update($make($layout),$key,$native);
+    check(str_contains($call($native->definition($key)['path'])->getContent(),'Card custom &lt;script&gt;'),'card editor renders on '.$key);
+}
+foreach (['javascript:alert(1)','//example.com','/\\example.com'] as $badLink) {
+    $invalid=$cardConfig;$invalid['items'][0]['link']=$badLink;
+    $refused=false;
+    try { \App\Support\CardComponents::validate($invalid); } catch (\Illuminate\Validation\ValidationException $e) { $refused=true; }
+    check($refused,'unsafe card link rejected');
+}
+$payload['blocks']=json_encode([['type'=>'cards','heading'=>'Card manual','cards'=>$cardConfig]]);
+$cms->save($make($payload),'pages',$built->id);
+check(str_contains($call('/pages/builder-test')->getContent(),'Card kedua') && DB::table('page_block_media')->where('page_id',$built->id)->where('media_id',$cardMediaId)->exists(),'new custom page renders card block and tracks media');
+foreach (['home'=>'katalog','detail'=>'parts','merchandise-detail'=>'products'] as $key=>$section) {
+    $layout=$native->get($key);$layout['card_config']=[$section=>json_encode(['items'=>[]])];
+    $nativeController->update($make($layout),$key,$native);
+}
+$payload['blocks']=json_encode([['type'=>'text','body'=>'Replaced']]);$cms->save($make($payload),'pages',$built->id);
+check(!DB::table('builtin_card_media')->where('media_id',$cardMediaId)->exists()&&!DB::table('page_block_media')->where('media_id',$cardMediaId)->exists(),'removing cards releases media references');
+check(str_contains($call('/admin/cms/builtin/home/edit')->getContent(),'data-builtin-card-editor') && str_contains($call('/admin/cms/pages/create')->getContent(),'Card custom'),'both editors expose custom card controls');

@@ -55,6 +55,8 @@
                         @empty<p>Belum ada merchandise.</p>@endforelse
                     @endif
                 </div>
+            @elseif($type==='cards')
+                @include('frontend.partials.custom-cards',['config'=>$block['cards']??[]])
             @elseif($type==='table')
                 <div class="tco-table-scroll"><table class="tco-spec-table"><tbody>
                     @foreach($block['rows']??[] as $row)<tr><th scope="row">{{ $row['left']??'' }}</th><td class="tco-preserve">{{ $row['right']??'' }}</td></tr>@endforeach

@@ -12,7 +12,7 @@ class PageBuilder
     public const TYPES = [
         'hero'=>'Banner / Hero','text'=>'Judul dan teks','image'=>'Gambar',
         'split'=>'Gambar dan teks','gallery'=>'Galeri gambar','catalog'=>'Katalog',
-        'table'=>'Tabel spesifikasi','faq'=>'FAQ','divider'=>'Pemisah',
+        'cards'=>'Card custom','table'=>'Tabel spesifikasi','faq'=>'FAQ','divider'=>'Pemisah',
     ];
 
     public function editorBlocks(?object $page): array
@@ -73,6 +73,7 @@ class PageBuilder
                 throw ValidationException::withMessages(['blocks'=>'Komponen '.($index+1).' ('.self::TYPES[$type].'): '.$validator->errors()->first()]);
             }
             $clean=$validator->validated();
+            if ($type==='cards') $clean['cards']=CardComponents::validate($block['cards']??[]);
             $clean['align']=$clean['align']??'left';
             $clean['width']=$clean['width']??'wide';
             $clean['spacing']=$clean['spacing']??'normal';
@@ -93,6 +94,7 @@ class PageBuilder
         foreach ($blocks as $block) {
             if (!empty($block['media_id'])) $ids[]=(int)$block['media_id'];
             foreach ($block['media_ids']??[] as $id) $ids[]=(int)$id;
+            if (($block['type']??null)==='cards') $ids=array_merge($ids,CardComponents::mediaIds($block['cards']??[]));
         }
         return array_values(array_unique($ids));
     }

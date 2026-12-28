@@ -112,6 +112,10 @@
                     });
                     const add=button('+ Tambah gambar',()=>{ids.push(null);render();changed();},'pb-inline-add');add.disabled=ids.length>=12;body.append(add);
                 }
+                if(block.type==='cards'){
+                    const mount=node('div');body.append(mount);
+                    window.TCOCardEditor.mount(mount,block.cards||{},value=>{block.cards=value;changed();});
+                }
                 if(block.type==='catalog')body.append(bind(block,'source','Sumber katalog','select',[['vehicles','Unit kendaraan'],['merchandise','GR Merchandise']],'vehicles'));
                 if(['catalog','gallery'].includes(block.type))body.append(bind(block,'columns','Kolom desktop','select',[[2,'2 kolom'],[3,'3 kolom'],[4,'4 kolom']],3));
                 if(['faq','table'].includes(block.type))addRows(block,body);

@@ -32,5 +32,6 @@
 <script>
 window.TCO_PAGE_BUILDER = {{ Illuminate\Support\Js::from(['types'=>$types,'media'=>$media,'preview'=>route('admin.cms.page.preview'),'editing'=>(bool)$editing,'published'=>!empty($editing->published_at),'mediaOptions'=>route('admin.cms.page.media')]) }};
 </script>
+<script src="{{ asset('assets/js/admin-card-editor.js') }}" defer></script>
 <script src="{{ asset('assets/js/admin-page-builder.js') }}" defer></script>
 @endsection

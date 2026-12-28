@@ -27,7 +27,7 @@ class MediaController
 
     // Keep this map aligned with every foreign-key reference to media.
     private const REFERENCES = [
-        'pages'=>['media_id'], 'page_block_media'=>['media_id'], 'builtin_page_layouts'=>['hero_media_id'],
+        'pages'=>['media_id'], 'page_block_media'=>['media_id'], 'builtin_page_layouts'=>['hero_media_id'], 'builtin_card_media'=>['media_id'],
         'vehicles'=>['poster_media_id','front_media_id','rear_media_id','hero_media_id'],
         'vehicle_colors'=>['front_media_id','rear_media_id'], 'accessories'=>['media_id'],
         'accessory_images'=>['media_id'], 'merchandise_products'=>['media_id'],

@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="{{ asset('assets/css/merchandise.css') }}">
 
   <link rel="stylesheet" href="{{ asset('assets/css/builtin-layout.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
 </head>
 <body class="home-page">
   <div id="top"></div>
@@ -57,7 +58,7 @@
 
     @break
     @case('katalog')
-    <section id="katalog" class="catalog-section section-anchor" aria-labelledby="catalog-title">
+    <section id="katalog" @if(!empty($layout['cards']['katalog']['enabled'])) data-card-style style="{{ \App\Support\CardComponents::css($layout['cards']['katalog']) }}" @endif class="catalog-section section-anchor" aria-labelledby="catalog-title">
       <div class="wide-container">
         <div class="section-intro">
           <div><span class="small-index">EXPLORE THE COLLECTION / 02</span><h2 id="catalog-title">{{ $copy['catalog_title'] }} <span>{{ $copy['catalog_accent'] }}</span></h2><p>{{ $copy['catalog_body'] }}</p></div>
@@ -67,14 +68,16 @@
           <div class="filter-list" id="category-filters" aria-label="Filter kategori kendaraan"></div>
           <div class="search-wrapper" id="search-wrapper"><div class="catalog-search" role="search"><input id="model-search" placeholder="Cari model Toyota..." type="search" autocomplete="off" aria-label="Cari model Toyota" role="combobox" aria-controls="search-suggestions" aria-expanded="false" aria-autocomplete="list"><button type="button" id="search-submit" class="search-submit" aria-label="Cari model Toyota" title="Cari model Toyota"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button></div><div class="search-suggestions" id="search-suggestions" role="listbox" hidden></div></div>
         </div>
+        @if(($layout['cards']['katalog']['placement']??'after')==='before') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['katalog']??[]]) @endif
         <div class="model-grid native-cols-{{ $layout['columns']['katalog'] }}" id="model-grid" aria-live="polite"></div>
+        @if(($layout['cards']['katalog']['placement']??'after')==='after') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['katalog']??[]]) @endif
         <div class="no-results" id="no-results" hidden>Tidak ada unit yang sesuai. Coba kata kunci lain.</div>
       </div>
     </section>
 
     @break
     @case('merchandise')
-    <section id="merchandise" class="merch-section section-anchor" aria-labelledby="merch-title">
+    <section id="merchandise" @if(!empty($layout['cards']['merchandise']['enabled'])) data-card-style style="{{ \App\Support\CardComponents::css($layout['cards']['merchandise']) }}" @endif class="merch-section section-anchor" aria-labelledby="merch-title">
     <div class="wide-container">
       <div class="merch-intro">
         <div><span class="small-index">EXPLORE THE COLLECTION / 03</span><h2 id="merch-title">{{ $copy['merch_title'] }} <span>{{ $copy['merch_accent'] }}</span></h2>
@@ -89,7 +92,9 @@
         </div>
         <label class="merch-search"><span class="sr-only">Cari merchandise</span><input id="merch-search" type="search" placeholder="Cari merchandise..." autocomplete="off"><span>⌕</span></label>
       </div>
-      <div class="merch-grid native-cols-{{ $layout['columns']['merchandise'] }}" id="merch-grid"></div>
+      @if(($layout['cards']['merchandise']['placement']??'after')==='before') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['merchandise']??[]]) @endif
+        <div class="merch-grid native-cols-{{ $layout['columns']['merchandise'] }}" id="merch-grid"></div>
+        @if(($layout['cards']['merchandise']['placement']??'after')==='after') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['merchandise']??[]]) @endif
       <p class="merch-note">Harga dan spesifikasi mengikuti GR Apparel & Merchandise Catalog yang menjadi referensi. Ketersediaan stok dan harga aktual dapat dikonfirmasi kepada GR Places.</p>
     </div>
     </section>

@@ -61,9 +61,13 @@
                             @endif
                             </div>
                         @endforeach
-                        @if(in_array($id,['katalog','merchandise','products'],true))
+                        @if(in_array($id,['katalog','merchandise','products','parts'],true))
                             <div class="native-field"><label for="native-columns-{{ $id }}">Kolom katalog (desktop)</label>
                             <select id="native-columns-{{ $id }}" name="columns[{{ $id }}]">@foreach(['default'=>'Bawaan','2'=>'2 kolom','3'=>'3 kolom','4'=>'4 kolom'] as $value=>$label)<option value="{{ $value }}" @selected((string)old('columns.'.$id,$layout['columns'][$id])===(string)$value)>{{ $label }}</option>@endforeach</select></div>
+                            <details class="native-card-settings"><summary>Component Editor · Card</summary>
+                                <input type="hidden" name="card_config[{{ $id }}]" value="{{ old('card_config.'.$id,json_encode($layout['cards'][$id]??(object)[],JSON_UNESCAPED_UNICODE)) }}">
+                                <div data-builtin-card-editor></div>
+                            </details>
                         @endif
                         @if($key==='home' && $id==='home')
                             </div>
@@ -95,5 +99,6 @@
         </section>
     </div>
 </form>
+<script src="{{ asset('assets/js/admin-card-editor.js') }}" defer></script>
 <script src="{{ asset('assets/js/admin-builtin-page.js') }}" defer></script>
 @endsection

@@ -6,6 +6,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/public-page.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
 </head>
 <body class="tco-content-page">
 @include('frontend.partials.navbar')
