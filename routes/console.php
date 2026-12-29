@@ -32,3 +32,24 @@ Artisan::command('tco:import-merchandise', function () {
     $result = app(\App\Support\MerchandiseCatalogImporter::class)->import(fn ($message) => $this->warn($message));
     $this->info($result['groups'].' grup baru; '.$result['created'].' produk diimpor; '.$result['skipped'].' produk sudah terdaftar.');
 })->purpose('Import katalog GR Merchandise tanpa menimpa data admin');
+
+Artisan::command('tco:optimize-media', function () {
+    if (!function_exists('imagewebp') || !(gd_info()['WebP Support'] ?? false)) {
+        $this->error('PHP GD dengan dukungan WebP diperlukan.');
+        return 1;
+    }
+    $service = app(\App\Support\MediaVariants::class);
+    $count = 0; $variants = 0;
+    $bar = $this->output->createProgressBar(\Illuminate\Support\Facades\DB::table('media')->count());
+    \Illuminate\Support\Facades\DB::table('media')->orderBy('id')->chunkById(20, function ($items) use ($service, &$count, &$variants, $bar) {
+        foreach ($items as $item) {
+            $variants += $service->warm($item);
+            $count++;
+            $bar->advance();
+        }
+    });
+    $bar->finish();
+    $this->newLine();
+    $this->info("$count media diperiksa; $variants varian WebP tersedia (termasuk cache lama).");
+    return 0;
+})->purpose('Generate optimized WebP variants for existing media without modifying originals');
