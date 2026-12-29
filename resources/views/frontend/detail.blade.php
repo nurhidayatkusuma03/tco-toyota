@@ -73,6 +73,10 @@ window.TCO_UNIT_ENDPOINT = {{ Illuminate\Support\Js::from(url('catalog/units')) 
 </script>
 <script src="{{ asset('assets/js/detail.js') }}?v={{ filemtime(public_path('assets/js/detail.js')) }}"></script>
 @if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}" defer></script>@endif
-<script src="{{ asset('assets/js/canvas-layout.js') }}" defer></script>
+@if(!empty($layoutPreview))
+<script src="{{ asset('assets/js/canvas-layout.js') }}?v={{ filemtime(public_path('assets/js/canvas-layout.js')) }}" defer></script>
+@else
+<script src="{{ asset('assets/js/public-layout.js') }}?v={{ filemtime(public_path('assets/js/public-layout.js')) }}" defer></script>
+@endif
 </body>
 </html>
