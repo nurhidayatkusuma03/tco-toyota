@@ -63,10 +63,25 @@
         if(node)node.setAttribute('data-moving','');
         send({type:'canvas:selected',active:!!node});
     }
-    function commit(value){
+    const undo=[],redo=[];
+    function historyState(){
+        send({type:'canvas:history',undo:undo.length>0,redo:redo.length>0});
+    }
+    function clearHistory(){
+        undo.length=redo.length=0;
+        historyState();
+    }
+    window.addEventListener('resize',clearHistory);
+    function commit(value,record=true){
         const scope=scopeOf(picked);
         const key=device()+':'+identify(picked);
         const settings={...positions(scope)};
+        if(record){
+            undo.push({node:picked,before:settings[key]??null,after:value});
+            if(undo.length>60)undo.shift();
+            redo.length=0;
+            historyState();
+        }
         if(value)settings[key]=value;else delete settings[key];
         scope.dataset.positions=JSON.stringify(settings);
         paint(picked,value);
@@ -93,8 +108,45 @@
     window.addEventListener('pointercancel',()=>{if(drag)paint(picked,drag.start);drag=null;},true);
     window.addEventListener('click',e=>{if(moving){e.preventDefault();e.stopImmediatePropagation();}},true);
 
+    // A single plain-text field can be edited without interpreting HTML.
+    window.addEventListener('dblclick',e=>{
+        if(moving||e.target.isContentEditable)return;
+        const fields={
+            '.hero-kicker':'hero_kicker','#hero-heading span:first-child':'hero_title',
+            '#hero-heading span:last-child':'hero_accent','#catalog-title span':'catalog_accent',
+            '#merch-title span':'merch_accent','.contact-main em':'contact_accent',
+            '.eyebrow':'detail_kicker','.information-note strong':'info_title',
+            '.merch-detail-hero .merch-overline':'merch_kicker','.parts-section h2':'parts_title'
+        };
+        const node=e.target,block=node.closest('[data-preview-block]');
+        let field;
+        if(custom&&block){
+            if(node.matches('h1,h2'))field='heading';
+            else if(node.matches('p.tco-preserve')&&block.querySelectorAll('.tco-preserve').length===1&&!node.closest('.tco-faq'))field='body';
+        }else field=fields[Object.keys(fields).find(key=>node.matches(key))];
+        if(!field||node.childElementCount)return;
+        e.preventDefault();
+        const original=node.textContent;
+        node.contentEditable='plaintext-only';
+        node.focus();
+        window.getSelection().selectAllChildren(node);
+        const update=()=>send({type:'canvas:inline',index:custom?Number(block.dataset.previewBlock):null,field,text:node.innerText});
+        const keys=event=>{
+            if(event.key==='Escape'){node.textContent=original;update();node.blur();}
+            if(event.key==='Enter'&&field!=='body'){event.preventDefault();node.blur();}
+        };
+        node.addEventListener('input',update);
+        node.addEventListener('keydown',keys);
+        node.addEventListener('blur',()=>{
+            node.removeAttribute('contenteditable');
+            node.removeEventListener('keydown',keys);
+            node.removeEventListener('input',update);
+        },{once:true});
+    },true);
+
     // Patch only editable regions. Retain the catalog runtime, media cache and filters.
     function patch(html){
+        clearHistory();
         const doc=new DOMParser().parseFromString(html,'text/html');
         const x=scrollX,y=scrollY;
         if(custom){
@@ -132,7 +184,7 @@
     }
     channel.port1.onmessage=e=>{
         const {type,action}=e.data;
-        if(type==='canvas:patch'){if(!drag)patch(e.data.html);return;}
+        if(type==='canvas:patch'){if(!drag&&!document.activeElement?.isContentEditable)patch(e.data.html);return;}
         if(type==='canvas:native'){
             const targets={
                 hero_kicker:'.hero-kicker',hero_title:'#hero-heading span:first-child',hero_accent:'#hero-heading span:last-child',
@@ -166,6 +218,15 @@
             moving=e.data.enabled;
             document.documentElement.classList.toggle('placing',moving);
             if(!moving)select(null);
+            return;
+        }
+        if(action==='undo'||action==='redo'){
+            const step=(action==='undo'?undo:redo).pop();
+            if(!step?.node.isConnected)return clearHistory();
+            select(step.node);
+            commit(action==='undo'?step.before:step.after,false);
+            (action==='undo'?redo:undo).push(step);
+            historyState();
             return;
         }
         if(!picked?.isConnected)return;

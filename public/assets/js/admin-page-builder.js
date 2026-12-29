@@ -26,6 +26,16 @@
         serialize();
         pending?.abort();
     });
+    document.addEventListener('canvas:inline',({detail:{index,field,text}})=>{
+        if(!Number.isInteger(index)||!blocks[index]||!['body','heading'].includes(field))return;
+        clearTimeout(timer);pending?.abort();
+        blocks[index][field]=text;
+        serialize();
+        if(selected.has(index)){
+            const input=inspector.querySelector('[data-inline="'+field+'"]');
+            if(input)input.value=text;
+        }
+    });
     function serialize(){input.value=JSON.stringify(blocks);}
     function changed(){serialize();pending?.abort();clearTimeout(timer);timer=setTimeout(preview,65);}
     function options(control,values,value){
@@ -44,9 +54,11 @@
         return e;
     }
     function bind(block,key,label,type='text',choices=null,fallback=''){
-        return field(label,control(type,block[key]??fallback,val=>{
+        const wrapper=field(label,control(type,block[key]??fallback,val=>{
             if(['heading','body'].includes(key))window.TCOCanvas.send({type:'canvas:text',field:key,index:blocks.indexOf(block),text:val});
             block[key]=type==='select'&&key==='columns'?Number(val):val;},choices));
+        wrapper.lastElementChild.dataset.inline=key;
+        return wrapper;
     }
     function mediaSelect(value,callback){
         const outer=node('div');

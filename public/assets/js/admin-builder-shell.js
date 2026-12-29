@@ -74,7 +74,15 @@
         if(event.source!==frame.contentWindow||event.origin!=='null'||event.data?.type!=='canvas:ready'||!event.ports.length)return;
         port=event.ports[0];
         port.onmessage=({data})=>{
-            if(data.type==='canvas:selected')tools.slice(1).forEach(button=>button.disabled=!data.active);
+            if(data.type==='canvas:selected')tools.slice(1).filter(b=>!['undo','redo'].includes(b.dataset.canvas)).forEach(button=>button.disabled=!data.active);
+            if(data.type==='canvas:history')tools.filter(b=>['undo','redo'].includes(b.dataset.canvas)).forEach(b=>b.disabled=!data[b.dataset.canvas]);
+            if(data.type==='canvas:inline'&&typeof data.text==='string'){
+                if(native){
+                    const target=document.getElementById('native-field-'+data.field);
+                    if(target?.type==='text')target.value=data.text;
+                }else document.dispatchEvent(new CustomEvent('canvas:inline',{detail:data}));
+                document.getElementById('pb-preview-status').textContent='Teks belum disimpan';
+            }
             if(data.type==='canvas:place'&&/^(desktop|mobile|tablet):[a-z0-9_-]{1,64}$/.test(data.key)){
                 change(data.key,data.value,data.index);
                 document.getElementById('pb-preview-status').textContent='Posisi belum disimpan';

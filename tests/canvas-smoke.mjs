@@ -21,9 +21,19 @@ query.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
 if(document.querySelector('#choices').selectedIndex!==12)throw Error('select');
 let loads=0;
 
-document.addEventListener('canvas:save',e=>{window.saved=e.detail.value;document.body.dataset.last=JSON.stringify(e.detail);});
 const frame=document.querySelector('iframe');
-frame.onload=()=>loads++;
+function verify(){
+    document.body.dataset.loads=loads;
+    if(loads===1&&window.saved?.z===2&&window.saved.x>0)document.body.dataset.test='passed';
+    else delete document.body.dataset.test;
+}
+frame.onload=()=>{loads++;verify();};
+document.addEventListener('canvas:save',e=>{
+    window.saved=e.detail.value;
+    document.body.dataset.last=JSON.stringify(e.detail);
+    verify();
+    if(window.saved.z===1)document.querySelector('[data-canvas=front]').click();
+});
 const html=name=>'<base href="'+location.origin+'/"><body class="tco-content-page"><main class="tco-page-main"><section class="tco-block" data-preview-block="0"><h2>'+name+'</h2></section></main>'+
     '<script src="/custom-builder-preview.js"><\\/script><script src="/canvas-layout.js"><\\/script><script src="/check.js"><\\/script>';
 window.addEventListener('message',e=>{
@@ -31,13 +41,6 @@ window.addEventListener('message',e=>{
         document.querySelector('[data-canvas=move]').click();
         TCOCanvas.render(html('Calya'));
     }
-    if(e.data==='picked')setTimeout(()=>{
-        document.querySelector('[data-canvas=front]').click();
-        setTimeout(()=>{
-            document.body.dataset.loads=loads;
-            if(loads===1&&window.saved?.z===2&&window.saved.x>0)document.body.dataset.test='passed';
-        },150);
-    },100);
 });
 TCOCanvas.render(html('Agya'));
 </script>`;
@@ -50,7 +53,7 @@ window.onload=()=>{
         node.setPointerCapture=()=>{};
         for(const [type,x] of [['pointerdown',12],['pointermove',84],['pointerup',84]])
             node.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,clientX:x,clientY:15}));
-        parent.postMessage('picked','*');
+
     });
     watch.observe(document.querySelector('main'),{childList:true,subtree:true});
     parent.postMessage('loaded','*');
