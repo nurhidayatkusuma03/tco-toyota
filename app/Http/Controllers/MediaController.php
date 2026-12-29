@@ -174,11 +174,14 @@ class MediaController
     {
         $item = DB::table('media')->find($id);
         abort_unless($item && Storage::disk('local')->exists($item->path), 404);
-        return Storage::disk('local')->response($item->path, null, [
+        $response = Storage::disk('local')->response($item->path, null, [
             'Content-Type' => $item->mime_type,
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'public, no-cache',
         ]);
+        $response->setEtag(hash('sha256', $item->path));
+        $response->isNotModified(request());
+        return $response;
     }
 
     private function putImage(UploadedFile $file): array
