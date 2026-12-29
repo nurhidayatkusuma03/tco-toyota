@@ -10,10 +10,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ filemtime(public_path('assets/css/style.css')) }}">
   <link rel="stylesheet" href="{{ asset('assets/css/catalog-poster.css') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/merchandise.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}?v={{ filemtime(public_path('assets/css/shared-navbar.css')) }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/merchandise.css') }}?v={{ filemtime(public_path('assets/css/merchandise.css')) }}">
 
   <link rel="stylesheet" href="{{ asset('assets/css/builtin-layout.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">

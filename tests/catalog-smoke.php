@@ -57,6 +57,12 @@ $call = function ($path) use ($kernel) {
     $kernel->terminate($request,$response);
     return $response;
 };
+if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
+    (static function ($call) {
+        $chrome = trim((string)shell_exec('command -v google-chrome'));
+        require __DIR__.'/navbar-smoke.php';
+    })($call);
+}
 foreach (['/','/index.html','/detail.html?unit=agya','/merchandise-detail.html','/catalog/units/agya'] as $path)
     check($call($path)->getStatusCode()===200, 'public GET '.$path);
 DB::table('vehicles')->where('id',$vehicle->id)->update(['is_active'=>false]);

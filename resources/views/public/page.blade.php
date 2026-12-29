@@ -4,8 +4,8 @@
     @if(!empty($builderPreview))<base href="{{ rtrim(route('public.home'),'/') }}/">@endif
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>{{ $page->title }} | TCO Toyota</title>
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ filemtime(public_path('assets/css/style.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}?v={{ filemtime(public_path('assets/css/shared-navbar.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/public-page.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
 </head>

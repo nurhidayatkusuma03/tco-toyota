@@ -4,7 +4,7 @@
     <nav class="main-nav{{ count($menus) > 4 ? ' public-nav-expanded' : '' }}" id="main-nav" aria-label="Navigasi utama">
       @foreach($menus as $menu)
         <div class="public-nav-item">
-          <a href="{{ $menu['url'] }}" class="nav-link{{ $section && $menu['section'] === $section ? ' active' : '' }}" data-section="{{ $menu['section'] }}">{{ $menu['label'] }}</a>
+          <a href="{{ $menu['url'] }}" data-label="{{ $menu['label'] }}" class="nav-link{{ $section && $menu['section'] === $section ? ' active' : '' }}" data-section="{{ $menu['section'] }}">{{ $menu['label'] }}</a>
           @if($menu['children'])
             <div class="public-submenu">
               @foreach($menu['children'] as $child)
