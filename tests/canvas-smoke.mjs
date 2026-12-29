@@ -35,7 +35,7 @@ document.addEventListener('canvas:save',e=>{
     verify();
     if(window.saved.z===1)document.querySelector('[data-canvas=front]').click();
 });
-const html=name=>'<base href="'+location.origin+'/"><body class="tco-content-page"><main class="tco-page-main"><section class="tco-block" data-preview-block="0"><h2>'+name+'</h2></section></main>'+
+const html=name=>'<base href="'+location.origin+'/"><link rel="stylesheet" href="/public-page.css"><body class="tco-content-page"><main class="tco-page-main"><section class="tco-block" data-preview-block="0"><h2>'+name+'</h2><img class="tco-block-photo" width="6000" height="900" style="scale:2;translate:100% 0"></section></main>'+
     '<script src="/custom-builder-preview.js"><\\/script><script src="/canvas-layout.js"><\\/script><script src="/check.js"><\\/script>';
 window.addEventListener('message',e=>{
     if(e.data==='loaded'){
@@ -51,6 +51,7 @@ window.onload=()=>{
         const node=document.querySelector('h2');
         if(node?.textContent!=='Calya')return;
         watch.disconnect();
+        if(document.documentElement.scrollWidth>innerWidth)throw Error('Transformed image widened the page');
         node.setPointerCapture=()=>{};
         for(const [type,x] of [['pointerdown',12],['pointermove',84],['pointerup',84]])
             node.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,clientX:x,clientY:15}));
@@ -64,7 +65,7 @@ const server=createServer((req,res)=>{
     if(file==='passed'){res.end('ok');finish(true);return;}
     if(file.startsWith('progress?')){console.log('Canvas state:',decodeURIComponent(file.slice(9)));res.end();return;}
     if(!file)return res.setHeader('Content-Type','text/html').end(test);
-    if(!['admin-select.css','admin-select.js','admin-builder-shell.js','custom-builder-preview.js','canvas-layout.js','check.js'].includes(file)){
+    if(!['public-page.css','admin-select.css','admin-select.js','admin-builder-shell.js','custom-builder-preview.js','canvas-layout.js','check.js'].includes(file)){
         res.writeHead(404);return res.end();
     }
     const ext=file.endsWith('.css')?'css':'js';

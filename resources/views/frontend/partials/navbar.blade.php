@@ -4,11 +4,11 @@
     <nav class="main-nav{{ count($menus) > 4 ? ' public-nav-expanded' : '' }}" id="main-nav" aria-label="Navigasi utama">
       @foreach($menus as $menu)
         <div class="public-nav-item">
-          <a href="{{ $menu['url'] }}" data-label="{{ $menu['label'] }}" class="nav-link{{ $section && $menu['section'] === $section ? ' active' : '' }}" data-section="{{ $menu['section'] }}">{{ $menu['label'] }}</a>
+          <a href="{{ $menu['url'] }}" data-label="{{ $menu['label'] }}" class="nav-link{{ $section && $menu['section'] === $section ? ' active' : '' }}" data-section="{{ $menu['section'] }}" @if($section && $menu['section'] === $section) aria-current="page" @endif>{{ $menu['label'] }}</a>
           @if($menu['children'])
             <div class="public-submenu">
               @foreach($menu['children'] as $child)
-                <a href="{{ $child['url'] }}" class="nav-link" data-section="{{ $child['section'] }}">{{ $child['label'] }}</a>
+                <a href="{{ $child['url'] }}" class="nav-link{{ $section && $child['section'] === $section ? ' active' : '' }}" data-section="{{ $child['section'] }}" @if($section && $child['section'] === $section) aria-current="page" @endif>{{ $child['label'] }}</a>
               @endforeach
             </div>
           @endif
@@ -22,9 +22,9 @@
   </div>
   <nav class="mobile-nav" id="mobile-nav" aria-label="Navigasi seluler" hidden>
     @foreach($menus as $menu)
-      <a href="{{ $menu['url'] }}">{{ $menu['label'] }}</a>
+      <a class="mobile-link{{ $section && $menu['section'] === $section ? ' active' : '' }}" data-section="{{ $menu['section'] }}" @if($section && $menu['section'] === $section) aria-current="page" @endif href="{{ $menu['url'] }}">{{ $menu['label'] }}</a>
       @foreach($menu['children'] as $child)
-        <a class="public-mobile-child" href="{{ $child['url'] }}">{{ $child['label'] }}</a>
+        <a class="public-mobile-child{{ $section && $child['section'] === $section ? ' active' : '' }}" data-section="{{ $child['section'] }}" @if($section && $child['section'] === $section) aria-current="page" @endif href="{{ $child['url'] }}">{{ $child['label'] }}</a>
       @endforeach
     @endforeach
   </nav>

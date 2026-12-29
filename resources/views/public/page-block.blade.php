@@ -8,6 +8,7 @@
     $spacing=in_array($block['spacing']??'', ['compact','normal','spacious'],true)?$block['spacing']:'normal';
     $size=in_array($block['heading_size']??'', ['small','medium','large'],true)?$block['heading_size']:'medium';
     $bg=preg_match('/^#[0-9a-fA-F]{6}$/D',$block['background']??'')?$block['background']:'#ffffff';
+    if (!empty($block['transparent'])) $bg='transparent';
     $color=preg_match('/^#[0-9a-fA-F]{6}$/D',$block['color']??'')?$block['color']:'#202923';
     $columns=in_array((int)($block['columns']??3),[2,3,4],true)?(int)($block['columns']??3):3;
 @endphp

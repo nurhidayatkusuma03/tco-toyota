@@ -109,8 +109,9 @@ class PublicCatalog
     {
         $rows = $this->rows('menus')->where('is_active', true)->get();
         $pages = DB::table('pages')->where('published_at', '<=', now())->get()->keyBy('id');
+        $paths = $pages->mapWithKeys(fn($page)=>[route('public.page',$page->slug)=>'page-'.$page->id]);
         $hidden ??= HomeSections::hidden();
-        $map = function ($m) use ($pages, $hidden) {
+        $map = function ($m) use ($pages, $hidden, $paths) {
             $section = null;
             if ($m->page_id) {
                 if (!isset($pages[$m->page_id])) return null;
@@ -123,6 +124,8 @@ class PublicCatalog
                     }
                 }
                 $url = $section ? route('public.home').'#'.$section : route('public.page',$page->slug);
+                // Keep a stable identity even when the link has no Home fragment.
+                $section = 'page-'.$page->id;
             } else {
                 $url = $m->url;
                 if (!$url || !preg_match('~^(?:https://[^\s]+|/(?![/\\\\])[^\s\\\\]*|#[a-zA-Z0-9_-]+)$~D', $url)) return null;
@@ -132,6 +135,7 @@ class PublicCatalog
                     $url = route('public.home').$url;
                 }
                 elseif (str_starts_with($url, '/')) $url = url($url);
+                $section ??= $paths->get(rtrim(preg_split('/[?#]/',$url,2)[0],'/'));
             }
             return ['label'=>$m->label, 'url'=>$url, 'section'=>$section];
         };

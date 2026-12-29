@@ -65,7 +65,7 @@
     </div>
 </form>
 <script>
-window.TCO_PAGE_BUILDER = {{ Illuminate\Support\Js::from(['types'=>$types,'media'=>$media,'preview'=>route('admin.cms.page.preview'),'editing'=>(bool)$editing,'published'=>!empty($editing->published_at),'mediaOptions'=>route('admin.cms.page.media')]) }};
+window.TCO_PAGE_BUILDER = {{ Illuminate\Support\Js::from(['types'=>$types,'media'=>$media,'preview'=>route('admin.cms.page.preview'),'pageId'=>$editing->id??null,'editing'=>(bool)$editing,'published'=>!empty($editing->published_at),'mediaOptions'=>route('admin.cms.page.media')]) }};
 </script>
 <template id="text-options">@include('admin.pages.text-controls')</template>
 <script src="{{ asset('assets/js/admin-builder-shell.js') }}?v=3" defer></script>

@@ -4,12 +4,12 @@
     if(!preview&&!document.querySelector('[data-positions]'))return;
     const custom=document.body.classList.contains('tco-content-page');
     const device=()=>innerWidth<=600?'mobile':innerWidth<=900?'tablet':'desktop';
-    const scopeOf=node=>custom?node.closest('.tco-block'):document.body;
+    const scopeOf=node=>node.closest('.tco-block') || (custom?null:document.body);
     const selector='[data-catalog-record],.tco-custom-card,.tco-builder-card,.tco-block-photo,.tco-divider,.tco-table-scroll,.tco-faq details,.contact-button,.hero-kicker,.hero-description,.merch-detail-visual,.hero-trio-combined,.tco-builder-hero>img,h1,h2,p,blockquote,ol,ul,.tco-block-inner';
     function identify(node){
         const section=node.closest('.tco-block,main>section[id]');
         if(!section)return null;
-        const prefix=custom?'block':section.id;
+        const prefix=section.classList.contains('tco-block')?'block':section.id;
         if(node.dataset.catalogRecord)return prefix+'-record-'+node.dataset.catalogRecord;
         const type=['tco-custom-card','tco-builder-card','tco-block-photo','tco-block-inner'].find(c=>node.classList.contains(c));
         const kind=type?'.'+type:node.tagName.toLowerCase();
@@ -91,7 +91,7 @@
     window.addEventListener('pointerdown',e=>{
         if(!moving||!e.isPrimary||e.button!==0)return;
         const node=e.target.closest('[data-catalog-record],.tco-custom-card,.tco-builder-card')||e.target.closest(selector);
-        if(!node||!identify(node))return select(null);
+        if(!node||!identify(node)||(!custom && node.closest('.tco-block')))return select(null);
         e.preventDefault();e.stopImmediatePropagation();
         select(node);
         node.setPointerCapture(e.pointerId);
@@ -153,6 +153,11 @@
             const current=document.querySelector('.tco-page-main'),next=doc.querySelector('.tco-page-main');
             if(!next)return;
             current.replaceChildren(...next.childNodes);
+            const nav=doc.querySelector('#main-nav'), mobile=doc.querySelector('#mobile-nav');
+            if(nav && mobile){
+                document.querySelector('#main-nav')?.dispatchEvent(new CustomEvent('preview:menu',{detail:nav}));
+                document.querySelector('#mobile-nav')?.replaceChildren(...mobile.childNodes);
+            }
         }else{
             const main=document.querySelector('main');
             document.body.dataset.positions=doc.body.dataset.positions||'{}';

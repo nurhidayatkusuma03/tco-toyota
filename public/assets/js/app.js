@@ -14,7 +14,36 @@
   window.addEventListener('scroll',updateHeader,{passive:true});
   window.addEventListener('resize',updateHeader);
   updateHeader();
-  function setNav(){let current='home';const y=window.scrollY+header.offsetHeight+130;for(const section of $$('main > .section-anchor')){if(y>=section.offsetTop)current=section.id;}$$('.main-nav a').forEach(a=>a.classList.toggle('active',a.dataset.section===current));$$('.progress-item').forEach(b=>{let on=b.dataset.jump===current;b.classList.toggle('current',on);on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
+  function setNav(){
+    const sections=$$('main > .section-anchor');
+    const top=header.getBoundingClientRect().bottom;
+    const last=sections.at(-1);
+    const atEnd=scrollY>0 && scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+    let current='home';
+    for(const section of sections){
+      if(section.getBoundingClientRect().top<=top+32)current=section.id;
+    }
+    // A short final section cannot always scroll as far as the header.
+    if(atEnd && last)current=last.id;
+    const target=sections.find(s=>'#'+s.id===location.hash);
+    if(target){
+      const box=target.getBoundingClientRect();
+      if(box.bottom>top && (Math.abs(box.top-top)<=110 || (atEnd && box.top<innerHeight)))current=target.id;
+    }
+    $$('.main-nav a, .mobile-nav a').forEach(a=>{
+      const active=a.dataset.section===current;
+      a.classList.toggle('active',active);
+      if(active)a.setAttribute('aria-current','location');
+      else a.removeAttribute('aria-current');
+    });
+    $$('.progress-item').forEach(b=>{
+      const on=b.dataset.jump===current;
+      b.classList.toggle('current',on);
+      if(on)b.setAttribute('aria-current','step');
+      else b.removeAttribute('aria-current');
+    });
+  }
+  window.addEventListener('hashchange',setNav);
   window.addEventListener('scroll',setNav,{passive:true});
   window.addEventListener('load',setNav);
   window.addEventListener('resize',setNav);

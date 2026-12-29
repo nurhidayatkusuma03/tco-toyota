@@ -47,6 +47,7 @@ class PageBuilder
                 'width'=>['nullable',Rule::in(['normal','wide','full'])],
                 'spacing'=>['nullable',Rule::in(['compact','normal','spacious'])],
                 'heading_size'=>['nullable',Rule::in(['small','medium','large'])],
+                'transparent'=>'sometimes|boolean',
                 'background'=>'nullable|regex:/^#[0-9a-fA-F]{6}$/D',
                 'color'=>'nullable|regex:/^#[0-9a-fA-F]{6}$/D',
             ];
@@ -111,7 +112,7 @@ class PageBuilder
             'blockMedia'=>DB::table('media')->whereIn('id',$ids)->get(['id','name','alt_text'])->keyBy('id'),
             'vehicles'=>$context['vehicles'] ?? (in_array('vehicles',$sources,true)?$catalog->vehicles():[]),
             'merchandise'=>$context['merchandise'] ?? (in_array('merchandise',$sources,true)?$catalog->merchandise():[]),
-            'menus'=>$context['menus'] ?? $catalog->menus(),'section'=>null,
+            'menus'=>$context['menus'] ?? $catalog->menus(),'section'=>isset($page->id)?'page-'.$page->id:null,
         ];
     }
 }

@@ -2,7 +2,7 @@
     const nav = document.querySelector('#main-nav');
     if (!nav || nav.querySelector('.nav-more')) return;
     const items = [...nav.children];
-    if (!items.length) return;
+
 
     const more = document.createElement('div');
     more.className = 'nav-more';
@@ -43,6 +43,18 @@
             needed -= widths[i]+gap;
         }
     }
+    let markup=items.map(item => item.outerHTML).join('');
+    nav.addEventListener('preview:menu', event => {
+        const next = event.detail;
+        const incoming=[...next.children].map(item => item.outerHTML).join('');
+        if (incoming === markup) return;
+        markup=incoming;
+        items.splice(0, items.length, ...next.children);
+        list.replaceChildren();
+        nav.className = next.className;
+        nav.replaceChildren(...items, more);
+        fit();
+    });
     fit();
     document.fonts.ready.then(fit);
     new ResizeObserver(fit).observe(nav.parentElement);

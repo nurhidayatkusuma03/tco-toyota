@@ -5,3 +5,9 @@
 @media(max-width:760px){.tco-spacing-spacious{padding-block:42px}.tco-spacing-normal{padding-block:28px}.tco-split{grid-template-columns:1fr}.tco-split-right .tco-block-photo{order:0}.tco-builder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.tco-builder-card>div:last-child{padding:10px}.tco-builder-card h3{font-size:15px}.tco-builder-hero{border-radius:12px}.tco-hero-copy{padding:24px}.tco-spec-table th,.tco-spec-table td{padding:10px}.tco-page-title{padding-block:28px}}
 
 .tco-heading-small .tco-hero-copy h1{font-size:clamp(26px,3vw,38px)}.tco-heading-large .tco-hero-copy h1{font-size:clamp(38px,6vw,76px)}.tco-align-left .tco-hero-copy p{margin-left:0}.tco-align-right .tco-hero-copy p{margin-right:0}
+/* Constrain transformed artwork locally, keeping vertical layering and table scrolling. */
+.tco-block {min-width:0;max-width:100%;overflow-x:clip;overflow-wrap:anywhere}
+.tco-block-inner,.tco-block-inner :is(.tco-split,.tco-builder-grid,.tco-builder-hero)>* {min-width:0}
+.tco-block img,.tco-legacy-cover {max-width:100%;min-width:0}
+.tco-block-photo {height:auto}
+.home-page section.tco-content-page {background:transparent}

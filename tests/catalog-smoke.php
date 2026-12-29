@@ -187,7 +187,7 @@ check(str_contains($original,'MORE STYLE') && strpos($original,'id="katalog"')<s
 DB::beginTransaction();
 try {
     $payloadHome=['title'=>'Panduan Ban','slug'=>'panduan-ban','placement'=>'home','show_menu'=>'1',
-        'published'=>'1','blocks'=>json_encode([['type'=>'text','body'=>'Konten uji ban']])];
+        'published'=>'1','blocks'=>json_encode([['type'=>'text','body'=>'Konten uji ban','transparent'=>true,'background'=>'#123456']])];
     $cms->save($make($payloadHome),'pages');
     $pid=DB::table('pages')->where('slug','panduan-ban')->value('id');
     $sid='page-'.$pid;
@@ -201,6 +201,15 @@ try {
     check(str_contains($call('/admin/cms/builtin/home/edit')->getContent(),'native-'.$sid),'embedded page in Home editor');
     $cms->save($make(array_replace($payloadHome,['placement'=>'both'])),'pages',$pid);
     check($call('/pages/panduan-ban')->getStatusCode()===200 && DB::table('menus')->where('page_id',$pid)->count()===1,'dual placement reuses one menu');
+    $active='class="nav-link active" data-section="'.$sid.'"';
+    $previewBan=$cms->previewPage($make($payloadHome+['page_id'=>$pid]),$builder)->getContent();
+    $publicBan=$call('/pages/panduan-ban')->getContent();
+    check(str_contains($previewBan,$active) && str_contains($publicBan,$active),'active menu in editor and dual-placement page');
+    foreach ([$previewBan,$front,$publicBan] as $output)
+        check(str_contains($output,'--block-bg:transparent;'),'transparent background in preview, Home and published page');
+    check(json_decode(DB::table('pages')->where('id',$pid)->value('sections'),true)[0]['background']==='#123456','background swatch retained');
+    $newPreview=$cms->previewPage($make($payloadHome),$builder)->getContent();
+    check(str_contains($newPreview,'class="nav-link active" data-section="page-preview"'),'unsaved page with navbar enabled');
     $layoutTest=$native->defaults('home');
     $layoutTest['order']=['home','merchandise',$sid,'katalog','contact'];
     $native->save('home',$layoutTest);
@@ -209,6 +218,8 @@ try {
     $native->save('home',$layoutTest);
     $front=$call('/')->getContent();
     check(!str_contains($front,'Konten uji ban') && !str_contains($front,'id="katalog"') && $call('/pages/panduan-ban')->getStatusCode()===200,'hiding sections preserves standalone content');
+    $cms->save($make(array_replace($payloadHome,['placement'=>'standalone'])),'pages',$pid);
+    check(str_contains($call('/pages/panduan-ban')->getContent(),$active),'active navbar on standalone page');
     $cms->save($make(array_replace($payloadHome,['published'=>'0'])),'pages',$pid);
     check(!in_array($sid,$native->get('home')['order']) && !collect($catalog->menus())->contains('label','Panduan Ban'),'draft removed from outline and navbar');
 } finally {
@@ -533,6 +544,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(search){
         document.querySelector('[data-add-block="text"]').click();
         document.querySelector('#builder-properties [data-format=align][value=right]').click();
+        const transparent=document.querySelector('.pb-transparent input');
+        const swatch=document.querySelector('#builder-properties [data-inline=background]');
+        transparent.click();
+        if (!swatch.disabled || !JSON.parse(document.querySelector('#builder-data').value).at(-1).transparent) throw Error('Transparent background');
+        transparent.click();
+        if (swatch.disabled || swatch.value!=='#ffffff') throw Error('Restore color');
         const kind=document.querySelector('#builder-properties [data-format=kind]');
         kind.value='bullets';kind.dispatchEvent(new Event('change'));
         const format=JSON.parse(document.querySelector('#builder-data').value).at(-1).format;

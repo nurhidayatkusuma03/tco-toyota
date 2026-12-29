@@ -90,9 +90,28 @@ class CmsController {
     }
 
     public function previewPage(Request $request, PageBuilder $builder) {
-        $data=$request->validate(['title'=>'nullable|string|max:255','blocks'=>'required|string|max:500000']);
-        $page=(object)['title'=>$data['title']??'Pratinjau Halaman','template'=>'builder','media_id'=>null];
-        return response()->view('public.page',$builder->renderData($page,$builder->validateBlocks($data['blocks']))+['builderPreview'=>true])->header('Cache-Control','no-store');
+        $data=$request->validate(['title'=>'nullable|string|max:255','blocks'=>'required|string|max:500000',
+            'page_id'=>'nullable|integer|min:1','show_menu'=>'sometimes|boolean']);
+        $page=(object)['id'=>$data['page_id']??null,'title'=>$data['title']??'Pratinjau Halaman','template'=>'builder','media_id'=>null];
+        $view=$builder->renderData($page,$builder->validateBlocks($data['blocks']));
+        if (isset($data['show_menu'])) {
+            $view['section'] ??= 'page-preview';
+            $visible=$request->boolean('show_menu');
+            $found=false;
+            $filter=function ($menu) use ($view,$visible,&$found) {
+                if ($menu['section']!==$view['section']) return true;
+                $found=true;
+                return $visible;
+            };
+            $view['menus']=array_values(array_filter($view['menus'],$filter));
+            foreach ($view['menus'] as $i=>$menu) {
+                $view['menus'][$i]['children']=array_values(array_filter($menu['children'],$filter));
+            }
+            if ($visible && !$found) {
+                $view['menus'][]=['label'=>$page->title,'section'=>$view['section'],'url'=>'#','children'=>[]];
+            }
+        }
+        return response()->view('public.page',$view+['builderPreview'=>true])->header('Cache-Control','no-store');
     }
 
     public function index(string $kind) {

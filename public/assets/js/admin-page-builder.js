@@ -161,7 +161,20 @@
                 if(['faq','table'].includes(block.type))addRows(block,body);
                 const details=node('details');details.append(node('summary','Pengaturan tampilan'));
                 const grid=node('div',null,'pb-style-grid');
-                grid.append(bind(block,'background','Warna latar','color',null,block.type==='hero'?'#18382b':'#ffffff'),bind(block,'color','Warna teks','color',null,block.type==='hero'?'#ffffff':'#202923'),
+                const background=bind(block,'background','Warna latar','color',null,block.type==='hero'?'#18382b':'#ffffff');
+                const transparent=node('input');
+                transparent.type='checkbox';
+                transparent.checked=Boolean(block.transparent);
+                const toggle=node('label',null,'pb-transparent');
+                toggle.append(transparent,'Latar transparan');
+                const swatch=background.querySelector('input');
+                swatch.disabled=transparent.checked;
+                transparent.addEventListener('change',()=>{
+                    block.transparent=transparent.checked;
+                    swatch.disabled=transparent.checked;
+                    changed();
+                });
+                grid.append(toggle,background,bind(block,'color','Warna teks','color',null,block.type==='hero'?'#ffffff':'#202923'),
                     bind(block,'align','Perataan blok','select',[['left','Kiri'],['center','Tengah'],['right','Kanan']],'left'),
                     bind(block,'heading_size','Ukuran judul','select',[['small','Kecil'],['medium','Sedang'],['large','Besar']],'medium'),
                     bind(block,'width','Lebar','select',[['normal','Ringkas'],['wide','Lebar'],['full','Penuh']],'wide'),
@@ -203,6 +216,8 @@
         const controller=new AbortController();pending=controller;
         status.textContent='Memuat pratinjau…';
         const data=new FormData();data.set('_token',form.querySelector('[name="_token"]').value);
+        if(config.pageId)data.set('page_id',config.pageId);
+        data.set('show_menu',form.querySelector('input[type=checkbox][name=show_menu]').checked?'1':'0');
         data.set('title',$('page-title').value);data.set('blocks',JSON.stringify(normalize()));
         try{
             const response=await fetch(config.preview,{method:'POST',body:data,signal:controller.signal,headers:{Accept:'application/json, text/html'}});
@@ -222,6 +237,7 @@
     window.addEventListener('resize',sizePreview);if(window.ResizeObserver)new ResizeObserver(sizePreview).observe(wrap);
     form.addEventListener('change',e=>{if(e.target.dataset.cardDevice)device(Number(e.target.dataset.cardDevice));});
     form.addEventListener('invalid',()=>document.dispatchEvent(new Event('builder:properties')),true);
+    form.querySelector('input[type=checkbox][name=show_menu]').addEventListener('change',changed);
     $('page-slug').addEventListener('input',()=>slugEdited=true);
     $('page-title').addEventListener('input',()=>{
         if(!slugEdited)$('page-slug').value=$('page-title').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');

@@ -238,3 +238,11 @@ body.builder-mode .builder-properties .text-align-tools label:has(:checked) {col
 .home-picker{width:100%;font-size:13px;padding:7px 0}
 .home-picker summary{cursor:pointer}
 .home-picker a{display:block;padding:8px 0;overflow-wrap:anywhere}
+.builder-mode .pb-style-grid .pb-transparent {
+    grid-column:1/-1;display:flex;align-items:center;gap:9px;
+    cursor:pointer;color:var(--text);font-size:13px;font-weight:500;
+}
+.builder-mode .pb-transparent input[type=checkbox] {
+    accent-color:var(--green);width:16px;height:16px;min-height:0;margin:0;
+}
+.builder-mode .pb-style-grid input[type=color]:disabled {opacity:.35;cursor:not-allowed}

@@ -149,3 +149,13 @@
 .site-header .wide-container.topbar .public-submenu a {white-space:normal;overflow-wrap:anywhere}
 .site-header .public-submenu {width:210px}
 .home-page .hero-progress {max-height:54vh;overflow-y:auto}
+.site-header .main-nav .public-nav-item:has(.public-submenu .active) > .nav-link::after {width:31px}
+.nav-more:has(.active) > button {position:relative}
+.nav-more:has(.active) > button::after {
+    content:"";position:absolute;bottom:1px;left:50%;transform:translateX(-50%);
+    width:31px;height:2px;border-radius:3px;background:#159444;
+}
+.site-header #nav-overflow a.active,.site-header .mobile-nav a.active {
+    color:#087a42!important; text-decoration:underline;text-decoration-color:#159444;
+    text-decoration-thickness:2px;text-underline-offset:5px;
+}

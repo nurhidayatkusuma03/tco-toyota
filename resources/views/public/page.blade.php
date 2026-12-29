@@ -6,7 +6,7 @@
     <title>{{ $page->title }} | TCO Toyota</title>
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ filemtime(public_path('assets/css/style.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}?v={{ filemtime(public_path('assets/css/shared-navbar.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/public-page.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/public-page.css') }}?v={{ filemtime(public_path('assets/css/public-page.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
 </head>
 <body class="tco-content-page">
@@ -16,5 +16,5 @@
 </main>
 <script>const menu=document.querySelector("#menu-button"), nav=document.querySelector("#mobile-nav"); if(menu&&nav)menu.addEventListener("click",()=>{nav.hidden=!nav.hidden;menu.setAttribute("aria-expanded",String(!nav.hidden));});</script>
 @if(!empty($builderPreview))<script src="{{ asset('assets/js/custom-builder-preview.js') }}" defer></script>@endif
-<script src="{{ asset('assets/js/canvas-layout.js') }}" defer></script>
+<script src="{{ asset('assets/js/canvas-layout.js') }}?v={{ filemtime(public_path('assets/js/canvas-layout.js')) }}" defer></script>
 </body></html>

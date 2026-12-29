@@ -16,7 +16,7 @@
   <link rel="stylesheet" href="{{ asset('assets/css/merchandise.css') }}?v={{ filemtime(public_path('assets/css/merchandise.css')) }}">
 
   <link rel="stylesheet" href="{{ asset('assets/css/builtin-layout.css') }}">
-  <link rel="stylesheet" href="{{ asset('assets/css/public-page.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/public-page.css') }}?v={{ filemtime(public_path('assets/css/public-page.css')) }}">
   <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
 </head>
 <body @if(!empty($layout['positions'])) data-positions="{{ json_encode($layout['positions']) }}" @endif class="home-page">
@@ -146,6 +146,6 @@ window.GR_MERCHANDISE = {{ Illuminate\Support\Js::from($merchandise) }};
 
   @if(in_array('merchandise',$layout['order'],true))<script src="{{ asset('assets/js/merchandise.js') }}"></script>@endif
 @if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}?v={{ filemtime(public_path('assets/js/builtin-preview.js')) }}" defer></script>@endif
-<script src="{{ asset('assets/js/canvas-layout.js') }}" defer></script>
+<script src="{{ asset('assets/js/canvas-layout.js') }}?v={{ filemtime(public_path('assets/js/canvas-layout.js')) }}" defer></script>
 </body>
 </html>
