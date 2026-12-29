@@ -69,7 +69,7 @@ body .admin-pagination .pagination-current{background:var(--green);color:#172119
 body .admin-pagination .pagination-disabled{color:#77828c;background:transparent}
 body .admin-pagination a:hover{background:var(--raised)}
 /* Shell and navigation */
-@media(min-width:701px){.admin-page:not(.unit-studio):not(.builder-mode){grid-template-columns:210px minmax(0,1fr)}}
+@media(min-width:701px){.admin-page:not(.unit-studio):not(.builder-mode){grid-template-columns:238px minmax(0,1fr)}}
 .admin-page>aside{background:var(--surface);border-color:var(--line);padding:18px 12px}
 .brand,aside .brand{display:block;font-size:18px;letter-spacing:-.6px;color:var(--ink);text-decoration:none}
 .brand span{color:var(--green)}
@@ -320,9 +320,11 @@ body.admin-page:not(.builder-mode):not(.unit-studio) .page-add-button:active {tr
 .admin-sidebar .shell-brand-mark{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#d0f8b2,#83ce76);color:#18281b;font-size:23px;font-weight:850;box-shadow:0 3px 14px #9ce58026}
 .admin-sidebar .shell-brand-copy{color:var(--ink);font-size:16px;letter-spacing:-.4px;line-height:1.2}
 .admin-sidebar .shell-brand-copy small{display:block;color:var(--soft);font-size:10px;font-weight:500;letter-spacing:.03em;margin-top:5px}
-.admin-sidebar .shell-nav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
-.admin-sidebar .shell-nav h2{margin:23px 12px 8px;color:#909da4}
-.admin-sidebar .shell-nav a{display:flex;align-items:center;gap:11px;position:relative;padding:11px 12px;margin:3px 0;border:1px solid transparent;border-radius:10px;transition:background .18s,color .18s,border-color .18s}
+.admin-page>.admin-sidebar .shell-nav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
+.admin-page>.admin-sidebar .shell-nav::-webkit-scrollbar{display:none}
+.admin-page>.admin-sidebar .shell-nav a>span{display:block;padding:0;margin:0;border-radius:0;white-space:nowrap;line-height:1.4;font-size:inherit;color:inherit;min-width:0}
+.admin-sidebar .shell-nav h2{margin:17px 12px 6px;color:#909da4}
+.admin-sidebar .shell-nav a{display:flex;align-items:center;gap:10px;position:relative;padding:9px 11px;margin:2px 0;border:1px solid transparent;border-radius:10px;transition:background .18s,color .18s,border-color .18s}
 .admin-sidebar .shell-nav a.active{background:linear-gradient(100deg,#304737,#26372e);border-color:#a4e98922;color:var(--green)}
 .admin-sidebar .shell-nav a.active::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--green);box-shadow:0 0 9px #b5ef9466}
 .admin-sidebar svg,.shell-topbar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
@@ -342,7 +344,7 @@ body.admin-page:not(.builder-mode):not(.unit-studio) .page-add-button:active {tr
 @media(max-width:700px){
  .admin-page>.admin-sidebar{padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
  .admin-sidebar .brand{margin:0;grid-column:1}
- .admin-sidebar .shell-nav{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-items:center}
+ .admin-page>.admin-sidebar .shell-nav{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-items:center}
  .admin-sidebar .shell-nav h2{margin:0 4px}
  .admin-sidebar .shell-nav a{padding:8px 10px;gap:6px}
  .shell-sidebar-footer{grid-column:2;grid-row:1;margin:0;padding:0;border:0;align-self:center}
