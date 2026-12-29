@@ -292,3 +292,24 @@ body.admin-page:not(.builder-mode):not(.unit-studio) :is(.media-filters,.vehicle
 body.admin-page:not(.builder-mode):not(.unit-studio) .admin-pagination .pagination-box{border-radius:9px}
 body.admin-page:not(.builder-mode):not(.unit-studio) :is(.vehicle-status,.page-state,.media-usage){border-radius:999px}
 @media(prefers-reduced-motion:reduce){body.admin-page :is(.page-action-icon:not(.media-card-footer .page-action-icon),.catalog-action){transition:none}}
+
+/* Primary add/upload actions: restrained green gradient and glow. */
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.vehicle-heading,.page-list-heading,.menu-page-heading,.media-heading) :is(.vehicle-button,.page-add-button),
+body.admin-page:not(.builder-mode):not(.unit-studio) .page-add-button {
+  background:linear-gradient(115deg,#d0f8b2 0%,#b5ef94 48%,#83ce76 100%);
+  color:#142214;
+  border:1px solid #c6f3a766;
+  box-shadow:0 3px 12px #91dc7430,0 0 18px #91dc741c,inset 0 1px 0 #ffffff45;
+  transition:box-shadow .2s ease,filter .2s ease,transform .2s ease;
+}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.vehicle-heading,.page-list-heading,.menu-page-heading,.media-heading) :is(.vehicle-button,.page-add-button):hover,
+body.admin-page:not(.builder-mode):not(.unit-studio) .page-add-button:hover {
+  filter:brightness(1.06);
+  box-shadow:0 5px 18px #91dc7450,0 0 24px #91dc7430;
+  transform:translateY(-1px);
+}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.vehicle-heading,.page-list-heading,.menu-page-heading,.media-heading) :is(.vehicle-button,.page-add-button):active,
+body.admin-page:not(.builder-mode):not(.unit-studio) .page-add-button:active {transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){
+  body.admin-page :is(.vehicle-button,.page-add-button){transition:none;transform:none!important}
+}
