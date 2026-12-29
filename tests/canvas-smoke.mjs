@@ -2,7 +2,7 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
-import assert from 'node:assert/strict';
+let finish;
 
 const test = `<!doctype html><meta charset="utf-8"><body class="admin-page builder-mode">
 <link rel="stylesheet" href="/admin-select.css">
@@ -13,6 +13,7 @@ const test = `<!doctype html><meta charset="utf-8"><body class="admin-page build
 <iframe width="600" height="350" sandbox="allow-scripts" id="pb-preview-frame"></iframe>
 <script src="/admin-select.js"></script><script src="/admin-builder-shell.js"></script>
 <script>
+window.onerror=msg=>fetch('/progress?'+encodeURIComponent(msg));
 const trigger=document.querySelector('.choice-trigger');
 trigger.click();
 const query=document.querySelector('.choice-query');
@@ -24,8 +25,8 @@ let loads=0;
 const frame=document.querySelector('iframe');
 function verify(){
     document.body.dataset.loads=loads;
-    if(loads===1&&window.saved?.z===2&&window.saved.x>0)document.body.dataset.test='passed';
-    else delete document.body.dataset.test;
+    if(loads===1&&window.saved?.z===2&&window.saved.x>0)fetch('/passed');
+    else fetch('/progress?'+encodeURIComponent(JSON.stringify([loads,window.saved])));
 }
 frame.onload=()=>{loads++;verify();};
 document.addEventListener('canvas:save',e=>{
@@ -60,6 +61,8 @@ window.onload=()=>{
 };`;
 const server=createServer((req,res)=>{
     const file=req.url.slice(1);
+    if(file==='passed'){res.end('ok');finish(true);return;}
+    if(file.startsWith('progress?')){console.log('Canvas state:',decodeURIComponent(file.slice(9)));res.end();return;}
     if(!file)return res.setHeader('Content-Type','text/html').end(test);
     if(!['admin-select.css','admin-select.js','admin-builder-shell.js','custom-builder-preview.js','canvas-layout.js','check.js'].includes(file)){
         res.writeHead(404);return res.end();
@@ -69,13 +72,18 @@ const server=createServer((req,res)=>{
     res.end(file==='check.js'?probe:readFileSync('public/assets/'+ext+'/'+file));
 });
 server.listen(0,'127.0.0.1',()=>{
-    const chrome=spawn('google-chrome',['--headless','--disable-gpu','--disable-dev-shm-usage','--virtual-time-budget=4500','--dump-dom','http://127.0.0.1:'+server.address().port]);
-    let dom='';
-    chrome.stdout.on('data',chunk=>dom+=chunk);
-    chrome.stderr.on('data',()=>{});
-    chrome.on('close',()=>{
+    const chrome=spawn('google-chrome',['--headless','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--user-data-dir='+process.env.RUNNER_TEMP+'/tco-test-'+process.pid,'http://127.0.0.1:'+server.address().port],{stdio:'ignore'});
+    const timeout=setTimeout(()=>finish(false),20000);
+    let done=false;
+    finish=passed=>{
+        if(done)return;
+        done=true;
+        clearTimeout(timeout);
+        chrome.kill();
         server.close();
-        assert.match(dom,/data-test="passed"/);
-        console.log('PASS: searchable dropdown, single iframe load, drag and layer change');
-    });
+        server.closeAllConnections();
+        if(!passed){console.error('FAIL: Chrome did not confirm the layout change');process.exitCode=1;}
+        else console.log('PASS: searchable dropdown, single iframe load, drag and layer change');
+    };
+    chrome.on('exit',()=>finish(false));
 });
