@@ -85,6 +85,10 @@ window.GR_MERCHANDISE = {{ Illuminate\Support\Js::from($merchandise) }};
 </script>
 <script src="{{ asset('assets/js/merchandise-detail.js') }}?v={{ filemtime(public_path('assets/js/merchandise-detail.js')) }}"></script>
 @if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}" defer></script>@endif
-<script src="{{ asset('assets/js/canvas-layout.js') }}" defer></script>
+@if(!empty($layoutPreview))
+<script src="{{ asset('assets/js/canvas-layout.js') }}?v={{ filemtime(public_path('assets/js/canvas-layout.js')) }}" defer></script>
+@else
+<script src="{{ asset('assets/js/public-layout.js') }}?v={{ filemtime(public_path('assets/js/public-layout.js')) }}" defer></script>
+@endif
 </body>
 </html>
