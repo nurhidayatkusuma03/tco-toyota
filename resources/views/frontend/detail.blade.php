@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ asset('assets/css/detail.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/detail.css') }}?v={{ filemtime(public_path('assets/css/detail.css')) }}">
   <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}?v={{ filemtime(public_path('assets/css/shared-navbar.css')) }}">
   <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
 </head>
@@ -51,6 +51,14 @@
       </div>
     </section>
   </main>
+  <aside id="part-estimate" aria-label="Simulasi harga sparepart" hidden>
+    <button id="estimate-toggle" type="button" aria-expanded="false" aria-controls="estimate-lines">
+      <span>Simulasi <span id="estimate-count"></span></span>
+      <strong id="estimate-total" aria-live="polite"></strong>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg>
+    </button>
+    <ul id="estimate-lines" hidden></ul>
+  </aside>
   <footer class="footer">© 2026 Kalla Toyota · Katalog Informasi Toyota Customization Option</footer>
   <div id="hero-part-tooltip" class="hero-part-tooltip" role="tooltip" hidden></div>
 
@@ -62,7 +70,7 @@ window.TCO_UNIT_DATA = {{ Illuminate\Support\Js::from($previewUnit) }};
 @endif
 window.TCO_UNIT_ENDPOINT = {{ Illuminate\Support\Js::from(url('catalog/units')) }};
 </script>
-<script src="{{ asset('assets/js/detail.js') }}"></script>
+<script src="{{ asset('assets/js/detail.js') }}?v={{ filemtime(public_path('assets/js/detail.js')) }}"></script>
 @if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}" defer></script>@endif
 <script src="{{ asset('assets/js/canvas-layout.js') }}" defer></script>
 </body>

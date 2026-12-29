@@ -349,8 +349,107 @@
     return [...new Set([label, p.referenceName ? 'Referensi TCO: ' + p.referenceName + (Number.isFinite(p.referencePrice) ? ' (' + rupiah(p.referencePrice) + ')' : '') : null, p.componentsNote, p.note, p.photoStatus, p.sourcePage ? 'Sumber TCO halaman ' + p.sourcePage : null].filter(Boolean))].join(' · ');
   }
 
+  // Each unit has its own selection for the lifetime of this page.
+  const simulations = new Map();
+  const unitColors = new Map();
+  const estimate = $('#part-estimate');
+  const summary = $('#estimate-toggle');
+  const breakdown = $('#estimate-lines');
+  const selected = () => simulations.get(model().slug);
+  const keyFor = (part, group, entry, i) =>
+    JSON.stringify([part.recordId ?? idOf(part), group, entry.sku || i]);
+  const icon = path => `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+
+  function setExpanded(open) {
+    summary.setAttribute('aria-expanded', String(open));
+    breakdown.hidden = !open;
+  }
+
+  function refreshEstimate() {
+    const items = selected();
+    const count = items.size;
+    estimate.hidden = !count;
+    if (!count) setExpanded(false);
+    $('#estimate-count').textContent = count + ' part';
+    $('#estimate-total').textContent = rupiah([...items.values()].reduce((sum, item) => sum + item.price, 0));
+    breakdown.innerHTML = [...items].map(([key, item]) => `
+      <li>
+        <span>${esc(item.name)}<small>${esc(item.sku)}</small></span>
+        <strong>${rupiah(item.price)}</strong>
+        <button type="button" data-remove="${esc(key)}" aria-label="Hapus ${esc(item.name)} dari simulasi">${icon('M6 6l12 12M18 6L6 18')}</button>
+      </li>`).join('');
+    $$('#tab-content [data-estimate]').forEach(control => {
+      const active = items.has(control.dataset.estimate);
+      if (control.type === 'checkbox') {
+        control.checked = active;
+      } else {
+        control.setAttribute('aria-pressed', String(active));
+        control.innerHTML = icon(active ? 'M4 12l5 5L20 6' : 'M5 12h14M12 5v14');
+        control.title = active ? 'Hapus dari simulasi' : 'Tambah ke simulasi';
+      }
+    });
+  }
+
+  summary.addEventListener('click', () => setExpanded(breakdown.hidden));
+  estimate.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      setExpanded(false);
+      summary.focus();
+    }
+  });
+  breakdown.addEventListener('click', e => {
+    const button = e.target.closest('[data-remove]');
+    if (!button) return;
+    const key = button.dataset.remove;
+    selected().delete(key);
+    refreshEstimate();
+    if (estimate.hidden) {
+      $$('#tab-content [data-estimate]').find(el => el.dataset.estimate === key)?.focus({preventScroll:true});
+    } else summary.focus({preventScroll:true});
+  });
+
+  function bindEstimate(card, part) {
+    const variants = part.partsForColor;
+
+    function bind(control, group, entry, i) {
+      const key = keyFor(part, group, entry, i);
+      const name = entry.name || entry.title || titleOf(part);
+      control.dataset.estimate = key;
+      control.setAttribute('aria-label', 'Simulasi harga ' + name);
+      control.disabled = !Number.isFinite(entry.price);
+      if (control.disabled) {
+        control.title = 'Harga belum tersedia';
+        return;
+      }
+      control.addEventListener(control.type === 'checkbox' ? 'change' : 'click', () => {
+        if (selected().has(key)) selected().delete(key);
+        else selected().set(key, {name, sku:entry.sku, price:entry.price, variant:group === 'partsForColor'});
+        refreshEstimate();
+      });
+    }
+
+    // A component total (e.g. emblem) is never an additional line item.
+    // A single color SKU can have independent extras (e.g. sensor brackets).
+    if (variants.length === 1 || (!part.variants && !part.components?.length && !part.options?.length)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'part-add';
+      const heading = $('h3', card);
+      const row = document.createElement('div');
+      row.className = 'part-heading';
+      heading.before(row);
+      row.append(heading, button);
+      bind(button, variants.length ? 'partsForColor' : 'base', variants[0] || part, 0);
+    }
+    $$('.part-components input', card).forEach(input => {
+      const {group, index} = input.dataset;
+      bind(input, group, part[group][index], Number(index));
+    });
+  }
+
   function componentsHTML(
     entries,
+    group,
     label
   ) {
     if (
@@ -367,8 +466,10 @@
           ${esc(label)}
         </strong>
 
-        ${entries.map(x => `
+        ${entries.map((x, i) => `
           <div>
+            <label>
+            <input type="checkbox" data-group="${group}" data-index="${i}">
             <span>
               ${esc(
                 x.name ||
@@ -391,6 +492,7 @@
                     )
               )}
             </b>
+            </label>
           </div>
         `).join('')}
 
@@ -404,6 +506,7 @@
      ========================================== */
 
   function renderCards() {
+    if (!simulations.has(model().slug)) simulations.set(model().slug, new Map());
     const list = visibleParts();
     const root = $('#tab-content');
 
@@ -415,6 +518,7 @@
     }
 
     if (!list.length) {
+      refreshEstimate();
       root.innerHTML = `
         <div class="empty-state">
           Belum ada sparepart pada kategori ini.
@@ -469,19 +573,19 @@
 
               ${componentsHTML(
                 p.components,
-                'Rincian komponen'
+                'components', 'Rincian komponen'
               )}
 
               ${componentsHTML(
                 p.partsForColor?.length > 1
                   ? p.partsForColor
                   : [],
-                'Rincian SKU varian'
+                'partsForColor', 'Rincian SKU varian'
               )}
 
               ${componentsHTML(
                 p.options,
-                'Pilihan varian'
+                'options', 'Pilihan varian'
               )}
 
               ${
@@ -515,6 +619,7 @@
 
     $$('.part-card', root).forEach(
       (card, i) => {
+        bindEstimate(card, list[i]);
         showPhoto(
           $('img', card),
           candidatePhotos(list[i]),
@@ -524,6 +629,7 @@
       }
     );
 
+    refreshEstimate();
     renderHotspots();
   }
 
@@ -1144,8 +1250,10 @@
       (next + catalog.length) %
       catalog.length;
 
+    estimate.hidden = true;
+    setExpanded(false);
     tab = 'all';
-    selectedColor = null;
+    selectedColor = unitColors.get(model().slug) ?? null;
 
     closePopup();
 
@@ -1231,8 +1339,12 @@
         return;
       }
 
-      selectedColor =
-        button.dataset.color;
+      if (button.dataset.color === selectedColor) return;
+      selectedColor = button.dataset.color;
+      unitColors.set(model().slug, selectedColor);
+      for (const [key, item] of selected()) {
+        if (item.variant) selected().delete(key);
+      }
 
       closePopup();
       renderHero();

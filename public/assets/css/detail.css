@@ -1355,3 +1355,104 @@ button {
         gap: 5px;
     }
 }
+
+/* Simulasi harga */
+.part-heading, .part-components label, #estimate-toggle, #estimate-lines li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.part-heading {
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.part-heading h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.part-add, #estimate-lines button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  height: 36px;
+  border: 1px solid #c7dfd1;
+  border-radius: 50%;
+  color: var(--green);
+  background: #f1f8f4;
+}
+.part-add[aria-pressed=true], .part-add:enabled:hover {
+  background: var(--green);
+  color: white;
+}
+.part-add:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+.part-components label {
+  width: 100%;
+  cursor: pointer;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+}
+.part-components input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--green);
+  cursor: inherit;
+}
+.part-components label span, #estimate-lines li span {
+  flex: 1 1 84px;
+  overflow-wrap: anywhere;
+}
+.part-components label b { margin-left: auto; }
+#part-estimate {
+  position: fixed;
+  z-index: 110;
+  right: clamp(12px, 3vw, 42px);
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(360px, 100% - 24px);
+  display: flex;
+  flex-direction: column-reverse;
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 6px 32px #0d352434;
+  font-size: 14px;
+}
+#estimate-toggle {
+  width: 100%;
+  border: none;
+  background: #085b38;
+  color: white;
+  padding: 16px;
+  border-radius: inherit;
+  font-weight: 600;
+}
+#estimate-count { color: #c4efda; }
+#estimate-total { margin-left: auto; font-size: 16px; }
+#estimate-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
+#estimate-lines {
+  padding: 4px 14px;
+  margin: 0;
+  max-height: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+}
+#estimate-lines li { padding: 10px 0; }
+#estimate-lines li + li { border-top: 1px solid var(--line); }
+#estimate-lines small { display: block; color: #567063; }
+#estimate-lines button { background: transparent; border: none; }
+#estimate-lines button:hover { background: #f2f6f3; }
+body:has(#part-estimate:not([hidden])) { padding-bottom: 84px; }
+@media (max-width: 420px) {
+  #estimate-toggle { font-size: 12px; gap: 6px; padding: 14px 12px; }
+  #estimate-total { font-size: 14px; }
+  .part-add { height: 40px; flex-basis: 40px; }
+}
+@media (max-width: 1360px) {
+  body:has(#color-panel:not([hidden])) #part-estimate {
+    bottom: calc(62px + max(14px, env(safe-area-inset-bottom)));
+  }
+  body:has(#color-panel:not([hidden])):has(#part-estimate:not([hidden])) { padding-bottom: 146px; }
+}
