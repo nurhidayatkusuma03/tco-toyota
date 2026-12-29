@@ -313,3 +313,43 @@ body.admin-page:not(.builder-mode):not(.unit-studio) .page-add-button:active {tr
 @media(prefers-reduced-motion:reduce){
   body.admin-page :is(.vehicle-button,.page-add-button){transition:none;transform:none!important}
 }
+
+/* Admin navigation shell */
+.admin-page>.admin-sidebar{display:flex;flex-direction:column;gap:0;padding:22px 14px 14px;background:linear-gradient(160deg,#22292b 0%,#1b2023 45%,#191d20 100%);overflow:hidden}
+.admin-sidebar .brand{display:flex;align-items:center;gap:10px;margin:0 4px 26px;white-space:nowrap}
+.admin-sidebar .shell-brand-mark{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:linear-gradient(145deg,#d0f8b2,#83ce76);color:#18281b;font-size:23px;font-weight:850;box-shadow:0 3px 14px #9ce58026}
+.admin-sidebar .shell-brand-copy{color:var(--ink);font-size:16px;letter-spacing:-.4px;line-height:1.2}
+.admin-sidebar .shell-brand-copy small{display:block;color:var(--soft);font-size:10px;font-weight:500;letter-spacing:.03em;margin-top:5px}
+.admin-sidebar .shell-nav{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.admin-sidebar .shell-nav h2{margin:23px 12px 8px;color:#909da4}
+.admin-sidebar .shell-nav a{display:flex;align-items:center;gap:11px;position:relative;padding:11px 12px;margin:3px 0;border:1px solid transparent;border-radius:10px;transition:background .18s,color .18s,border-color .18s}
+.admin-sidebar .shell-nav a.active{background:linear-gradient(100deg,#304737,#26372e);border-color:#a4e98922;color:var(--green)}
+.admin-sidebar .shell-nav a.active::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--green);box-shadow:0 0 9px #b5ef9466}
+.admin-sidebar svg,.shell-topbar svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.shell-sidebar-footer{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.shell-sidebar-footer form{margin:0}
+.shell-logout{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;background:transparent;color:var(--danger);border:1px solid transparent;border-radius:10px;text-align:left;font-weight:550}
+.shell-logout:hover{background:#40282b;border-color:#794348}
+.admin-page>.workspace>.shell-topbar{display:flex;align-items:center;gap:16px;min-height:64px;padding:12px 26px;background:#1c2024;border-bottom:1px solid var(--line)}
+.shell-breadcrumb{display:flex;align-items:center;gap:8px;min-width:0;margin-right:auto;color:var(--soft);font-size:12px}
+.shell-breadcrumb svg{width:14px;height:14px}
+.shell-breadcrumb strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.shell-topbar .visit-site{display:inline-flex;align-items:center;gap:7px;margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:999px;color:var(--text)}
+.shell-topbar .visit-site:hover{background:var(--raised);color:var(--green)}
+.shell-topbar .visit-site svg{width:15px;height:15px}
+.shell-topbar .account{display:flex;align-items:center;gap:10px;padding-left:16px;border-left:1px solid var(--line);white-space:nowrap}
+.shell-avatar{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:#304737;border:1px solid #a4e98933;color:var(--green);font-weight:700}
+@media(max-width:700px){
+ .admin-page>.admin-sidebar{padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ .admin-sidebar .brand{margin:0;grid-column:1}
+ .admin-sidebar .shell-nav{grid-column:1/-1;grid-row:2;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;align-items:center}
+ .admin-sidebar .shell-nav h2{margin:0 4px}
+ .admin-sidebar .shell-nav a{padding:8px 10px;gap:6px}
+ .shell-sidebar-footer{grid-column:2;grid-row:1;margin:0;padding:0;border:0;align-self:center}
+ .shell-logout{padding:8px}
+ .admin-page>.workspace>.shell-topbar{padding:9px 14px;gap:10px;min-height:52px}
+ .shell-breadcrumb>span,.shell-breadcrumb>svg,.shell-topbar .visit-site span,.shell-topbar .account>div{display:none}
+ .shell-topbar .account{padding-left:8px}
+ .shell-avatar{width:30px;height:30px}
+}
+@media(prefers-reduced-motion:reduce){.admin-sidebar .shell-nav a{transition:none}}
