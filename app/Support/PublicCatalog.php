@@ -28,6 +28,11 @@ class PublicCatalog
 
     public function vehicles(): array
     {
+        return PublicCache::remember('vehicles', fn () => $this->loadvehicles());
+    }
+
+    private function loadvehicles(): array
+    {
         return $this->rows('vehicles')->where('is_active', true)->get()->map(fn ($v) => [
             'recordId'=>(int)$v->id, 'slug'=>$v->slug, 'name'=>$v->name, 'category'=>$v->category,
             'poster'=>$this->media($v->poster_media_id), 'frontImage'=>$this->media($v->front_media_id),
@@ -37,6 +42,11 @@ class PublicCatalog
     }
 
     public function unit(string $slug): ?array
+    {
+        return PublicCache::remember('unit.'.hash('sha256', $slug), fn () => $this->loadunit($slug));
+    }
+
+    private function loadunit(string $slug): ?array
     {
         $v = DB::table('vehicles')->where('slug', $slug)->where('is_active', true)->first();
         if (!$v) return null;
@@ -87,6 +97,11 @@ class PublicCatalog
 
     public function merchandise(): array
     {
+        return PublicCache::remember('merchandise', fn () => $this->loadmerchandise());
+    }
+
+    private function loadmerchandise(): array
+    {
         $groups = $this->rows('merchandise_groups')->where('is_active', true)->get();
         $products = $this->rows('merchandise_products')->where('is_active', true)
             ->whereIn('merchandise_group_id', $groups->pluck('id'))->get();
@@ -106,6 +121,11 @@ class PublicCatalog
     }
 
     public function menus(?array $hidden = null): array
+    {
+        return PublicCache::remember('menus.'.hash('sha256', json_encode($hidden)), fn () => $this->loadmenus($hidden));
+    }
+
+    private function loadmenus(?array $hidden = null): array
     {
         $rows = $this->rows('menus')->where('is_active', true)->get();
         $pages = DB::table('pages')->where('published_at', '<=', now())->get()->keyBy('id');
