@@ -33,6 +33,9 @@ class PublicCatalogController
     {
         $unit = $catalog->unit($slug);
         abort_unless($unit, 404);
-        return response()->json($unit)->header('Cache-Control', 'no-store');
+        $response = response()->json($unit)->header('Cache-Control', 'private, no-cache');
+        $response->setEtag(hash('sha256', $response->getContent()));
+        $response->isNotModified(request());
+        return $response;
     }
 }
