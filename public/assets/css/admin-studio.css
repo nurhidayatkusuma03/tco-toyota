@@ -276,14 +276,14 @@ body.catalog-admin-list .catalog-action svg{width:16px;height:16px;fill:none;str
 
 /* Shared admin controls; specialized canvas and unit editors retain their own UI. */
 body.admin-page:not(.builder-mode):not(.unit-studio) :is(.vehicle-button,.page-add-button,.menu-secondary-link,.merch-link){border-radius:999px}
-body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-row-actions,.catalog-row-actions){display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
-body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-row-actions,.catalog-row-actions) form{display:flex;margin:0}
-body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-icon,.catalog-action){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;min-width:34px;flex:0 0 34px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--raised);color:var(--text);text-decoration:none;transition:background .16s,border-color .16s,color .16s}
-body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-icon,.catalog-action) svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-icon,.catalog-action):not(:disabled):hover{background:var(--selected);color:var(--green);border-color:#526d4b}
-body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-delete,.catalog-action-danger){color:var(--danger);background:transparent}
-body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-delete,.catalog-action-danger):not(:disabled):hover{background:#40282b;border-color:#794348;color:#ffb8b4}
-body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-icon,.catalog-action):disabled{opacity:.4;cursor:not-allowed}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-row-actions:not(.media-card-footer .page-row-actions),.catalog-row-actions){display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-row-actions:not(.media-card-footer .page-row-actions),.catalog-row-actions) form{display:flex;margin:0}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-icon:not(.media-card-footer .page-action-icon),.catalog-action){display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:34px;height:34px;min-width:34px;flex:0 0 34px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--raised);color:var(--text);text-decoration:none;transition:background .16s,border-color .16s,color .16s}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-icon:not(.media-card-footer .page-action-icon),.catalog-action) svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-icon:not(.media-card-footer .page-action-icon),.catalog-action):not(:disabled):hover{background:var(--selected);color:var(--green);border-color:#526d4b}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-delete:not(.media-card-footer .page-action-delete),.catalog-action-danger){color:var(--danger);background:transparent}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-delete:not(.media-card-footer .page-action-delete),.catalog-action-danger):not(:disabled):hover{background:#40282b;border-color:#794348;color:#ffb8b4}
+body.admin-page:not(.builder-mode):not(.unit-studio) :is(.page-action-icon:not(.media-card-footer .page-action-icon),.catalog-action):disabled{opacity:.4;cursor:not-allowed}
 body.admin-page:not(.builder-mode):not(.unit-studio) .panel table :is(th,td){padding:10px 14px;vertical-align:middle}
 body.admin-page:not(.builder-mode):not(.unit-studio) .panel table th{font-weight:600}
 body.admin-page:not(.builder-mode):not(.unit-studio) .panel table .vehicle-summary{gap:12px}
@@ -291,4 +291,4 @@ body.admin-page:not(.builder-mode):not(.unit-studio) .panel table .vehicle-summa
 body.admin-page:not(.builder-mode):not(.unit-studio) :is(.media-filters,.vehicle-list-filters) :is(input,select,button,.vehicle-filter-reset){border-radius:9px}
 body.admin-page:not(.builder-mode):not(.unit-studio) .admin-pagination .pagination-box{border-radius:9px}
 body.admin-page:not(.builder-mode):not(.unit-studio) :is(.vehicle-status,.page-state,.media-usage){border-radius:999px}
-@media(prefers-reduced-motion:reduce){body.admin-page :is(.page-action-icon,.catalog-action){transition:none}}
+@media(prefers-reduced-motion:reduce){body.admin-page :is(.page-action-icon:not(.media-card-footer .page-action-icon),.catalog-action){transition:none}}
