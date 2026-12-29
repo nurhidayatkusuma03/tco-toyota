@@ -352,3 +352,26 @@ check(str_contains($activeVehicles,'Menampilkan 11–16 dari 16 unit') &&
 $emptyVehicles=$call('/admin/vehicles?q=nonexistent-test-unit')->getContent();
 check(str_contains($emptyVehicles,'Belum ada unit yang sesuai.') && str_contains($emptyVehicles,'Menampilkan 0–0 dari 0 unit') &&
     str_contains($emptyVehicles,'vehicle-filter-reset'),'vehicle empty result has reset filter');
+
+// Unit detail editor: preserve all existing forms while moving them into focused panels.
+$vehicleEdit=$call('/admin/vehicles/'.$vehicle->id.'/edit');
+$vehicleEditHtml=$vehicleEdit->getContent();
+check($vehicleEdit->getStatusCode()===200 && str_contains($vehicleEditHtml,'data-vehicle-tab="info"') &&
+    str_contains($vehicleEditHtml,'data-vehicle-tab="photos"') && str_contains($vehicleEditHtml,'data-vehicle-tab="colors"') &&
+    str_contains($vehicleEditHtml,'form="vehicle-edit-form"') && str_contains($vehicleEditHtml,'menu-back-chevron') &&
+    str_contains($vehicleEditHtml,'admin-vehicle-editor.js'), 'unit detail has focused tabs, back chevron and external save action');
+check(str_contains($vehicleEditHtml,'name="poster_media_id"') && str_contains($vehicleEditHtml,'name="hero_media_id"') &&
+    str_contains($vehicleEditHtml,'name="hero_composite"') && str_contains($vehicleEditHtml,'name="visual_note"') &&
+    str_contains($vehicleEditHtml,'name="grades"') && str_contains($vehicleEditHtml,'name="is_active"') &&
+    str_contains($vehicleEditHtml,'data-media-pick') && str_contains($vehicleEditHtml,'data-media-upload'),
+    'unit editor retains fields and shared media picker');
+$colorCount=DB::table('vehicle_colors')->where('vehicle_id',$vehicle->id)->count();
+check(substr_count($vehicleEditHtml,'class="vehicle-color-editor"')===$colorCount &&
+    substr_count($vehicleEditHtml,'class="vehicle-color-form"')===$colorCount+1 &&
+    str_contains($vehicleEditHtml,'name="is_default"') && str_contains($vehicleEditHtml,'name="two_tone"') &&
+    str_contains($vehicleEditHtml,'id="vehicle-new-color"'),
+    'existing colors have independent collapsible edit forms and add form');
+$newUnit=$call('/admin/vehicles/create')->getContent();
+check(str_contains($newUnit,'data-vehicle-tab="info"') && str_contains($newUnit,'data-vehicle-tab="photos"') &&
+    !str_contains($newUnit,'data-vehicle-tab="colors"') && str_contains($newUnit,'Simpan unit terlebih dahulu'),
+    'new unit has photo and info panels before color creation');

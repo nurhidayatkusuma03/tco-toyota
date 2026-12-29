@@ -81,7 +81,7 @@ class VehicleController
         } else {
             DB::table('vehicles')->where('id', $id)->update($data);
         }
-        return redirect()->route('admin.vehicles.edit', $id)->with('status', 'Unit berhasil disimpan.');
+        return redirect()->route('admin.vehicles.edit', $id)->with('status', 'Unit berhasil disimpan.')->with('vehicle_editor_tab', $request->input('editor_tab') === 'photos' ? 'photos' : 'info');
     }
 
     public function destroy(int $id)
@@ -126,16 +126,16 @@ class VehicleController
                 (clone $colors)->where('id', $colorId)->update($data);
             }
         });
-        return redirect()->route('admin.vehicles.edit', $vehicleId)->with('status', 'Warna berhasil disimpan.');
+        return redirect()->route('admin.vehicles.edit', $vehicleId)->with('status', 'Warna berhasil disimpan.')->with('vehicle_editor_tab', 'colors');
     }
 
     public function destroyColor(int $vehicleId, int $colorId)
     {
         abort_unless(DB::table('vehicle_colors')->where('vehicle_id', $vehicleId)->where('id', $colorId)->exists(), 404);
         if (DB::table('accessory_entries')->where('vehicle_color_id', $colorId)->exists() || DB::table('accessory_images')->where('vehicle_color_id', $colorId)->exists()) {
-            return back()->withErrors(['color'=>'Warna masih digunakan oleh aksesori. Lepaskan varian dan foto terkait terlebih dahulu.']);
+            return back()->withErrors(['color'=>'Warna masih digunakan oleh aksesori. Lepaskan varian dan foto terkait terlebih dahulu.'])->with('vehicle_editor_tab', 'colors');
         }
         DB::table('vehicle_colors')->where('vehicle_id', $vehicleId)->where('id', $colorId)->delete();
-        return redirect()->route('admin.vehicles.edit', $vehicleId)->with('status', 'Warna berhasil dihapus.');
+        return redirect()->route('admin.vehicles.edit', $vehicleId)->with('status', 'Warna berhasil dihapus.')->with('vehicle_editor_tab', 'colors');
     }
 }
