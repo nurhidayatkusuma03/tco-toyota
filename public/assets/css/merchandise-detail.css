@@ -237,3 +237,23 @@ body:has(#merch-view[open]) { overflow: hidden; }
   .item-info { padding: 20px; }
   .item-info h2 { font-size: 20px; }
 }
+
+/* Model-led fashion campaign: keep the original apparel photography intact. */
+.merch-detail-page .merch-detail-hero-grid {
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  min-height: clamp(280px, 27vw, 360px);
+}
+.merch-detail-page .merch-detail-copy { padding: 28px clamp(20px, 3vw, 48px); }
+.merch-detail-page #merch-detail-title { font-size: clamp(30px, 3.5vw, 48px); }
+.merch-detail-page .merch-detail-visual { min-width: 0; align-self: stretch; background: #141516; }
+.merch-detail-page .merch-detail-visual img {
+  object-fit: contain;
+  object-position: center;
+  mask-image: none;
+}
+@media (max-width: 760px) {
+  .merch-detail-page .merch-detail-hero-grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .merch-detail-page .merch-detail-copy { padding: 18px 20px; }
+  .merch-detail-page #merch-detail-title { font-size: 30px; }
+  .merch-detail-page .merch-detail-visual { height: clamp(180px, 56vw, 300px); }
+}
