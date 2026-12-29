@@ -355,3 +355,12 @@ body.admin-page:not(.builder-mode):not(.unit-studio) .page-add-button:active {tr
  .shell-avatar{width:30px;height:30px}
 }
 @media(prefers-reduced-motion:reduce){.admin-sidebar .shell-nav a{transition:none}}
+
+/* Official Kalla Toyota identity and luminous active navigation. */
+.admin-page>.admin-sidebar .brand{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 6px;margin:0 4px 22px}
+.admin-sidebar .shell-kalla-logo{display:block;width:100%;max-width:184px;height:auto;object-fit:contain}
+.admin-page>.admin-sidebar .shell-nav{padding-inline:4px}
+.admin-page>.admin-sidebar .shell-nav a.active{background:linear-gradient(110deg,#3d6246 0%,#304b38 52%,#26392e 100%);border-color:#a4e98955;color:#d0f8b2;box-shadow:0 0 12px #a4e98924,inset 0 1px 0 #d0f8b21a}
+.admin-page>.admin-sidebar .shell-nav a.active::before{display:none}
+.admin-page>.admin-sidebar .shell-nav a.active:hover{box-shadow:0 0 16px #a4e98940,inset 0 1px 0 #d0f8b226}
+@media(max-width:700px){.admin-page>.admin-sidebar .brand{justify-content:flex-start;margin:0;padding:4px 0;min-height:32px}.admin-sidebar .shell-kalla-logo{max-width:160px}}
