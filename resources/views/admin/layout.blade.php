@@ -16,7 +16,7 @@
 </head>
 <body class="admin-page @yield('body-class')">
 <aside class="admin-sidebar">
-    <a class="brand" href="{{ route('admin.dashboard') }}"><span class="shell-brand-mark" aria-hidden="true">T</span><span class="shell-brand-copy">TCO <span>TOYOTA</span><small>Management console</small></span></a>
+    <a class="brand" href="{{ route('admin.dashboard') }}"><img class="shell-kalla-logo" src="{{ asset('assets/branding/kalla-toyota.png') }}" alt="Kalla Toyota"></a>
     <nav aria-label="Admin" class="shell-nav">
         @php
             $navigation=[
