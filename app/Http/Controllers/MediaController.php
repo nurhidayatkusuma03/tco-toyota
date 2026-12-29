@@ -104,6 +104,10 @@ class MediaController
             throw $exception;
         }
 
+        foreach ($created as $record) {
+            $item = DB::table('media')->find($record['id']);
+            if ($item) app(\App\Support\MediaVariants::class)->warm($item);
+        }
         if ($request->expectsJson()) return response()->json(['media'=>$created],201);
         return redirect()->route('admin.media.index')->with('status', count($paths).' gambar berhasil diunggah.');
     }
@@ -138,6 +142,8 @@ class MediaController
         }
         if ($replacement) {
             $this->cleanup($oldPath);
+            $item = DB::table('media')->find($id);
+            if ($item) app(\App\Support\MediaVariants::class)->warm($item);
         }
         return redirect()->route('admin.media.index')->with('status', 'Media berhasil diperbarui.');
     }
@@ -178,7 +184,7 @@ class MediaController
         $mime = $item->mime_type;
         $width = (int) request()->query('w', 0);
         if (in_array($width, [480, 960, 1600], true)) {
-            $variant = $this->variant($item, $width);
+            $variant = app(\App\Support\MediaVariants::class)->variant($item, $width);
             if ($variant !== null) {
                 $path = $variant;
                 $mime = 'image/webp';
@@ -192,41 +198,6 @@ class MediaController
         $response->setEtag(hash('sha256', $path));
         $response->isNotModified(request());
         return $response;
-    }
-
-    private function variant(object $item, int $width): ?string
-    {
-        if (!function_exists('imagewebp') || !function_exists('imagecreatefromstring')) return null;
-        $disk = Storage::disk('local');
-        $target = 'media-variants/'.hash('sha256', $item->path).'/'.$width.'.webp';
-        if ($disk->exists($target)) return $target;
-        $source = $disk->path($item->path);
-        $info = @getimagesize($source);
-        if (!$info || $info[0]*$info[1] > 36000000) return null;
-        $image = $scaled = null;
-        $temp = null;
-        try {
-            $image = @imagecreatefromstring($disk->get($item->path));
-            if (!$image) return null;
-            $ratio = min(1, $width / max($info[0], $info[1]));
-            $scaled = imagecreatetruecolor(max(1,(int)round($info[0]*$ratio)), max(1,(int)round($info[1]*$ratio)));
-            if (!$scaled) return null;
-            imagealphablending($scaled, false);
-            imagesavealpha($scaled, true);
-            imagecopyresampled($scaled,$image,0,0,0,0,imagesx($scaled),imagesy($scaled),$info[0],$info[1]);
-            $disk->makeDirectory(dirname($target));
-            $temp = $disk->path($target).'.'.Str::uuid().'.tmp';
-            if (!imagewebp($scaled,$temp,84) || !is_file($temp) || filesize($temp) === 0 || filesize($temp) >= $item->size) return null;
-            if (!@rename($temp,$disk->path($target)) && !$disk->exists($target)) return null;
-            return $target;
-        } catch (Throwable $exception) {
-            report($exception);
-            return null;
-        } finally {
-            if ($temp && is_file($temp)) @unlink($temp);
-            if ($image) imagedestroy($image);
-            if ($scaled) imagedestroy($scaled);
-        }
     }
 
     private function putImage(UploadedFile $file): array
