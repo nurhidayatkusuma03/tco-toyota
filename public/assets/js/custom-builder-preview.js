@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   if(window.parent===window)return;
-  const blocks=[...document.querySelectorAll('[data-preview-block]')];
+  const blocks=document.getElementsByClassName('tco-block');
   const style=document.createElement('style');style.textContent='[data-preview-selected]{outline:2px solid #235d42;outline-offset:-2px}';document.head.append(style);
   function mark(index,scroll=false,cardIndex=null){
     const block=blocks[index];if(!block)return;

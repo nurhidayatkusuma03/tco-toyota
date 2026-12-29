@@ -18,8 +18,16 @@
     };
     const button=(text,fn,cls='secondary')=>{const e=node('button',text,cls);e.type='button';e.addEventListener('click',fn);return e;};
     const field=(label,control)=>{const e=node('label',label,'pb-field');e.append(control);return e;};
+    document.addEventListener('canvas:save',({detail:{index,key,value}})=>{
+        if(!Number.isInteger(index)||!blocks[index])return;
+        const positions={...blocks[index].positions};
+        if(value)positions[key]=value;else delete positions[key];
+        blocks[index].positions=positions;
+        serialize();
+        pending?.abort();
+    });
     function serialize(){input.value=JSON.stringify(blocks);}
-    function changed(){serialize();clearTimeout(timer);timer=setTimeout(preview,700);}
+    function changed(){serialize();pending?.abort();clearTimeout(timer);timer=setTimeout(preview,65);}
     function options(control,values,value){
         for(const pair of values){
             const opt=node('option',pair[1]);opt.value=pair[0];control.append(opt);
@@ -36,7 +44,9 @@
         return e;
     }
     function bind(block,key,label,type='text',choices=null,fallback=''){
-        return field(label,control(type,block[key]??fallback,val=>{block[key]=type==='select'&&key==='columns'?Number(val):val;},choices));
+        return field(label,control(type,block[key]??fallback,val=>{
+            if(['heading','body'].includes(key))window.TCOCanvas.send({type:'canvas:text',field:key,index:blocks.indexOf(block),text:val});
+            block[key]=type==='select'&&key==='columns'?Number(val):val;},choices));
     }
     function mediaSelect(value,callback){
         const outer=node('div');
@@ -186,7 +196,7 @@
             const response=await fetch(config.preview,{method:'POST',body:data,signal:controller.signal,headers:{Accept:'application/json, text/html'}});
             if(!response.ok){let message='Pratinjau gagal. Periksa isian atau login ulang.';try{message=(await response.json()).message||message;}catch{}throw Error(message);}
             const html=await response.text();
-            if(!controller.signal.aborted){frame.srcdoc=html;status.textContent='Pratinjau perubahan belum tersimpan.';}
+            if(!controller.signal.aborted){window.TCOCanvas.render(html);status.textContent='Pratinjau perubahan belum tersimpan.';}
         }catch(error){if(error.name!=='AbortError')status.textContent=error.message;}
     }
     function sizePreview(){

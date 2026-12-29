@@ -150,6 +150,7 @@ try { app(\App\Http\Controllers\MediaController::class)->destroy($photo->id); } 
 check($refused,'media still in use cannot be deleted');
 foreach ([
     [['type'=>'unknown']],
+    [['type'=>'text','positions'=>['desktop:block-p-0'=>['x'=>1000,'y'=>0,'z'=>1,'scale'=>100]]]],
     [['type'=>'text','format'=>['size'=>'url(invalid)']]],
     [['type'=>'text','format'=>['kind'=>'script']]],
     [['type'=>'catalog','source'=>'ban']],
@@ -178,6 +179,7 @@ $original=$call('/')->getContent();
 check(str_contains($original,'MORE STYLE') && strpos($original,'id="katalog"')<strpos($original,'id="merchandise"'),'default home layout preserved');
 $home=$native->defaults('home');
 $home['fields']['hero_title']='Layout Test <script>alert(9)</script>';
+$home['positions']=json_encode(['desktop:katalog-record-1'=>['x'=>10,'y'=>20,'scale'=>100,'z'=>2]]);
 $home['formats']['catalog_body']=['align'=>'right','kind'=>'ordered'];
 $home['order']=['home','merchandise','katalog','contact'];
 $home['columns']['katalog']='2';
@@ -187,6 +189,7 @@ check(str_contains($preview,'Layout Test &lt;script&gt;') && !str_contains($prev
 check(!str_contains($call('/')->getContent(),'Layout Test'),'preview does not publish');
 $nativeController->update($make($home),'home',$native);
 $html=$call('/index.html')->getContent();
+check(str_contains($html,'desktop:katalog-record-1') && $native->get('home')['positions']['desktop:katalog-record-1']['z']===2,'built-in positions survive reload');
 check(str_contains($html,'<ol ') && str_contains($html,'text-align:right') && $native->get('home')['formats']['catalog_body']['kind']==='ordered','built-in text formatting survives reload');
 check(str_contains($html,'Layout Test') && strpos($html,'id="merchandise"')<strpos($html,'id="katalog"') && str_contains($html,'id="model-grid"'),'saved native layout changes live homepage without removing catalog');
 $rejected=false;
@@ -404,6 +407,8 @@ check(!str_contains($call('/')->getContent(),'admin-studio.css'),'public home ex
 // GitHub's Ubuntu runner provides Chrome. Exercise the actual rendered builder UI
 // with local assets, without submitting forms or connecting to the user's database.
 if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
+    passthru('node tests/canvas-smoke.mjs',$canvasExit);
+    check($canvasExit===0,'canvas interaction probe');
     $chrome=trim((string)shell_exec('command -v google-chrome'));
     check($chrome!=='','Chrome available for editor checks');
     foreach (['/admin/cms/pages/create','/admin/cms/pages/'.$built->id.'/edit','/admin/cms/builtin/home/edit','/admin/vehicles/'.$vehicle->id.'/edit','/admin/vehicles/create'] as $path) {

@@ -30,4 +30,5 @@
 </main>
 <script>const menu=document.querySelector("#menu-button"), nav=document.querySelector("#mobile-nav"); if(menu&&nav)menu.addEventListener("click",()=>{nav.hidden=!nav.hidden;menu.setAttribute("aria-expanded",String(!nav.hidden));});</script>
 @if(!empty($builderPreview))<script src="{{ asset('assets/js/custom-builder-preview.js') }}" defer></script>@endif
+<script src="{{ asset('assets/js/canvas-layout.js') }}" defer></script>
 </body></html>

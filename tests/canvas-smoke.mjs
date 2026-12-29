@@ -1,0 +1,76 @@
+// A local, isolated origin exercises the sandboxed MessageChannel in real Chrome.
+import {createServer} from 'node:http';
+import {readFileSync} from 'node:fs';
+import {spawn} from 'node:child_process';
+import assert from 'node:assert/strict';
+
+const test = `<!doctype html><body class="admin-page builder-mode">
+<link rel="stylesheet" href="/admin-select.css">
+<label>Kategori<select id="choices">${Array.from({length:15},(_,i)=>'<option>'+i+' pilihan</option>').join('')}</select></label>
+<input hidden id="canvas-positions" value="{}">
+<button data-canvas="move">Move</button><button data-canvas="front" disabled>Front</button>
+<p id="pb-preview-status"></p>
+<iframe width="600" height="350" sandbox="allow-scripts" id="pb-preview-frame"></iframe>
+<script src="/admin-select.js"></script><script src="/admin-builder-shell.js"></script>
+<script>
+const trigger=document.querySelector('.choice-trigger');
+trigger.click();
+const query=document.querySelector('.choice-query');
+query.value='12';query.dispatchEvent(new Event('input'));
+query.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+if(document.querySelector('#choices').selectedIndex!==12)throw Error('select');
+let loads=0;
+const frame=document.querySelector('iframe');
+frame.onload=()=>loads++;
+const html=name=>'<base href="'+location.origin+'/"><main><section class="tco-block" data-preview-block="0"><h2>'+name+'</h2></section></main>'+
+    '<script src="/custom-builder-preview.js"><\\/script><script src="/canvas-layout.js"><\\/script><script src="/check.js"><\\/script>';
+window.addEventListener('message',e=>{
+    if(e.data==='loaded'){
+        document.querySelector('[data-canvas=move]').click();
+        TCOCanvas.render(html('Calya'));
+    }
+    if(e.data==='picked')setTimeout(()=>{
+        document.querySelector('[data-canvas=front]').click();
+        setTimeout(()=>{
+            const saved=Object.values(JSON.parse(document.querySelector('#canvas-positions').value))[0];
+            if(loads===1&&saved?.z===2&&saved.x>0)document.body.dataset.test='passed';
+        },150);
+    },100);
+});
+TCOCanvas.render(html('Agya'));
+</script>`;
+const probe=`
+window.onload=()=>{
+    const watch=new MutationObserver(()=>{
+        const node=document.querySelector('h2');
+        if(node?.textContent!=='Calya')return;
+        watch.disconnect();
+        node.setPointerCapture=()=>{};
+        for(const [type,x] of [['pointerdown',12],['pointermove',84],['pointerup',84]])
+            node.dispatchEvent(new PointerEvent(type,{bubbles:true,isPrimary:true,clientX:x,clientY:15}));
+        parent.postMessage('picked','*');
+    });
+    watch.observe(document.querySelector('main'),{childList:true,subtree:true});
+    parent.postMessage('loaded','*');
+};`;
+const server=createServer((req,res)=>{
+    const file=req.url.slice(1);
+    if(!file)return res.setHeader('Content-Type','text/html').end(test);
+    if(!['admin-select.css','admin-select.js','admin-builder-shell.js','custom-builder-preview.js','canvas-layout.js','check.js'].includes(file)){
+        res.writeHead(404);return res.end();
+    }
+    const ext=file.endsWith('.css')?'css':'js';
+    res.setHeader('Content-Type',ext==='css'?'text/css':'application/javascript');
+    res.end(file==='check.js'?probe:readFileSync('public/assets/'+ext+'/'+file));
+});
+server.listen(0,'127.0.0.1',()=>{
+    const chrome=spawn('google-chrome',['--headless','--disable-gpu','--disable-dev-shm-usage','--virtual-time-budget=4500','--dump-dom','http://127.0.0.1:'+server.address().port]);
+    let dom='';
+    chrome.stdout.on('data',chunk=>dom+=chunk);
+    chrome.stderr.on('data',()=>{});
+    chrome.on('close',()=>{
+        server.close();
+        assert.match(dom,/data-test="passed"/);
+        console.log('PASS: searchable dropdown, single iframe load, drag and layer change');
+    });
+});

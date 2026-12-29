@@ -20,6 +20,7 @@
 @endphp
 <form id="builtin-editor" action="{{ route('admin.builtin.update',$key) }}" method="post" data-preview="{{ route('admin.builtin.preview',$key) }}">
     @csrf @method('PUT')
+    <input type="hidden" id="canvas-positions" name="positions" value="{{ old('positions',json_encode($layout['positions']??[])) }}">
     <div class="native-workbench builder-workbench">
         <section class="panel builder-pane builder-outline" data-builder-pane="outline">
             <div class="native-outline">
@@ -46,7 +47,7 @@
             <div class="builder-outline-foot"><a class="menu-secondary-link" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Media Library</a></div>
         </section>
         <section class="panel native-preview builder-pane builder-canvas" data-builder-pane="canvas">
-            <div class="builder-canvas-head"><button type="button" class="canvas-expand" aria-pressed="false" data-expand-canvas>Perluas</button><p class="pb-preview-status" id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau">Muat ulang</button></div>
+            <div class="builder-canvas-head"><button type="button" class="canvas-expand" aria-pressed="false" data-expand-canvas>Perluas</button>@include('admin.pages.partials.canvas-tools')<p class="pb-preview-status"  id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau"><svg class="canvas-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M20 10a8 8 0 1 0-1 7"/></svg></button></div>
             <div id="pb-preview-wrap" class="pb-preview-wrap native-preview-wrap"><iframe title="Pratinjau halaman bawaan" id="pb-preview-frame" sandbox="allow-scripts" referrerpolicy="same-origin"></iframe></div>
         </section>
         <section class="panel builder-pane builder-properties" data-builder-pane="properties">
@@ -109,7 +110,7 @@
 
     </div>
 </form>
-<script src="{{ asset('assets/js/admin-builder-shell.js') }}" defer></script>
-<script src="{{ asset('assets/js/admin-card-editor.js') }}?v=20261229b" defer></script>
-<script src="{{ asset('assets/js/admin-builtin-page.js') }}" defer></script>
+<script src="{{ asset('assets/js/admin-builder-shell.js') }}?v=3" defer></script>
+<script src="{{ asset('assets/js/admin-card-editor.js') }}?v=20261229c" defer></script>
+<script src="{{ asset('assets/js/admin-builtin-page.js') }}?v=3" defer></script>
 @endsection

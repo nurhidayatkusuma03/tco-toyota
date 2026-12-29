@@ -39,3 +39,48 @@
        ['tco:select','tco:select-block','tco:select-card'].includes(event.data?.type))expand(false);
   });
 })();
+
+(() => {
+    const frame=document.getElementById('pb-preview-frame');
+    const tools=[...document.querySelectorAll('[data-canvas]')];
+    const native=document.getElementById('canvas-positions');
+    let started=false,port,queued,enabled=false;
+    const send=data=>port?.postMessage(data);
+    const change=(key,value,index)=>{
+        if(native){
+            const all={...JSON.parse(native.value)};
+            if(value)all[key]=value;else delete all[key];
+            native.value=JSON.stringify(all);
+        }else document.dispatchEvent(new CustomEvent('canvas:save',{detail:{index,key,value}}));
+    };
+    window.TCOCanvas={
+        send,
+        render(html){
+            if(!started){started=true;frame.srcdoc=html;}
+            else if(!port)queued=html;
+            else send({type:'canvas:patch',html});
+        }
+    };
+    tools.forEach(button=>button.addEventListener('click',()=>{
+        const action=button.dataset.canvas;
+        if(action==='move'){
+            enabled=!enabled;
+            button.setAttribute('aria-pressed',String(enabled));
+            document.getElementById('pb-preview-status').textContent=enabled?'Tarik item untuk mengatur posisinya.':'Mode pilih';
+        }
+        send({type:'canvas:tool',action,enabled});
+    }));
+    window.addEventListener('message',event=>{
+        if(event.source!==frame.contentWindow||event.origin!=='null'||event.data?.type!=='canvas:ready'||!event.ports.length)return;
+        port=event.ports[0];
+        port.onmessage=({data})=>{
+            if(data.type==='canvas:selected')tools.slice(1).forEach(button=>button.disabled=!data.active);
+            if(data.type==='canvas:place'&&/^(desktop|mobile|tablet):[a-z0-9_-]{1,64}$/.test(data.key)){
+                change(data.key,data.value,data.index);
+                document.getElementById('pb-preview-status').textContent='Posisi belum disimpan';
+            }
+        };
+        if(queued){send({type:'canvas:patch',html:queued});queued=null;}
+        send({type:'canvas:tool',action:'move',enabled});
+    });
+})();

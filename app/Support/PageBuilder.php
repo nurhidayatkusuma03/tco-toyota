@@ -73,6 +73,7 @@ class PageBuilder
                 throw ValidationException::withMessages(['blocks'=>'Komponen '.($index+1).' ('.self::TYPES[$type].'): '.$validator->errors()->first()]);
             }
             $clean=$validator->validated();
+            if (isset($block['positions'])) $clean['positions']=CanvasPositions::parse($block['positions']);
             if ($type==='cards') $clean['cards']=CardComponents::validate($block['cards']??[]);
             $clean['align']=$clean['align']??'left';
             $clean['width']=$clean['width']??'wide';

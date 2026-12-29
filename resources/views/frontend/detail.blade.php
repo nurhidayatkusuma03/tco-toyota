@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
 </head>
-<body>
+<body @if(!empty($layout['positions'])) data-positions="{{ json_encode($layout['positions']) }}" @endif>
   @include('frontend.partials.navbar')
   <main>
     <section class="hero" id="hero">
@@ -64,5 +64,6 @@ window.TCO_UNIT_ENDPOINT = {{ Illuminate\Support\Js::from(url('catalog/units')) 
 </script>
 <script src="{{ asset('assets/js/detail.js') }}"></script>
 @if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}" defer></script>@endif
+<script src="{{ asset('assets/js/canvas-layout.js') }}" defer></script>
 </body>
 </html>

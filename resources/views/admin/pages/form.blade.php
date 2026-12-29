@@ -24,7 +24,7 @@
             <div class="builder-outline-scroll">
                 <p data-no-components hidden role="status">Komponen tidak ditemukan.</p><div class="builder-palette" aria-label="Tambah komponen">
                     @foreach($types as $key=>$label)
-                    <button type="button" data-add-block="{{ $key }}" class="builder-palette-tile">{{ $label }}<span aria-hidden="true">+</span></button>
+                    <button type="button" data-add-block="{{ $key }}" class="builder-palette-tile">{{ $label }}<svg class="canvas-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
                     @endforeach
                 </div>
                 <h3 class="builder-layer-title">Struktur halaman</h3>
@@ -34,7 +34,7 @@
             <div class="builder-outline-foot"><a class="menu-secondary-link" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Media Library</a><button class="secondary pb-media-reload" type="button" id="builder-media-refresh">Segarkan media</button></div>
         </section>
         <section class="panel pb-preview builder-pane builder-canvas" data-builder-pane="canvas">
-            <div class="builder-canvas-head"><button type="button" class="canvas-expand" aria-pressed="false" data-expand-canvas>Perluas</button><p class="pb-preview-status" id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau">Muat ulang</button></div>
+            <div class="builder-canvas-head"><button type="button" class="canvas-expand" aria-pressed="false" data-expand-canvas>Perluas</button>@include('admin.pages.partials.canvas-tools')<p class="pb-preview-status"  id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau"><svg class="canvas-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M20 10a8 8 0 1 0-1 7"/></svg></button></div>
             <div id="pb-preview-wrap" class="pb-preview-wrap"><iframe title="Pratinjau halaman" id="pb-preview-frame" sandbox="allow-scripts" referrerpolicy="same-origin"></iframe></div>
         </section>
         <section class="panel builder-pane builder-properties" data-builder-pane="properties">
@@ -53,7 +53,7 @@
 window.TCO_PAGE_BUILDER = {{ Illuminate\Support\Js::from(['types'=>$types,'media'=>$media,'preview'=>route('admin.cms.page.preview'),'editing'=>(bool)$editing,'published'=>!empty($editing->published_at),'mediaOptions'=>route('admin.cms.page.media')]) }};
 </script>
 <template id="text-options">@include('admin.pages.text-controls')</template>
-<script src="{{ asset('assets/js/admin-builder-shell.js') }}" defer></script>
-<script src="{{ asset('assets/js/admin-card-editor.js') }}?v=20261229b" defer></script>
-<script src="{{ asset('assets/js/admin-page-builder.js') }}?v=20261229b" defer></script>
+<script src="{{ asset('assets/js/admin-builder-shell.js') }}?v=3" defer></script>
+<script src="{{ asset('assets/js/admin-card-editor.js') }}?v=20261229c" defer></script>
+<script src="{{ asset('assets/js/admin-page-builder.js') }}?v=20261229c" defer></script>
 @endsection

@@ -53,7 +53,7 @@ class BuiltinPages
     public function defaults(string $key): array {
         $def=$this->definition($key); $fields=[];
         foreach ($def['sections'] as $section) foreach ($section['fields'] as $name=>$spec) $fields[$name]=$spec[1];
-        return ['formats'=>[],'order'=>array_keys($def['sections']),'fields'=>$fields,'columns'=>['katalog'=>'default','merchandise'=>'default','products'=>'default','parts'=>'default'],'cards'=>[],'hero_media_id'=>null,'position'=>['x'=>0,'y'=>0,'scale'=>100]];
+        return ['positions'=>[],'formats'=>[],'order'=>array_keys($def['sections']),'fields'=>$fields,'columns'=>['katalog'=>'default','merchandise'=>'default','products'=>'default','parts'=>'default'],'cards'=>[],'hero_media_id'=>null,'position'=>['x'=>0,'y'=>0,'scale'=>100]];
     }
     public function get(string $key): array {
         $defaults=$this->defaults($key);
@@ -61,7 +61,7 @@ class BuiltinPages
         $row=DB::table('builtin_page_layouts')->where('key',$key)->first();
         if (!$row) return $defaults;
         $data=json_decode($row->settings,true)?:[];
-        return ['formats'=>$data['formats']??[],'order'=>$data['order']??$defaults['order'],'fields'=>array_replace($defaults['fields'],$data['fields']??[]),'columns'=>array_replace($defaults['columns'],$data['columns']??[]),'cards'=>$data['cards']??[],'hero_media_id'=>$row->hero_media_id,'position'=>array_replace($defaults['position'],$data['position']??[])];
+        return ['positions'=>$data['positions']??[],'formats'=>$data['formats']??[],'order'=>$data['order']??$defaults['order'],'fields'=>array_replace($defaults['fields'],$data['fields']??[]),'columns'=>array_replace($defaults['columns'],$data['columns']??[]),'cards'=>$data['cards']??[],'hero_media_id'=>$row->hero_media_id,'position'=>array_replace($defaults['position'],$data['position']??[])];
     }
     public function validate(string $key, array $input): array {
         $def=$this->definition($key); $sections=array_keys($def['sections']);
@@ -91,7 +91,7 @@ class BuiltinPages
         foreach (array_intersect(['katalog','merchandise','products','parts'],$sections) as $id) {
             if (isset($validated['card_config'][$id])) $cards[$id]=CardComponents::decode($validated['card_config'][$id]);
         }
-        return ['formats'=>$validated['formats']??[],'cards'=>$cards,'order'=>$validated['order'],'fields'=>$fields,'columns'=>array_replace($this->defaults($key)['columns'],$validated['columns']??[]),'hero_media_id'=>$validated['hero_media_id']??null,'position'=>array_map('intval',array_replace($this->defaults($key)['position'],$validated['position']??[]))];
+        return ['positions'=>CanvasPositions::parse($input['positions']??[]),'formats'=>$validated['formats']??[],'cards'=>$cards,'order'=>$validated['order'],'fields'=>$fields,'columns'=>array_replace($this->defaults($key)['columns'],$validated['columns']??[]),'hero_media_id'=>$validated['hero_media_id']??null,'position'=>array_map('intval',array_replace($this->defaults($key)['position'],$validated['position']??[]))];
     }
     public function save(string $key,array $layout): void {
         DB::transaction(function() use($key,$layout) {
@@ -101,7 +101,7 @@ class BuiltinPages
             $lockIds=array_values(array_unique(array_merge($ids,array_filter([$layout['hero_media_id']]))));
             if (DB::table('media')->whereIn('id',$lockIds)->orderBy('id')->lockForUpdate()->get()->count()!==count($lockIds))
                 throw ValidationException::withMessages(['cards'=>'Gambar tidak tersedia.']);
-            $values=['settings'=>json_encode(['formats'=>$layout['formats']??[],'order'=>$layout['order'],'fields'=>$layout['fields'],'columns'=>$layout['columns'],'position'=>$layout['position'],'cards'=>$layout['cards']??[]],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),
+            $values=['settings'=>json_encode(['positions'=>$layout['positions']??[],'formats'=>$layout['formats']??[],'order'=>$layout['order'],'fields'=>$layout['fields'],'columns'=>$layout['columns'],'position'=>$layout['position'],'cards'=>$layout['cards']??[]],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),
                 'hero_media_id'=>$layout['hero_media_id'],'updated_at'=>now()];
             if (DB::table('builtin_page_layouts')->where('key',$key)->exists()) DB::table('builtin_page_layouts')->where('key',$key)->update($values);
             else DB::table('builtin_page_layouts')->insert(['key'=>$key,'created_at'=>now()]+$values);

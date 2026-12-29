@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="{{ asset('assets/css/builtin-layout.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
 </head>
-<body class="merch-detail-page">
+<body @if(!empty($layout['positions'])) data-positions="{{ json_encode($layout['positions']) }}" @endif class="merch-detail-page">
   @include('frontend.partials.navbar')
   <main class="merch-detail-main">
     <section class="merch-detail-hero" id="hero">
@@ -58,5 +58,6 @@ window.GR_MERCHANDISE = {{ Illuminate\Support\Js::from($merchandise) }};
 </script>
 <script src="{{ asset('assets/js/merchandise-detail.js') }}"></script>
 @if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}" defer></script>@endif
+<script src="{{ asset('assets/js/canvas-layout.js') }}" defer></script>
 </body>
 </html>
