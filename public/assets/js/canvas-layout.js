@@ -1,7 +1,7 @@
 (() => {
     'use strict';
     const preview=parent!==window && !!document.querySelector('script[src*="builtin-preview.js"],script[src*="custom-builder-preview.js"]');
-    if(!preview&&!document.querySelector('[data-positions]'))return;
+    if(!preview&&![...document.querySelectorAll('[data-positions]')].some(node=>Object.keys(JSON.parse(node.dataset.positions||'{}')).length))return;
     const custom=document.body.classList.contains('tco-content-page');
     const device=()=>innerWidth<=600?'mobile':innerWidth<=900?'tablet':'desktop';
     const scopeOf=node=>node.closest('.tco-block') || (custom?null:document.body);
