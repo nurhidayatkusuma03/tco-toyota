@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="{{ asset('assets/css/merchandise-detail.css') }}?v={{ filemtime(public_path('assets/css/merchandise-detail.css')) }}">
   <link rel="stylesheet" href="{{ asset('assets/css/builtin-layout.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
+    @include('frontend.partials.motion')
 </head>
 <body @if(!empty($layout['positions'])) data-positions="{{ json_encode($layout['positions']) }}" @endif class="merch-detail-page">
   @include('frontend.partials.navbar')

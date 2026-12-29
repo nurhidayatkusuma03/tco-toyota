@@ -27,6 +27,9 @@ window.addEventListener('load', () => {
         const view = el('#merch-view');
         if (!view.open || !view.textContent.includes('10311TAG25')) throw Error('product details');
         if (view.scrollWidth > view.clientWidth + 1) throw Error('dialog overflow');
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (location.search.includes('reduce=1') && !reduced) throw Error('reduced motion flag');
+        if (getComputedStyle(view).animationName !== (reduced ? 'none' : 'panel-arrive')) throw Error('motion preference');
         view.close();
         document.body.dataset.merchCheck='passed';
     });
@@ -38,8 +41,9 @@ rename($file, $file.'.html');
 $file .= '.html';
 try {
     file_put_contents($file, str_replace('</head>', $probe.'</head>', $html));
-    foreach ([390, 850, 1440] as $width) {
-        $dom = shell_exec(escapeshellarg($chrome)." --headless --disable-gpu --window-size=$width,850 --virtual-time-budget=1500 --dump-dom ".escapeshellarg('file://'.$file.'?category=polo'));
+    foreach ([390, 850, 1440, 1280] as $width) {
+        $reduce = $width === 1280 ? ' --force-prefers-reduced-motion' : '';
+        $dom = shell_exec(escapeshellarg($chrome)." --headless$reduce --disable-gpu --window-size=$width,850 --virtual-time-budget=1500 --dump-dom ".escapeshellarg('file://'.$file.'?category=polo'.($reduce ? '&reduce=1' : '')));
         if (preg_match('/data-merch-error="([^"]*)"/', (string)$dom, $failure)) echo 'Chrome error '.$failure[1].PHP_EOL;
         check(str_contains((string)$dom, 'data-merch-check="passed"'), 'Merchandise catalog at '.$width);
     }

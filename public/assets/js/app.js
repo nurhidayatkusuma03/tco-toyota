@@ -48,7 +48,7 @@
   window.addEventListener('load',setNav);
   window.addEventListener('resize',setNav);
   setNav();
-  $$('.progress-item').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.jump)?.scrollIntoView({behavior:'smooth'})));
+  $$('.progress-item').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.jump)?.scrollIntoView()));
   const menu=$('#menu-button'),mobile=$('#mobile-nav');
   menu?.addEventListener('click',()=>{mobile.hidden=!mobile.hidden;menu.setAttribute('aria-expanded',String(!mobile.hidden));});
   $$('#mobile-nav a').forEach(a=>a.addEventListener('click',()=>{mobile.hidden=true;menu.setAttribute('aria-expanded','false')}));

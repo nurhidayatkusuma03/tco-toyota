@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}?v={{ filemtime(public_path('assets/css/shared-navbar.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/public-page.css') }}?v={{ filemtime(public_path('assets/css/public-page.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
+    @include('frontend.partials.motion')
 </head>
 <body class="tco-content-page">
 @include('frontend.partials.navbar')

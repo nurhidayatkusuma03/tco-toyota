@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="{{ asset('assets/css/detail.css') }}?v={{ filemtime(public_path('assets/css/detail.css')) }}">
   <link rel="stylesheet" href="{{ asset('assets/css/shared-navbar.css') }}?v={{ filemtime(public_path('assets/css/shared-navbar.css')) }}">
   <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
+    @include('frontend.partials.motion')
 </head>
 <body @if(!empty($layout['positions'])) data-positions="{{ json_encode($layout['positions']) }}" @endif>
   @include('frontend.partials.navbar')
@@ -44,7 +45,7 @@
         <div class="detail-tabs" role="tablist" aria-label="Kategori part"><button type="button" role="tab" data-tab="all" class="active" aria-selected="true">All <span id="part-count" class="tab-count">0</span></button><button type="button" role="tab" data-tab="interior">Interior</button><button type="button" role="tab" data-tab="exterior">Exterior</button></div>
 
         @if(($layout['cards']['parts']['placement']??'after')==='before') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['parts']??[]]) @endif
-        <section class="parts-section"><div class="section-heading"><h2>{{ $copy['parts_title'] }}</h2><p>Harga merupakan <strong>RTCO After Tax (Selling Price to Customer)</strong> pada dokumen National TCO Master Part and Price List Juli 2026. Bukan harga transaksi maupun penawaran aktif.</p></div><div id="tab-content" role="tabpanel" aria-live="polite"></div></section>
+        <section class="parts-section"><div class="section-heading"><h2>{{ $copy['parts_title'] }}</h2><p>Harga merupakan <strong>RTCO After Tax (Selling Price to Customer)</strong> pada dokumen National TCO Master Part and Price List Juli 2026. Bukan harga transaksi maupun penawaran aktif.</p></div><p id="unit-error" role="alert" hidden>Gagal memuat katalog. Silakan coba lagi.</p><div id="tab-content" role="tabpanel" aria-live="polite"></div></section>
         @if(($layout['cards']['parts']['placement']??'after')==='after') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['parts']??[]]) @endif
         <div class="information-note"><strong>{{ $copy['info_title'] }}</strong>@include('public.formatted-text',['format'=>$layout['formats']['info_body']??[],'content'=>$copy['info_body'],'textClass'=>''])
 </div>

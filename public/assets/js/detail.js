@@ -1241,48 +1241,40 @@
      18. NAVIGASI UNIT
      ========================================== */
 
+  let requestedIndex = index;
   async function selectUnit(
     next,
     scroll = true,
     push = true
   ) {
-    index =
-      (next + catalog.length) %
-      catalog.length;
+    const direction = next < requestedIndex ? -1 : 1;
+    const target = (next + catalog.length) % catalog.length;
+    requestedIndex = target;
+    const myToken = ++unitToken;
+    const slug = catalog[target].slug;
+    const root = $('#tab-content');
+    const error = $('#unit-error');
+    error.hidden = true;
+    root.setAttribute('aria-busy', 'true');
+    if (!root.childElementCount) root.textContent = 'Memuat data unit...';
 
+    const ok = await loadUnit(slug);
+    if (unitToken !== myToken) return;
+    root.removeAttribute('aria-busy');
+    if (!ok) {
+      requestedIndex = index;
+      if (!root.childElementCount) root.textContent = '';
+      error.hidden = false;
+      return;
+    }
+
+    // Keep controls bound to the visible unit until the replacement is ready.
+    index = target;
     estimate.hidden = true;
     setExpanded(false);
     tab = 'all';
-    selectedColor = unitColors.get(model().slug) ?? null;
-
+    selectedColor = unitColors.get(slug) ?? null;
     closePopup();
-
-    const myToken = ++unitToken;
-    const slug = model().slug;
-
-    if ($('#tab-content')) {
-      $('#tab-content').innerHTML = `
-        <div class="empty-state">
-          Memuat data unit...
-        </div>
-      `;
-    }
-
-    const ok =
-      await loadUnit(slug);
-
-    if (unitToken !== myToken) {
-      return;
-    }
-
-    if (!ok) {
-      if ($('#tab-content')) {
-        $('#tab-content').textContent =
-          'Gagal memuat katalog. Silakan muat ulang halaman.';
-      }
-
-      return;
-    }
 
     if (push) {
       try {
@@ -1303,11 +1295,12 @@
     }
 
     render();
+    document.dispatchEvent(new CustomEvent('tco:unit', {detail: {direction}}));
 
     if (scroll) {
       window.scrollTo({
         top: 0,
-        behavior: 'smooth'
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
       });
     }
   }
@@ -1319,12 +1312,12 @@
 
   $('#prev-unit')?.addEventListener(
     'click',
-    () => selectUnit(index - 1)
+    () => selectUnit(requestedIndex - 1)
   );
 
   $('#next-unit')?.addEventListener(
     'click',
-    () => selectUnit(index + 1)
+    () => selectUnit(requestedIndex + 1)
   );
 
   $('#color-list')?.addEventListener(
@@ -1469,7 +1462,7 @@
             Math.abs(dy) * 1.4
         ) {
           selectUnit(
-            index + (
+            requestedIndex + (
               dx < 0 ? 1 : -1
             )
           );
@@ -1510,7 +1503,7 @@
       e.preventDefault();
 
       selectUnit(
-        index +
+        requestedIndex +
         (
           e.key === 'ArrowRight'
             ? 1
