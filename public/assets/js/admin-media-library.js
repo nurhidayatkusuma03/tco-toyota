@@ -10,8 +10,14 @@
     input.setCustomValidity(files.length>10?'Maksimal 10 gambar.':files.some(f=>f.size>5*1024*1024)?'Setiap gambar maksimal 5 MB.':'');
   });
   const checks=[...document.querySelectorAll('.media-card-check')],selectAll=document.querySelector('#media-select-all'),count=document.querySelector('#media-selected'),remove=document.querySelector('#media-bulk-delete');
-  function sync(){const n=checks.filter(x=>x.checked).length;count.textContent=n+' dipilih';remove.disabled=n===0;selectAll.checked=checks.length>0&&n===checks.length;selectAll.indeterminate=n>0&&n<checks.length;selectAll.disabled=!checks.length;}
+  function sync(){const n=checks.filter(x=>x.checked).length;count.textContent=n+' dipilih';remove.disabled=n===0||!window.TCODialog;selectAll.checked=checks.length>0&&n===checks.length;selectAll.indeterminate=n>0&&n<checks.length;selectAll.disabled=!checks.length;}
   checks.forEach(c=>c.addEventListener('change',sync));selectAll.addEventListener('change',()=>{checks.forEach(c=>c.checked=selectAll.checked);sync();});
-  document.querySelector('#media-bulk-form').addEventListener('submit',e=>{if(!checks.some(c=>c.checked)||!confirm('Hapus gambar yang dipilih? Semua gambar yang masih digunakan dilindungi.'))e.preventDefault();});
+  const bulk=document.querySelector('#media-bulk-form');
+  bulk.addEventListener('submit',event=>{
+    const total=checks.filter(c=>c.checked).length;
+    if(!total){event.preventDefault();return;}
+    bulk.dataset.confirm='Hapus '+total+' gambar?';
+    bulk.dataset.detail='Gambar terpilih akan dihapus permanen. Gambar yang masih digunakan tetap dilindungi.';
+  });
   sync();
 })();

@@ -41,7 +41,7 @@
                         <div class="page-row-actions">
                             <a class="page-action-icon" href="{{ route('admin.media.edit',$item->id) }}" title="Edit" aria-label="Edit {{ $item->name }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.5-1 11-11a2.8 2.8 0 0 0-4-4l-11 11L4 20Z"/></svg></a>
                             <a class="page-action-icon" href="{{ route('public.media',$item->id) }}" target="_blank" rel="noopener" title="Lihat gambar" aria-label="Lihat {{ $item->name }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg></a>
-                            <form method="post" action="{{ route('admin.media.destroy',$item->id) }}" onsubmit="return confirm('Hapus gambar ini?')">@csrf @method('DELETE')
+                            <form method="post" action="{{ route('admin.media.destroy',$item->id) }}" inert data-confirm="Hapus gambar?" data-subject="{{ $item->name }}" data-detail="Gambar ini akan dihapus permanen dari Media Library.">@csrf @method('DELETE')
                                 <button type="submit" class="page-action-icon page-action-delete" @disabled($inUse) title="{{ $inUse?'Gambar masih digunakan':'Hapus gambar' }}" aria-label="Hapus {{ $item->name }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6M14 10v6"/></svg></button>
                             </form>
                         </div>
@@ -78,5 +78,5 @@
     </form>
 </dialog>
 @endif
-<script src="{{ asset('assets/js/admin-media-library.js') }}" defer></script>
+<script src="{{ asset('assets/js/admin-media-library.js') }}?v={{ filemtime(public_path('assets/js/admin-media-library.js')) }}" defer></script>
 @endsection

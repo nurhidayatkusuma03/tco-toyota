@@ -42,7 +42,7 @@
         @foreach($skus as $sku)
         <details class="vehicle-color-card" @if(old('form')==='sku-'.$sku->id) open @endif><summary>{{ $sku->label }} · {{ $sku->sku }}</summary>
             @include('admin.merchandise.sku-form',['sku'=>$sku])
-            <form method="post" action="{{ route('admin.merchandise.skus.destroy',[$product->id,$sku->id]) }}" onsubmit="return confirm('Hapus Part Number ini?')">@csrf @method('DELETE')<button class="delete">Hapus</button></form>
+            <form method="post" action="{{ route('admin.merchandise.skus.destroy',[$product->id,$sku->id]) }}" inert data-confirm="Hapus nomor part?" data-subject="{{ $sku->sku }}" data-detail="Nomor part ini akan dihapus dari produk.">@csrf @method('DELETE')<button class="delete">Hapus</button></form>
         </details>
         @endforeach
         <details class="vehicle-color-card" @if(old('form')==='sku-new') open @endif><summary>+ Tambah Part Number</summary>@include('admin.merchandise.sku-form',['sku'=>null])</details>

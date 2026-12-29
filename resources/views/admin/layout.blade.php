@@ -1,5 +1,6 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="media-upload" content="{{ route('admin.media.store') }}"><meta name="media-base" content="{{ url('media') }}"><meta name="media-options" content="{{ route('admin.cms.page.media') }}"><script src="{{ asset('assets/js/admin-media-picker.js') }}" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield('title') | TCO Toyota</title><link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}"><link rel="stylesheet" href="{{ asset('assets/css/cms.css') }}">@if(trim($__env->yieldContent('body-class'))==='builder-mode')<link rel="stylesheet" href="{{ asset('assets/css/page-builder.css') }}">@endif
 <link rel="stylesheet" href="{{ asset('assets/css/admin-studio.css') }}?v={{ filemtime(public_path('assets/css/admin-studio.css')) }}"><link rel="stylesheet" href="{{ asset('assets/css/admin-select.css') }}?v={{ filemtime(public_path('assets/css/admin-select.css')) }}"><script defer src="{{ asset('assets/js/admin-select.js') }}?v={{ filemtime(public_path('assets/js/admin-select.js')) }}"></script>
+<script defer src="{{ asset('assets/js/admin-dialog.js') }}?v={{ filemtime(public_path('assets/js/admin-dialog.js')) }}"></script>
 @if(trim($__env->yieldContent('body-class'))==='unit-studio')
     <link rel="stylesheet" href="{{ asset('assets/css/unit-studio.css') }}?v={{ filemtime(public_path('assets/css/unit-studio.css')) }}">
     <script defer src="{{ asset('assets/js/admin-vehicle-editor.js') }}?v={{ filemtime(public_path('assets/js/admin-vehicle-editor.js')) }}"></script>
@@ -11,6 +12,7 @@
         body.unit-studio .studio-ready .vehicle-editor-panel{margin-block:24px}
     </style></noscript>
 @endif
+<link rel="stylesheet" href="{{ asset('assets/css/admin-dialog.css') }}?v={{ filemtime(public_path('assets/css/admin-dialog.css')) }}">
 </head>
 <body class="admin-page @yield('body-class')">
 <aside>
@@ -47,4 +49,5 @@
     </header>
     <section class="content">@yield('content')</section>
 </main>
+@include('admin.confirm')
 </body></html>

@@ -24,6 +24,6 @@
         @if($menu->is_active && !$parentVisible)<small class="menu-warn">Menu induk tidak tampil</small>@endif
     </td>
     <td><div class="menu-row-actions"><a href="{{ route('admin.cms.edit',['menus',$menu->id]) }}" class="menu-edit-link">Edit</a>
-        <form method="post" action="{{ route('admin.cms.destroy',['menus',$menu->id]) }}" onsubmit="return confirm('Hapus menu ini? Halaman tujuan tidak ikut dihapus.')">@csrf @method('DELETE')<button class="menu-delete-button">Hapus</button></form>
+        <form method="post" action="{{ route('admin.cms.destroy',['menus',$menu->id]) }}" inert data-confirm="Hapus menu?" data-subject="{{ $menu->label }}" data-detail="Halaman tujuan tetap tersimpan.">@csrf @method('DELETE')<button class="menu-delete-button">Hapus</button></form>
     </div></td>
 </tr>

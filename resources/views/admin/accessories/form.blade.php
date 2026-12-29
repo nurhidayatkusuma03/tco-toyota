@@ -60,7 +60,7 @@
         @foreach($entries as $entry)
             <details class="vehicle-color-card" @if(old('form')==='entry-'.$entry->id) open @endif><summary>{{ $entry->name }}</summary>
             @include('admin.accessories.entry-form',['entry'=>$entry])
-            <form method="post" action="{{ route('admin.accessories.entries.destroy',[$part->id,$entry->id]) }}" onsubmit="return confirm('Hapus rincian ini?')">@csrf @method('DELETE')<button class="delete">Hapus rincian</button></form></details>
+            <form method="post" action="{{ route('admin.accessories.entries.destroy',[$part->id,$entry->id]) }}" inert data-confirm="Hapus rincian aksesori?" data-subject="{{ $entry->name ?: $entry->sku }}" data-detail="Rincian ini akan dihapus dari aksesori.">@csrf @method('DELETE')<button class="delete">Hapus rincian</button></form></details>
         @endforeach
         <details class="vehicle-color-card" @if(old('form')==='entry-new') open @endif><summary>+ Tambah rincian SKU</summary>@include('admin.accessories.entry-form',['entry'=>null])</details>
     </div>

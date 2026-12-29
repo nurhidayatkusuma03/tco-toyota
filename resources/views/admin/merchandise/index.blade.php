@@ -20,7 +20,7 @@
             <td>{{ implode(', ',json_decode($item->colors??'[]',true)??[]) ?: '—' }}</td>
             <td class="accessory-price">{{ $item->price!==null?'Rp'.number_format($item->price,0,',','.'):'—' }}</td>
             <td><span class="vehicle-status {{ $item->is_active&&$item->group_active?'is-active':'' }}">{{ $item->is_active&&$item->group_active?'Aktif':'Nonaktif' }}</span>@if(!$item->group_active)<small>Grup nonaktif</small>@endif</td>
-            <td><div class="actions"><a href="{{ route('admin.merchandise.edit',$item->id) }}">Edit</a><form method="post" action="{{ route('admin.merchandise.destroy',$item->id) }}" onsubmit="return confirm('Hapus produk dan semua Part Number-nya?')">@csrf @method('DELETE')<button class="delete">Hapus</button></form></div></td>
+            <td><div class="actions"><a href="{{ route('admin.merchandise.edit',$item->id) }}">Edit</a><form method="post" action="{{ route('admin.merchandise.destroy',$item->id) }}" inert data-confirm="Hapus produk?" data-subject="{{ $item->name }}" data-detail="Semua nomor part produk ini juga akan dihapus.">@csrf @method('DELETE')<button class="delete">Hapus</button></form></div></td>
         </tr>
         @empty<tr><td colspan="6">Belum ada produk yang sesuai.</td></tr>@endforelse
     </tbody></table></div>

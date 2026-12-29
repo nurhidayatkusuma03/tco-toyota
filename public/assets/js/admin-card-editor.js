@@ -110,7 +110,7 @@
         field('URL tujuan (opsional)','link','text',[],c),field('Teks tautan','label','text',[],c));
       const actions=node('div',undefined,'card-editor-actions');
       const duplicate=button('Duplikat',()=>{value.items.splice(selected+1,0,{...c});selected++;render();notify();});duplicate.disabled=value.items.length>=20;
-      actions.append(duplicate,button('Hapus',()=>{value.items.splice(selected,1);selected=Math.max(0,selected-1);render();notify();},'pb-inline-remove'));inspector.append(actions);root.append(inspector);
+      actions.append(duplicate,button('Hapus',async()=>{if(!await TCODialog.remove('Hapus card?',c.title||'Card '+(selected+1)))return;value.items.splice(selected,1);selected=Math.max(0,selected-1);render();notify();},'pb-inline-remove'));inspector.append(actions);root.append(inspector);
     }
     root.addEventListener('tco:select-card',e=>{
       const detail=e.detail||{};

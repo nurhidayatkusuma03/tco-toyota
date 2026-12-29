@@ -135,7 +135,7 @@
                     </summary>
                     <div class="vehicle-color-editor-body">
                         @include('admin.vehicles.color-form',['color'=>$color])
-                        <form class="vehicle-color-delete" method="post" action="{{ route('admin.vehicles.colors.destroy',[$vehicle->id,$color->id]) }}" onsubmit="return confirm('Hapus warna ini?')">
+                        <form class="vehicle-color-delete" method="post" action="{{ route('admin.vehicles.colors.destroy',[$vehicle->id,$color->id]) }}" inert data-confirm="Hapus warna?" data-subject="{{ $color->name }}" data-detail="Warna ini akan dihapus dari pilihan warna kendaraan.">
                             @csrf @method('DELETE')
                             <button type="submit" class="page-action-icon page-action-delete" title="Hapus warna" aria-label="Hapus warna {{ $color->name }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6M14 10v6"/></svg></button>
                         </form>

@@ -110,9 +110,9 @@
     },true);
     root.addEventListener('input',event=>{if(event.target.form)dirty.add(event.target.form);});
     root.addEventListener('change',event=>{if(event.target.form)dirty.add(event.target.form);});
-    root.addEventListener('submit',event=>{
-        if(event.defaultPrevented)return;
-        if([...dirty].some(form=>form!==event.target)&&!confirm('Ada perubahan pada form lain yang belum disimpan. Lanjutkan dan abaikan perubahan tersebut?'))event.preventDefault();
+    root.querySelectorAll('form').forEach(form => {
+        TCODialog.warn(form, () => [...dirty].some(other => other !== form)
+            ? 'Perubahan yang belum disimpan di formulir lain akan hilang.' : '');
     });
     show(root.dataset.initialTab);
 })();

@@ -94,7 +94,7 @@
         rows.forEach((row,index)=>{
             const group=node('div',null,'pb-row-editor');
             group.append(field(rowTitle,control('text',row.left,v=>row.left=v)),field(block.type==='faq'?'Jawaban':'Nilai',control('textarea',row.right,v=>row.right=v)));
-            group.append(button('Hapus baris',()=>{rows.splice(index,1);render();changed();},'pb-inline-remove'));body.append(group);
+            group.append(button('Hapus baris',async()=>{if(!await TCODialog.remove('Hapus baris?',row.left||rowTitle))return;rows.splice(index,1);render();changed();},'pb-inline-remove'));body.append(group);
         });
         const add=button(block.type==='faq'?'+ Tambah pertanyaan':'+ Tambah baris',()=>{rows.push({left:'',right:''});render();changed();},'pb-inline-add');add.disabled=rows.length>=30;body.append(add);
     }
@@ -110,7 +110,7 @@
             const title=button(block.heading||config.types[block.type]||'Komponen',()=>{selectedCustom=null;selected=new Set([index]);render();focusPreview();document.dispatchEvent(new Event('builder:properties'));},'builder-layer-select');title.setAttribute('aria-pressed',String(selected.has(index)));
             const up=button('',()=>swap(index,index-1));up.dataset.order='up';up.disabled=index===0;up.setAttribute('aria-label','Naikkan komponen');
             const down=button('',()=>swap(index,index+1));down.dataset.order='down';down.disabled=index===blocks.length-1;down.setAttribute('aria-label','Turunkan komponen');
-            const remove=button('Hapus',()=>{if(!confirm('Hapus komponen ini dari halaman?'))return;blocks.splice(index,1);selectedCustom=null;selected=new Set(blocks.length?[Math.min(index,blocks.length-1)]:[]);render();changed();},'pb-remove');
+            const remove=button('Hapus',async()=>{if(!await TCODialog.remove('Hapus komponen?',block.heading||config.types[block.type]))return;blocks.splice(index,1);selectedCustom=null;selected=new Set(blocks.length?[Math.min(index,blocks.length-1)]:[]);render();changed();},'pb-remove');
             head.append(toggle,title,up,down,remove);
             head.addEventListener('dragstart',e=>{dragFrom=index;e.dataTransfer.setData('text/plain',String(index));e.dataTransfer.effectAllowed='move';});
             head.addEventListener('dragover',e=>{if(dragFrom!==null)e.preventDefault();});
@@ -147,7 +147,7 @@
                     ids.forEach((id,j)=>{
                         const group=node('div',null,'pb-row-editor');
                         group.append(field('Gambar '+(j+1),mediaSelect(id,v=>{ids[j]=v;})));
-                        group.append(button('Hapus gambar',()=>{ids.splice(j,1);render();changed();},'pb-inline-remove'));body.append(group);
+                        group.append(button('Hapus gambar',async()=>{if(!await TCODialog.remove('Hapus gambar dari galeri?','Gambar '+(j+1),'File tetap tersedia di Media Library.'))return;ids.splice(j,1);render();changed();},'pb-inline-remove'));body.append(group);
                     });
                     const add=button('+ Tambah gambar',()=>{ids.push(null);render();changed();},'pb-inline-add');add.disabled=ids.length>=12;body.append(add);
                 }
@@ -237,7 +237,6 @@
         finally{button.disabled=false;}
     });
     form.addEventListener('submit',e=>{
-        if(config.published && e.submitter?.value==='0' && !confirm('Menyimpan sebagai draft akan menyembunyikan halaman ini dari website. Lanjutkan?')){e.preventDefault();return;}
         input.value=JSON.stringify(normalize());
     });
     render();serialize();sizePreview();preview();

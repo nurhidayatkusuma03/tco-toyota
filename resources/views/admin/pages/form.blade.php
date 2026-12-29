@@ -8,7 +8,7 @@
     @include('admin.pages.partials.preview-devices')
     <div class="native-toolbar-actions pb-publish-actions">
         @if($editing && $editing->published_at)<a class="menu-secondary-link" href="{{ route('public.page',$editing->slug) }}" target="_blank" rel="noopener">Lihat</a>@endif
-        <button class="menu-secondary-link" type="submit" form="page-editor" name="published" value="0">Draft</button><button class="primary native-save" type="submit" form="page-editor" name="published" value="1">Publikasikan</button>
+        <button class="menu-secondary-link" type="submit" form="page-editor" name="published" value="0" @if($editing && $editing->published_at) inert data-confirm="Jadikan draf?" data-subject="{{ $editing->title }}" data-detail="Halaman dan tautan menunya akan disembunyikan dari pengunjung hingga diterbitkan kembali." data-action="Jadikan draf" @endif>Draft</button><button class="primary native-save" type="submit" form="page-editor" name="published" value="1">Publikasikan</button>
     </div>
 </div>
 @include('admin.pages.partials.panel-switch')
@@ -70,5 +70,5 @@ window.TCO_PAGE_BUILDER = {{ Illuminate\Support\Js::from(['types'=>$types,'media
 <template id="text-options">@include('admin.pages.text-controls')</template>
 <script src="{{ asset('assets/js/admin-builder-shell.js') }}?v=3" defer></script>
 <script src="{{ asset('assets/js/admin-card-editor.js') }}?v={{ filemtime(public_path('assets/js/admin-card-editor.js')) }}" defer></script>
-<script src="{{ asset('assets/js/admin-page-builder.js') }}?v=20261229c" defer></script>
+<script src="{{ asset('assets/js/admin-page-builder.js') }}?v={{ filemtime(public_path('assets/js/admin-page-builder.js')) }}" defer></script>
 @endsection

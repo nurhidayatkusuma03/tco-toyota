@@ -50,7 +50,7 @@
                                 <a class="page-action-icon" href="{{ $row['view'] }}" target="_blank" rel="noopener" title="Lihat halaman" aria-label="Lihat halaman {{ $row['name'] }} (tab baru)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M10 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4"/></svg></a>
                             @endif
                             @if($row['delete'])
-                                <form action="{{ $row['delete'] }}" method="post" onsubmit="return confirm('Hapus halaman ini?')">
+                                <form action="{{ $row['delete'] }}" method="post" inert data-confirm="Hapus halaman?" data-subject="{{ $row['name'] }}" data-detail="Konten halaman ini akan dihapus permanen. Gambar di Media Library tetap tersimpan.">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="page-action-icon page-action-delete" title="Hapus halaman" aria-label="Hapus halaman {{ $row['name'] }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v6M14 10v6"/></svg></button>
                                 </form>

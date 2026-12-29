@@ -455,7 +455,7 @@ if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
     check($canvasExit===0,'canvas interaction probe');
     $chrome=trim((string)shell_exec('command -v google-chrome'));
     check($chrome!=='','Chrome available for editor checks');
-    foreach (['/admin/cms/pages/create','/admin/cms/pages/'.$built->id.'/edit','/admin/cms/builtin/home/edit','/admin/vehicles/'.$vehicle->id.'/edit','/admin/vehicles/create'] as $path) {
+    foreach (['/admin/cms/menus','/admin/media','/admin/cms/pages/create','/admin/cms/pages/'.$built->id.'/edit','/admin/cms/builtin/home/edit','/admin/vehicles/'.$vehicle->id.'/edit','/admin/vehicles/create'] as $path) {
         $html=$call($path)->getContent();
         $html=preg_replace('~(src|href)="https?://[^"]*/assets/(css|js)/~', '$1="file://'.realpath(__DIR__.'/../public/assets').'/$2/', $html);
         $probe=<<<'JS'
@@ -463,6 +463,42 @@ if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
 window.addEventListener('error',event=>{document.body.dataset.probeError=event.message+' '+event.lineno;});
 window.fetch=async()=>new Response('<p>Preview</p>',{status:200});
 document.addEventListener('DOMContentLoaded',()=>{
+    const dialog=document.querySelector('#admin-confirm');
+    if (!dialog || !window.TCODialog) throw Error('Missing dialog controller');
+    const upload=document.querySelector('#media-open-upload');
+    if(upload) {
+        upload.focus();
+        upload.click();
+        const modal=document.querySelector('#media-upload-dialog');
+        if(!modal.open || !modal.offsetWidth)throw Error('Upload dialog hidden');
+        modal.querySelector('[data-dialog-close]').click();
+        if(modal.open || document.activeElement!==upload)throw Error('Upload focus');
+        document.body.dataset.studioCheck='passed';
+        return;
+    }
+    const remove=document.querySelector('.menu-delete-button');
+    if(remove) {
+        let submissions=0;
+        window.addEventListener('submit',e=>{
+            if(!e.defaultPrevented && e.submitter===remove)submissions++;
+            e.preventDefault();
+        });
+        remove.focus();
+        remove.click();
+        if(!dialog.open || !dialog.offsetWidth || document.activeElement.textContent!=='Batal' ||
+            document.querySelector('#confirm-name').textContent!==remove.form.dataset.subject)throw Error('Delete dialog');
+        dialog.querySelector('[autofocus]').click();
+        setTimeout(()=>{
+            if(submissions || dialog.open || document.activeElement!==remove)throw Error('Delete cancel');
+            remove.click();
+            dialog.querySelector('#confirm-action').click();
+            setTimeout(()=>{
+                if(submissions!==1 || dialog.open)throw Error('Delete authorization');
+                document.body.dataset.studioCheck='passed';
+            },150);
+        },150);
+        return;
+    }
     const unit=document.querySelector('[data-vehicle-editor]');
     if(unit){
         if(!unit.matches('.studio-ready')||!unit.querySelector('.studio-stage').offsetWidth)throw Error('Unit initialization');
@@ -505,6 +541,11 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(visible.length!==1||visible[0].dataset.addBlock!=='cards')throw Error('Filter');
         visible[0].click();
         if(!document.querySelector('#builder-properties .card-editor-list'))throw Error('Insert');
+        const countBefore=document.querySelectorAll('.pb-remove').length;
+        document.querySelector('.pb-remove').click();
+        if(!dialog.open)throw Error('Block dialog');
+        dialog.querySelector('[data-dismiss]').click();
+        if(dialog.open || document.querySelectorAll('.pb-remove').length!==countBefore)throw Error('Block cancel');
     }else{
         document.querySelector('[data-select="katalog"]').click();
         const desktop=document.querySelector('#native-columns-katalog');
