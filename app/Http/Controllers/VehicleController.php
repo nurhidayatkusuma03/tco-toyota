@@ -30,7 +30,7 @@ class VehicleController
             $query->where('is_active', $filters['status'] === 'active');
         }
         return view('admin.vehicles.index', [
-            'items' => $query->paginate(20)->withQueryString(),
+            'items' => $query->paginate(10)->withQueryString(),
             'categories' => self::CATEGORIES,
             'filters' => $filters,
         ]);

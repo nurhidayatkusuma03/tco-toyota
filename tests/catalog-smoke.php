@@ -332,3 +332,23 @@ check($refused,'invalid mobile column count refused');
 check(isset($catalog->vehicles()[0]['recordId'], $catalog->merchandise()[0]['recordId'], $catalog->merchandise()[0]['products'][0]['recordId']),'catalog records can be linked to their admin edit forms');
 $editor=$call('/admin/cms/builtin/home/edit')->getContent();
 check(str_contains($editor,'/admin/vehicles/__ID__/edit') && str_contains($editor,'/admin/merchandise/groups/__ID__/edit') && str_contains($editor,'data-card-device="1100"'),'catalog editor exposes item edit routes and desktop grid control');
+
+// Compact vehicle manager: paginated list preserves filters and grants public preview only for active units.
+$vehicleIndex=$call('/admin/vehicles');
+$vehicleIndexHtml=$vehicleIndex->getContent();
+check($vehicleIndex->getStatusCode()===200 && str_contains($vehicleIndexHtml,'vehicle-list-table') &&
+    str_contains($vehicleIndexHtml,'Menampilkan 1–10 dari 17 unit') &&
+    str_contains($vehicleIndexHtml,'aria-current="page" aria-label="Halaman 1"') &&
+    str_contains($vehicleIndexHtml,'aria-label="Edit Agya"') &&
+    str_contains($vehicleIndexHtml,'aria-label="Unit Agya nonaktif"') &&
+    str_contains($vehicleIndexHtml,'aria-label="Lihat Calya di website (tab baru)"'),
+    'vehicle listing has compact layout, page controls and status-aware actions');
+$activeVehicles=$call('/admin/vehicles?status=active&page=2')->getContent();
+check(str_contains($activeVehicles,'Menampilkan 11–16 dari 16 unit') &&
+    str_contains($activeVehicles,'status=active&amp;page=1') &&
+    str_contains($activeVehicles,'aria-current="page" aria-label="Halaman 2"') &&
+    !str_contains($activeVehicles,'aria-label="Unit Agya nonaktif"'),
+    'vehicle pagination preserves status filter');
+$emptyVehicles=$call('/admin/vehicles?q=nonexistent-test-unit')->getContent();
+check(str_contains($emptyVehicles,'Belum ada unit yang sesuai.') && str_contains($emptyVehicles,'Menampilkan 0–0 dari 0 unit') &&
+    str_contains($emptyVehicles,'vehicle-filter-reset'),'vehicle empty result has reset filter');

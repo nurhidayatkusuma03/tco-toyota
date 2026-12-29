@@ -108,3 +108,54 @@
 .media-picker-dialog{width:min(760px,calc(100% - 24px))}.media-picker-tabs{display:flex;gap:6px;margin-bottom:8px}.media-picker-tabs button{flex:1;padding:9px;font-size:13px}.media-picker-tabs button[aria-pressed=true]{background:#235d42;color:#fff}.media-picker-status{font-size:12px;color:#647168;min-height:1em;margin:5px 0}.media-picker-toolbar{display:flex;gap:8px;align-items:center;margin-bottom:10px}.media-picker-toolbar input{flex:1;min-width:0}.media-picker-toolbar select{max-width:170px}.media-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,125px),1fr));gap:8px;max-height:48dvh;overflow:auto;padding:2px}.media-picker-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;overflow:hidden;text-align:left;border:1px solid #dce4de;border-radius:8px;background:white;padding:0;color:#263a2d;cursor:pointer}.media-picker-card:hover,.media-picker-card:focus-visible{border-color:#235d42;box-shadow:0 0 0 2px #235d4233}.media-picker-card img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#f5f7f5}.media-picker-card span{display:block;padding:6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.media-picker-library>button{display:block;margin:10px auto 0;font-size:12px}.media-picker-upload .primary{margin-top:12px}
 .media-field{margin:12px 0}.media-field.is-enhanced select{display:none!important}.media-field-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}.media-field-actions button{padding:7px 10px;font-size:12px;line-height:1.3}.media-field-actions .media-clear{color:#9e3028;background:none;font-weight:500}.media-field-name{margin:4px 0;color:#647168;font-size:12px;overflow-wrap:anywhere}.media-field [hidden],.media-dialog [hidden],.pb-block-body [hidden]{display:none!important}
 @media(max-width:600px){.media-library-panel{padding:12px}.media-gallery-wide{grid-template-columns:repeat(2,minmax(0,1fr))}.media-picker-toolbar{flex-wrap:wrap}.media-picker-toolbar select{max-width:none}.media-card-footer .page-row-actions{justify-content:flex-start}}
+
+/* Vehicle listing — compact, scoped to this screen. */
+.vehicle-list-heading{margin-bottom:18px}
+.vehicle-list-heading h1{font-size:24px;line-height:1.25}
+.vehicle-list-heading .page-add-button{min-height:40px;font-size:13px;padding:9px 14px}
+.vehicle-list-panel{padding:16px 18px 12px;min-width:0;border-radius:14px}
+.vehicle-list-filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px;font-size:13px}
+.vehicle-list-search{position:relative;flex:1 1 220px;min-width:0}
+.vehicle-list-search>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:17px;height:17px;fill:none;stroke:#647168;stroke-width:1.8;stroke-linecap:round;pointer-events:none}
+.vehicle-list-filters .vehicle-list-search input{min-height:40px;margin:0;padding:9px 12px 9px 37px;line-height:20px}
+.vehicle-list-filters select{flex:0 1 152px;width:auto;max-width:100%;min-height:40px;margin:0;padding:8px 10px;color:#35463b}
+.vehicle-list-filters .vehicle-filter-button,.vehicle-filter-reset{min-height:40px;padding:8px 14px;border-radius:8px;font-weight:600;white-space:nowrap}
+.vehicle-filter-reset{display:inline-flex;align-items:center;border:1px solid #dce5df;color:#235d42;text-decoration:none}
+.vehicle-filter-button:hover,.vehicle-filter-reset:hover{background:#e6f0e9}
+.vehicle-list-filters :is(input,select,button,a):focus-visible{outline:2px solid #235d42;outline-offset:2px}
+.vehicle-list-table{min-width:660px;table-layout:fixed}
+.vehicle-col-name{width:40%}.vehicle-col-category{width:16%}.vehicle-col-order{width:11%}.vehicle-col-status{width:14%}.vehicle-col-actions{width:19%}
+.vehicle-list-table th{background:#f5f8f5;color:#647168;font-size:12px;font-weight:650;padding:10px 12px;white-space:nowrap}
+.vehicle-list-table th:first-child{border-radius:8px 0 0 8px}
+.vehicle-list-table th:last-child{border-radius:0 8px 8px 0;text-align:right}
+.vehicle-list-table td{padding:8px 12px;font-size:13px;line-height:1.45}
+.vehicle-list-table tbody tr:hover{background:#fafcfb}
+.vehicle-list-table tbody tr:last-child td{border-bottom:0}
+.vehicle-list-table .vehicle-summary{min-width:0;gap:10px}
+.vehicle-list-table .vehicle-summary img,.vehicle-list-table .vehicle-placeholder{width:42px;height:54px;flex:0 0 42px;border-radius:7px;border:1px solid #e7ece8}
+.vehicle-list-identity{min-width:0;overflow-wrap:anywhere}
+.vehicle-list-identity strong{font-size:14px;font-weight:650}
+.vehicle-list-identity small{font-size:11px;margin-top:1px}
+.vehicle-list-table .vehicle-category{color:#47564c;white-space:nowrap}
+.vehicle-list-table .vehicle-order{font-variant-numeric:tabular-nums;text-align:center}
+.vehicle-list-table th:nth-child(3){text-align:center}
+.vehicle-list-table .vehicle-status{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;padding:4px 8px;white-space:nowrap}
+.vehicle-list-table .page-row-actions{gap:5px}
+.vehicle-list-table .page-action-icon{width:30px;height:30px;flex-basis:30px}
+.vehicle-list-table .page-action-icon svg{width:15px;height:15px}
+.vehicle-list-table .vehicle-list-empty{text-align:center;color:#647168;padding:32px 12px}
+.vehicle-list-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #e1e7e2;padding-top:12px;margin-top:4px}
+.vehicle-list-count{font-size:12px}
+.vehicle-list-footer .admin-pagination{margin:0}
+@media(max-width:850px){
+    .vehicle-list-panel{padding:12px}
+    .vehicle-list-filters select{flex:1 1 130px}
+    .vehicle-list-table th,.vehicle-list-table td{padding-left:9px;padding-right:9px}
+    .vehicle-col-name{width:35%}.vehicle-col-category{width:16%}.vehicle-col-order{width:11%}.vehicle-col-status{width:15%}.vehicle-col-actions{width:23%}
+}
+@media(max-width:520px){
+    .vehicle-list-search{flex-basis:100%}
+    .vehicle-list-heading h1{font-size:21px}
+    .vehicle-list-heading .page-add-button{font-size:12px}
+    .vehicle-list-footer{justify-content:center}
+}
