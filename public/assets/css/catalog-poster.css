@@ -65,7 +65,7 @@
   display: none;
 }
 
-/* FOOTER: NAMA DAN IKON SAJA */
+/* Footer kartu katalog */
 .poster-card .model-info {
   display: flex;
   align-items: center;
@@ -76,7 +76,15 @@
   background: #ffffff;
 }
 
-/* NAMA UNIT */
+/* Nama unit memakai seluruh lebar kartu. */
+.poster-card.vehicle-card .model-info {
+  min-height: clamp(44px, 4.1vw, 54px);
+  padding: 12px clamp(10px, 1.2vw, 16px);
+  justify-content: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .poster-card .model-info h3 {
   margin: 0;
   color: #17251c;
@@ -86,7 +94,7 @@
   letter-spacing: -0.025em;
 }
 
-/* IKON DETAIL */
+/* Ikon detail merchandise */
 .poster-card .model-info .model-arrow {
   flex: 0 0 38px;
   width: 38px;
