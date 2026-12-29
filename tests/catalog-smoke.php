@@ -379,3 +379,64 @@ check(str_contains($newUnit,'data-vehicle-tab="info"') && str_contains($newUnit,
 check(str_contains($vehicleEditHtml,'unit-studio.css') && str_contains($vehicleEditHtml,'studio-stage-tools') &&
     str_contains($vehicleEditHtml,'data-studio-colors') && str_contains($newUnit,'studio-inspector'),
     'vehicle studio includes preview and property controls on edit and create');
+
+// Shared shell and visual editors, with actual authenticated pages.
+foreach (['/admin','/admin/cms/menus','/admin/cms/pages','/admin/media','/admin/vehicles','/admin/accessories','/admin/merchandise','/admin/merchandise/groups','/admin/accessories/create','/admin/merchandise/create'] as $path) {
+    $screen=$call($path);
+    check($screen->getStatusCode()===200 && str_contains($screen->getContent(),'admin-studio.css') &&
+        str_contains($screen->getContent(),'aria-current="page"'), 'admin workspace and active navigation '.$path);
+}
+foreach (['/admin/cms/builtin/home/edit','/admin/cms/builtin/detail/edit','/admin/cms/builtin/merchandise-detail/edit','/admin/cms/pages/create','/admin/cms/pages/'.$built->id.'/edit'] as $path) {
+    $markup=$call($path)->getContent();
+    check(str_contains($markup,'data-expand-canvas') && str_contains($markup,'sandbox="allow-scripts"') &&
+        substr_count($markup,'page-builder.css')===1 && strpos($markup,'page-builder.css')<strpos($markup,'admin-studio.css'),
+        'shared studio controls and isolated public preview '.$path);
+}
+check(str_contains($call('/admin/cms/pages/create')->getContent(),'data-component-search'),'custom editor has component search');
+check(!str_contains($call('/')->getContent(),'admin-studio.css'),'public home excludes admin styles');
+
+// GitHub's Ubuntu runner provides Chrome. Exercise the actual rendered builder UI
+// with local assets, without submitting forms or connecting to the user's database.
+if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
+    $chrome=trim((string)shell_exec('command -v google-chrome'));
+    check($chrome!=='','Chrome available for editor checks');
+    foreach (['/admin/cms/pages/create','/admin/cms/builtin/home/edit'] as $path) {
+        $html=$call($path)->getContent();
+        $html=preg_replace('~(src|href)="https?://[^"]*/assets/(css|js)/~', '$1="file://'.realpath(__DIR__.'/../public/assets').'/$2/', $html);
+        $probe=<<<'JS'
+<script>
+window.fetch=async()=>new Response('<p>Preview</p>',{status:200});
+document.addEventListener('DOMContentLoaded',()=>{
+    const toggle=document.querySelector('[data-expand-canvas]');
+    const frame=document.querySelector('#pb-preview-frame');
+    const width=()=>frame.parentElement.clientWidth;
+    const before=width();
+    if(!before||!frame.style.width)throw Error('No canvas');
+    toggle.click();
+    if(width()<=before)throw Error('Expand');
+    toggle.click();
+    if(width()!==before)throw Error('Restore');
+    const search=document.querySelector('[data-component-search]');
+    if(search){
+        search.value='custom';search.dispatchEvent(new Event('input'));
+        const visible=[...document.querySelectorAll('[data-add-block]')].filter(b=>b.offsetWidth);
+        if(visible.length!==1||visible[0].dataset.addBlock!=='cards')throw Error('Filter');
+        visible[0].click();
+        if(!document.querySelector('#builder-properties .card-editor-list'))throw Error('Insert');
+    }else{
+        document.querySelector('[data-select="katalog"]').click();
+        if(!document.querySelector('#native-columns-katalog').offsetWidth)throw Error('Catalog');
+    }
+    document.body.dataset.studioCheck='passed';
+});
+</script>
+JS;
+        $file=tempnam(sys_get_temp_dir(),'studio-');
+        rename($file,$file.'.html');$file.='.html';
+        try {
+            file_put_contents($file,str_replace('</head>',$probe.'</head>',$html));
+            $dom=shell_exec(escapeshellarg($chrome).' --headless --disable-gpu --disable-dev-shm-usage --window-size=1366,850 --virtual-time-budget=1500 --dump-dom '.escapeshellarg('file://'.$file));
+            check(str_contains((string)$dom,'data-studio-check="passed"'),'Chrome builder interactions '.$path);
+        } finally { unlink($file); }
+    }
+}

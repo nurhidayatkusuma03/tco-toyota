@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title',$product?'Edit Merchandise':'Tambah Merchandise')
 @section('content')
-<div class="vehicle-heading"><h1>{{ $product?'Edit '.$product->name:'Tambah Merchandise' }}</h1><a class="cancel" href="{{ route('admin.merchandise.index') }}">Kembali ke daftar</a></div>
+<div class="vehicle-heading"><div class="menu-editor-heading"><a class="menu-back-box" href="{{ route('admin.merchandise.index') }}" aria-label="Kembali ke daftar"><span class="menu-back-chevron" aria-hidden="true"></span></a><h1>{{ $product?'Edit '.$product->name:'Tambah Merchandise' }}</h1></div></div>
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
 @foreach($errors->all() as $error)<p class="error" role="alert">{{ $error }}</p>@endforeach
 @php $value=fn ($key,$default=null)=>old('form')==='product'?old($key,$default):$default; @endphp

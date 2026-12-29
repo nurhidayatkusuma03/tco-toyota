@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title',$part?'Edit Aksesori':'Tambah Aksesori')
 @section('content')
-<div class="vehicle-heading"><h1>{{ $part?'Edit '.$part->title:'Tambah Aksesori' }}</h1><a class="cancel" href="{{ route('admin.accessories.index') }}">Kembali ke daftar</a></div>
+<div class="vehicle-heading"><div class="menu-editor-heading"><a class="menu-back-box" href="{{ route('admin.accessories.index') }}" aria-label="Kembali ke daftar"><span class="menu-back-chevron" aria-hidden="true"></span></a><h1>{{ $part?'Edit '.$part->title:'Tambah Aksesori' }}</h1></div></div>
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
 @foreach($errors->all() as $error)<p class="error" role="alert">{{ $error }}</p>@endforeach
 @php

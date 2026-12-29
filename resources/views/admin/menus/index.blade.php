@@ -5,7 +5,6 @@
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
 @foreach($errors->all() as $error)<p class="error" role="alert">{{ $error }}</p>@endforeach
 <section class="panel menu-list-panel">
-    <div class="menu-list-heading"><h2>Daftar Menu</h2><a class="menu-secondary-link" href="{{ route('public.home') }}" target="_blank" rel="noopener">Lihat Website ↗</a></div>
     <div class="table-scroll"><table class="menu-table">
         <thead><tr><th scope="col">Urutan</th><th scope="col">Nama Menu</th><th scope="col">Tujuan</th><th scope="col">Status</th><th scope="col">Aksi</th></tr></thead>
         <tbody>

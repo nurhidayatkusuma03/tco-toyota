@@ -2,7 +2,7 @@
 @section('title',$editing?'Edit Halaman':'Tambah Halaman')
 @section('body-class','builder-mode')
 @section('content')
-<link rel="stylesheet" href="{{ asset('assets/css/page-builder.css') }}">
+
 <div class="builder-toolbar">
     <div class="menu-editor-heading"><a class="menu-back-box" aria-label="Kembali" href="{{ route('admin.cms.index','pages') }}"><span class="menu-back-chevron" aria-hidden="true"></span></a><div class="builder-title"><span>Page Builder</span><h1>{{ $editing ? $editing->title : 'Tambah Halaman' }}</h1></div></div>
     @include('admin.pages.partials.preview-devices')
@@ -20,29 +20,30 @@
     <div class="pb-workbench builder-workbench">
         <section class="panel builder-pane builder-outline" data-builder-pane="outline">
             <div class="builder-pane-heading"><h2>Komponen</h2></div>
+            <input type="search" class="component-search" placeholder="Cari komponen" aria-label="Cari komponen" data-component-search>
             <div class="builder-outline-scroll">
-                <div class="builder-palette" aria-label="Tambah komponen">
+                <p data-no-components hidden role="status">Komponen tidak ditemukan.</p><div class="builder-palette" aria-label="Tambah komponen">
                     @foreach($types as $key=>$label)
-                    <button type="button" data-add-block="{{ $key }}" class="builder-palette-tile"><span aria-hidden="true">{{ ['hero'=>'▰','text'=>'T','image'=>'▧','split'=>'◫','gallery'=>'▦','catalog'=>'▥','cards'=>'▣','table'=>'▤','faq'=>'?','divider'=>'—'][$key]??'+' }}</span>{{ $label }}</button>
+                    <button type="button" data-add-block="{{ $key }}" class="builder-palette-tile">{{ $label }}<span aria-hidden="true">+</span></button>
                     @endforeach
                 </div>
                 <h3 class="builder-layer-title">Struktur halaman</h3>
                 <div id="builder-blocks"></div>
                 <noscript><p class="error">Aktifkan JavaScript untuk mengedit halaman.</p></noscript>
             </div>
-            <div class="builder-outline-foot"><a class="menu-secondary-link" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Media Library ↗</a><button class="secondary pb-media-reload" type="button" id="builder-media-refresh">↻ Media</button></div>
+            <div class="builder-outline-foot"><a class="menu-secondary-link" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Media Library ↗</a><button class="secondary pb-media-reload" type="button" id="builder-media-refresh">Segarkan media</button></div>
         </section>
         <section class="panel pb-preview builder-pane builder-canvas" data-builder-pane="canvas">
-            <div class="builder-canvas-head"><h2>Pratinjau</h2><p class="pb-preview-status" id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau">↻</button></div>
+            <div class="builder-canvas-head"><button type="button" class="canvas-expand" aria-pressed="false" data-expand-canvas>Perluas</button><p class="pb-preview-status" id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau">Muat ulang</button></div>
             <div id="pb-preview-wrap" class="pb-preview-wrap"><iframe title="Pratinjau halaman" id="pb-preview-frame" sandbox="allow-scripts" referrerpolicy="same-origin"></iframe></div>
         </section>
         <section class="panel builder-pane builder-properties" data-builder-pane="properties">
             <div class="builder-pane-heading"><h2>Properti</h2></div>
             <div class="builder-properties-scroll">
-                <details class="builder-page-details" open><summary>Pengaturan halaman</summary>
+                <div class="builder-page-details">
                     <div class="native-field"><label for="page-title">Judul halaman</label><input required id="page-title" name="title" maxlength="255" value="{{ old('title',$editing->title??'') }}" placeholder="Contoh: Ban Toyota"></div>
                     <div class="native-field"><label for="page-slug">Alamat halaman</label><div class="pb-slug"><span>/pages/</span><input required id="page-slug" name="slug" maxlength="255" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ old('slug',$editing->slug??'') }}" placeholder="ban"></div></div>
-                </details>
+                </div>
                 <div id="builder-properties"></div>
             </div>
         </section>

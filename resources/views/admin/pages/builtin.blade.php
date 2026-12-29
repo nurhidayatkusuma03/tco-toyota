@@ -2,7 +2,7 @@
 @section('title','Edit Layout · '.$definition['title'])
 @section('body-class','builder-mode')
 @section('content')
-<link rel="stylesheet" href="{{ asset('assets/css/page-builder.css') }}">
+
 <div class="builder-toolbar native-editor-toolbar">
     <div class="menu-editor-heading"><a class="menu-back-box" href="{{ route('admin.cms.index','pages') }}" aria-label="Kembali"><span class="menu-back-chevron" aria-hidden="true"></span></a><div class="builder-title"><span>Page Builder</span><h1>{{ $definition['title'] }}</h1></div></div>
     @include('admin.pages.partials.preview-devices')
@@ -24,7 +24,7 @@
         <section class="panel builder-pane builder-outline" data-builder-pane="outline">
             <div class="native-outline">
                 <div class="native-pane-heading"><h2>Komponen halaman</h2></div>
-                @if($key==='home')<p class="native-hint">Tarik pegangan untuk mengurutkan section.</p>@endif
+                @if($key==='home')<p class="native-hint">Tarik pegangan untuk mengurutkan bagian.</p>@endif
                 <div id="builtin-sections" aria-label="Urutan komponen">
                     @foreach($order as $id)
                     <div class="native-row" id="native-{{ $id }}" data-section="{{ $id }}" data-movable="{{ $key==='home' && $id!=='home'?'1':'0' }}">
@@ -46,7 +46,7 @@
             <div class="builder-outline-foot"><a class="menu-secondary-link" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Media Library ↗</a></div>
         </section>
         <section class="panel native-preview builder-pane builder-canvas" data-builder-pane="canvas">
-            <div class="builder-canvas-head"><h2>Pratinjau</h2><p class="pb-preview-status" id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau">↻</button></div>
+            <div class="builder-canvas-head"><button type="button" class="canvas-expand" aria-pressed="false" data-expand-canvas>Perluas</button><p class="pb-preview-status" id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau">Muat ulang</button></div>
             <div id="pb-preview-wrap" class="pb-preview-wrap native-preview-wrap"><iframe title="Pratinjau halaman bawaan" id="pb-preview-frame" sandbox="allow-scripts" referrerpolicy="same-origin"></iframe></div>
         </section>
         <section class="panel builder-pane builder-properties" data-builder-pane="properties">
@@ -62,7 +62,7 @@
                             </div>
                             <div data-native-tab-panel="content">
                         @endif
-                        @if(in_array($id,['katalog','merchandise','products','parts'],true))<details class="native-section-content"><summary>Konten section</summary>@endif
+                        @if(in_array($id,['katalog','merchandise','products','parts'],true))<details class="native-section-content"><summary>Teks bagian</summary>@endif
                         @foreach($section['fields'] as $name=>$spec)
                             <div class="native-field">
                             <label for="native-field-{{ $name }}">{{ $spec[0] }}</label>

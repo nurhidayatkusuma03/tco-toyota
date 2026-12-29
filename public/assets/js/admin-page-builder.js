@@ -79,7 +79,7 @@
     function render(){
         container.replaceChildren();inspector.replaceChildren();
         if(!selected.size)inspector.append(node('p','Pilih komponen untuk mengedit propertinya.','native-hint'));
-        if(!blocks.length)container.append(node('div','Belum ada komponen. Pilih jenis komponen lalu klik Tambah.','pb-empty'));
+        if(!blocks.length)container.append(node('div','Pilih komponen di atas untuk mulai.','pb-empty'));
         blocks.forEach((block,index)=>{
             const card=node('div',null,'pb-block');
             const head=node('div',null,'pb-block-head');head.draggable=true;head.dataset.index=index;

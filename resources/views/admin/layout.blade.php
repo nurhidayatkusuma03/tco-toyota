@@ -1,6 +1,38 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="media-upload" content="{{ route('admin.media.store') }}"><meta name="media-base" content="{{ url('media') }}"><meta name="media-options" content="{{ route('admin.cms.page.media') }}"><script src="{{ asset('assets/js/admin-media-picker.js') }}" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield('title') | TCO Toyota</title><link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}"><link rel="stylesheet" href="{{ asset('assets/css/cms.css') }}"></head>
-<body class="admin-page @yield('body-class')"><aside><div class="brand">TCO <span>TOYOTA</span></div><nav aria-label="Admin"><a class="{{ request()->routeIs('admin.dashboard')?'active':'' }}" href="{{ route('admin.dashboard') }}">Dashboard</a><h2>Website</h2>
-@foreach(['menus'=>'Manajemen Menu','pages'=>'Manajemen Halaman'] as $key=>$label)<a class="{{ (request()->route('kind')===$key || ($key==='menus' && request()->routeIs('admin.cms.menu.*')) || ($key==='pages' && request()->routeIs('admin.cms.page.*','admin.builtin.*')))?'active':'' }}" href="{{ route('admin.cms.index',$key) }}">{{ $label }}</a>@endforeach
-<a class="{{ request()->routeIs('admin.media.*')?'active':'' }}" href="{{ route('admin.media.index') }}">Media Library</a><h2>Katalog</h2><a class="{{ request()->routeIs('admin.vehicles.*')?'active':'' }}" href="{{ route('admin.vehicles.index') }}">Unit Kendaraan</a><a class="{{ request()->routeIs('admin.accessories.*')?'active':'' }}" href="{{ route('admin.accessories.index') }}">TCO & Aksesori</a><a class="{{ request()->routeIs('admin.merchandise.*')?'active':'' }}" href="{{ route('admin.merchandise.index') }}">Merchandise</a><span class="nav-disabled">Ban</span>
-@if(auth()->user()->role==='super_admin')<h2>Sistem</h2><span class="nav-disabled">Manajemen User</span><span class="nav-disabled">Activity Log</span>@endif
-</nav></aside><main class="workspace"><header><div><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role==='super_admin'?'Super Admin':'Admin Toyota' }}</small></div><form method="post" action="{{ route('logout') }}">@csrf<button class="secondary">Keluar</button></form></header><section class="content">@yield('content')</section></main></body></html>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="media-upload" content="{{ route('admin.media.store') }}"><meta name="media-base" content="{{ url('media') }}"><meta name="media-options" content="{{ route('admin.cms.page.media') }}"><script src="{{ asset('assets/js/admin-media-picker.js') }}" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield('title') | TCO Toyota</title><link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}"><link rel="stylesheet" href="{{ asset('assets/css/cms.css') }}">@if(trim($__env->yieldContent('body-class'))==='builder-mode')<link rel="stylesheet" href="{{ asset('assets/css/page-builder.css') }}">@endif
+<link rel="stylesheet" href="{{ asset('assets/css/admin-studio.css') }}"></head>
+<body class="admin-page @yield('body-class')">
+<aside>
+    <a class="brand" href="{{ route('admin.dashboard') }}">TCO <span>TOYOTA</span></a>
+    <nav aria-label="Admin">
+        @php
+            $navigation=[
+                ''=>[['Dashboard',route('admin.dashboard'),request()->routeIs('admin.dashboard')]],
+                'Website'=>[
+                    ['Manajemen Menu',route('admin.cms.index','menus'),request()->route('kind')==='menus'||request()->routeIs('admin.cms.menu.*')],
+                    ['Manajemen Halaman',route('admin.cms.index','pages'),request()->route('kind')==='pages'||request()->routeIs('admin.cms.page.*','admin.builtin.*')],
+                    ['Media Library',route('admin.media.index'),request()->routeIs('admin.media.*')],
+                ],
+                'Katalog'=>[
+                    ['Unit Kendaraan',route('admin.vehicles.index'),request()->routeIs('admin.vehicles.*')],
+                    ['TCO & Aksesori',route('admin.accessories.index'),request()->routeIs('admin.accessories.*')],
+                    ['Merchandise',route('admin.merchandise.index'),request()->routeIs('admin.merchandise.*')],
+                ]
+            ];
+        @endphp
+        @foreach($navigation as $group=>$links)
+            @if($group)<h2>{{ $group }}</h2>@endif
+            @foreach($links as [$label,$url,$active])
+                <a href="{{ $url }}" @if($active) class="active" aria-current="page" @endif>{{ $label }}</a>
+            @endforeach
+        @endforeach
+    </nav>
+</aside>
+<main class="workspace">
+    <header>
+        <a class="visit-site" href="{{ route('public.home') }}" target="_blank" rel="noopener">Lihat website ↗</a>
+        <div class="account"><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role==='super_admin'?'Super Admin':'Admin Toyota' }}</small></div>
+        <form method="post" action="{{ route('logout') }}">@csrf<button class="secondary">Keluar</button></form>
+    </header>
+    <section class="content">@yield('content')</section>
+</main>
+</body></html>
