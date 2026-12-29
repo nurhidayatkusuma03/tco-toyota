@@ -15,6 +15,10 @@ Route::get('/catalog/units/{slug}', [\App\Http\Controllers\PublicCatalogControll
 Route::get('/media/{id}', [MediaController::class, 'show'])->whereNumber('id')->name('public.media');
 Route::get('/pages/{slug}',function(string $slug){
     $page=DB::table('pages')->where('slug',$slug)->where('published_at','<=',now())->first(); abort_unless($page,404);
+    if (($page->placement??'')==='home') {
+        abort_if(in_array('page-'.$page->id, App\Support\HomeSections::hidden(), true),404);
+        return redirect(route('public.home').'#page-'.$page->id);
+    }
     $builder=app(\App\Support\PageBuilder::class);
     return view('public.page',$builder->renderData($page,json_decode($page->sections??'[]',true)??[]));
 })->name('public.page');

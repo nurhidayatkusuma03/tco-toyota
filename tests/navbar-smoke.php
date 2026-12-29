@@ -9,6 +9,13 @@ foreach (['/', '/detail.html?unit=agya', '/merchandise-detail.html'] as $url) {
     check(!empty($styles[0]) && isset($header[0]), 'navbar markup '.$url);
     $page = '<!doctype html>'.implode('', $styles[0]).$body[0].$header[0].'</body>';
     $page = preg_replace('~(src|href)="[^"]*/assets/~U', '$1="file://'.public_path('assets').'/', $page);
+    $extra = '<div class="public-nav-item"><a class="nav-link" data-label="Ban Toyota" href="#ban">Ban Toyota</a></div>';
+    $script = '<script>'.file_get_contents(public_path('assets/js/public-navbar.js')).'</script>';
+    foreach ([1440, 1024, 801] as $w) {
+        $expanded = str_replace('class="main-nav"', 'class="main-nav public-nav-expanded"', $page);
+        $expanded = preg_replace('~</nav>~', $extra.'</nav>', $expanded, 1);
+        $fixture .= '<iframe data-expanded width="'.$w.'" height="420" srcdoc="'.htmlspecialchars($expanded.$script, ENT_QUOTES).'"></iframe>';
+    }
     foreach ([1440, 1101, 1024, 801, 800, 390, 320] as $width) {
         $fixture .= '<iframe width="'.$width.'" height="180" srcdoc="'.htmlspecialchars($page, ENT_QUOTES).'"></iframe>';
     }
@@ -21,6 +28,22 @@ window.onload = () => {
         const doc = frame.contentDocument, width = Number(frame.width);
         const rect = selector => doc.querySelector(selector).getBoundingClientRect();
         const fail = message => document.body.dataset.navError = width + ' ' + message;
+        if (frame.hasAttribute('data-expanded')) {
+            const pill = rect('#main-nav');
+            const more = doc.querySelector('.nav-more');
+            if (!more || doc.querySelectorAll('#main-nav .public-nav-item').length !== 5) return fail('fifth item missing');
+            if (pill.right >= rect('.logo-kalla').left || pill.left <= rect('.logo-toyota').right) return fail('expanded logo collision');
+            for (const item of doc.querySelectorAll('#main-nav > :not([hidden])')) {
+                const box=item.getBoundingClientRect();
+                if(box.right>pill.right || box.left<pill.left || box.bottom>pill.bottom) return fail('expanded item outside pill');
+            }
+            if (width === 801) {
+                if (more.hidden) return fail('missing overflow button');
+                more.querySelector('button').click();
+                if (!rect('#nav-overflow').height || !more.textContent.includes('Ban Toyota')) return fail('overflow inaccessible');
+            }
+            continue;
+        }
         for (const solid of [false, true]) {
             doc.querySelector('header').classList.toggle('is-solid', solid);
             const pill = rect('#main-nav');

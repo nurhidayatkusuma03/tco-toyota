@@ -9,6 +9,7 @@ class BuiltinPageController
 {
     public function edit(string $key,BuiltinPages $pages) {
         return view('admin.pages.builtin',['key'=>$key,'definition'=>$pages->definition($key),'layout'=>$pages->get($key),
+            'availablePages'=>$key==='home'?DB::table('pages')->orderBy('title')->get()->filter(fn($p)=>($p->placement??'standalone')==='standalone'):collect(),
             'publicUrl'=>$pages->publicUrl($key),'media'=>$key==='home'?DB::table('media')->orderBy('name')->get(['id','name']):collect()]);
     }
     public function update(Request $request,string $key,BuiltinPages $pages) {

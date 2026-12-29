@@ -183,6 +183,37 @@ foreach (array_keys(\App\Support\BuiltinPages::PAGES) as $key)
     check($call('/admin/cms/builtin/'.$key.'/edit')->getStatusCode()===200,'built-in editor '.$key);
 $original=$call('/')->getContent();
 check(str_contains($original,'MORE STYLE') && strpos($original,'id="katalog"')<strpos($original,'id="merchandise"'),'default home layout preserved');
+// Exercise both ordering directions without disturbing the remaining catalog fixtures.
+DB::beginTransaction();
+try {
+    $payloadHome=['title'=>'Panduan Ban','slug'=>'panduan-ban','placement'=>'home','show_menu'=>'1',
+        'published'=>'1','blocks'=>json_encode([['type'=>'text','body'=>'Konten uji ban']])];
+    $cms->save($make($payloadHome),'pages');
+    $pid=DB::table('pages')->where('slug','panduan-ban')->value('id');
+    $sid='page-'.$pid;
+    $mid=DB::table('menus')->where('page_id',$pid)->value('id');
+    $target=DB::table('menus')->where('url','#katalog')->value('id');
+    $cms->moveMenu($make(['target'=>$target]),$mid);
+    $front=$call('/')->getContent();
+    check(str_contains($front,'Konten uji ban') && str_contains($front,'data-jump="'.$sid.'"')
+        && strpos($front,'id="'.$sid.'"')<strpos($front,'id="katalog"'),'menu drag reorders published Home content and progress');
+    check($call('/pages/panduan-ban')->getStatusCode()===302 && collect($catalog->menus())->firstWhere('label','Panduan Ban')['section']===$sid,'Home menu uses an anchor');
+    check(str_contains($call('/admin/cms/builtin/home/edit')->getContent(),'native-'.$sid),'embedded page in Home editor');
+    $cms->save($make(array_replace($payloadHome,['placement'=>'both'])),'pages',$pid);
+    check($call('/pages/panduan-ban')->getStatusCode()===200 && DB::table('menus')->where('page_id',$pid)->count()===1,'dual placement reuses one menu');
+    $layoutTest=$native->defaults('home');
+    $layoutTest['order']=['home','merchandise',$sid,'katalog','contact'];
+    $native->save('home',$layoutTest);
+    check(collect($catalog->menus())->pluck('section')->unique()->values()->all()===['home','merchandise',$sid,'katalog','contact'],'builder reorders navbar');
+    $layoutTest['hidden']=[$sid,'katalog'];
+    $native->save('home',$layoutTest);
+    $front=$call('/')->getContent();
+    check(!str_contains($front,'Konten uji ban') && !str_contains($front,'id="katalog"') && $call('/pages/panduan-ban')->getStatusCode()===200,'hiding sections preserves standalone content');
+    $cms->save($make(array_replace($payloadHome,['published'=>'0'])),'pages',$pid);
+    check(!in_array($sid,$native->get('home')['order']) && !collect($catalog->menus())->contains('label','Panduan Ban'),'draft removed from outline and navbar');
+} finally {
+    DB::rollBack();
+}
 $home=$native->defaults('home');
 $home['fields']['hero_title']='Layout Test <script>alert(9)</script>';
 $home['positions']=json_encode(['desktop:katalog-record-1'=>['x'=>10,'y'=>20,'scale'=>100,'z'=>2]]);

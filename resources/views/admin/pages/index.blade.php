@@ -24,7 +24,8 @@
     }
     foreach ($items as $item) {
         $published=$item->published_at && !\Illuminate\Support\Carbon::parse($item->published_at)->isFuture();
-        $rows[]=['name'=>$item->title,'url'=>'/pages/'.$item->slug,'type'=>'Custom','published'=>$published,
+        $rows[]=['name'=>$item->title,'url'=>($item->placement??'')==='home'?'/#page-'.$item->id:'/pages/'.$item->slug,
+            'type'=>match($item->placement??''){ 'home'=>'Bagian Home','both'=>'Home + mandiri',default=>'Mandiri' },'published'=>$published,
             'edit'=>route('admin.cms.edit',['pages',$item->id]),
             'view'=>$published?route('public.page',$item->slug):null,
             'delete'=>route('admin.cms.destroy',['pages',$item->id])];

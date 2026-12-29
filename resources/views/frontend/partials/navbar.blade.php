@@ -29,3 +29,4 @@
     @endforeach
   </nav>
 </header>
+<script src="{{ asset('assets/js/public-navbar.js') }}?v={{ filemtime(public_path('assets/js/public-navbar.js')) }}" defer></script>

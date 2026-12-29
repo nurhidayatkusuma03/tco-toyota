@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="{{ asset('assets/css/merchandise.css') }}?v={{ filemtime(public_path('assets/css/merchandise.css')) }}">
 
   <link rel="stylesheet" href="{{ asset('assets/css/builtin-layout.css') }}">
+  <link rel="stylesheet" href="{{ asset('assets/css/public-page.css') }}">
   <link rel="stylesheet" href="{{ asset('assets/css/card-components.css') }}">
 </head>
 <body @if(!empty($layout['positions'])) data-positions="{{ json_encode($layout['positions']) }}" @endif class="home-page">
@@ -46,7 +47,7 @@
         </div>
         <nav class="hero-progress" aria-label="Navigasi cepat antar bagian">
           @foreach($layout['order'] as $jump)
-          <button class="progress-item {{ $loop->first?'current':'' }}" type="button" data-jump="{{ $jump }}" @if($loop->first) aria-current="step" @endif aria-label="{{ $loop->iteration }} · {{ \App\Support\BuiltinPages::PAGES['home']['sections'][$jump]['label'] }}" title="{{ \App\Support\BuiltinPages::PAGES['home']['sections'][$jump]['label'] }}"><span class="progress-line" aria-hidden="true"></span><span>{{ str_pad($loop->iteration,2,'0',STR_PAD_LEFT) }}</span></button>
+          <button class="progress-item {{ $loop->first?'current':'' }}" type="button" data-jump="{{ $jump }}" @if($loop->first) aria-current="step" @endif aria-label="{{ $loop->iteration }} · {{ $sectionLabels[$jump] }}" title="{{ $sectionLabels[$jump] }}"><span class="progress-line" aria-hidden="true"></span><span>{{ str_pad($loop->iteration,2,'0',STR_PAD_LEFT) }}</span></button>
           @endforeach
         </nav>
         <!-- Layer mobil PNG/WebP transparan bisa dianimasikan tanpa menggerakkan background. -->
@@ -55,8 +56,12 @@
           <img class="hero-trio-combined" @if($layout['position'] !== ['x'=>0,'y'=>0,'scale'=>100]) style="translate: {{ $layout['position']['x'] }}% {{ $layout['position']['y'] }}%; scale: {{ $layout['position']['scale']/100 }};" @endif data-layout-banner src="{{ $layout['hero_media_id'] ? route('public.media',$layout['hero_media_id']) : asset('assets/branding/hero-trio-combined.png') }}" width="1983" height="793" alt="{{ $layout['hero_media_id'] ? 'Banner Toyota' : 'Toyota Agya putih, Innova Zenix hitam, dan Raize abu-abu' }}" fetchpriority="high" decoding="async">
         </div>
         <div class="hero-bottom">
-          <a href="#katalog" class="scroll-indicator" aria-label="Scroll ke Aksesori Toyota"><span class="mouse-outline"><span class="mouse-wheel"></span></span><span>SCROLL<br>TO EXPLORE</span></a>
-          <a href="#katalog" class="explore-catalog" aria-label="Explore Catalog"><span>EXPLORE<br>CATALOG</span><span class="explore-arrow" aria-hidden="true">↘</span></a>
+          @if(count($layout['order'])>1)
+          <a href="#{{ $layout['order'][1]??'home' }}" class="scroll-indicator" aria-label="Lihat bagian berikutnya"><span class="mouse-outline"><span class="mouse-wheel"></span></span><span>SCROLL<br>TO EXPLORE</span></a>
+          @endif
+          @if(in_array('katalog',$layout['order'],true))
+          <a href="#katalog" class="explore-catalog"  aria-label="Explore Catalog"><span>EXPLORE<br>CATALOG</span><span class="explore-arrow" aria-hidden="true">↘</span></a>
+          @endif
         </div>
       </div>
     </section>
@@ -66,7 +71,7 @@
     <section id="katalog" @include('frontend.partials.catalog-card-attributes',['config'=>$layout['cards']['katalog']??[]]) class="catalog-section section-anchor" aria-labelledby="catalog-title">
       <div class="wide-container">
         <div class="section-intro">
-          <div><span class="small-index">EXPLORE THE COLLECTION / 02</span><h2 id="catalog-title">{{ $copy['catalog_title'] }} <span>{{ $copy['catalog_accent'] }}</span></h2>@include('public.formatted-text',['format'=>$layout['formats']['catalog_body']??[],'content'=>$copy['catalog_body'],'textClass'=>''])
+          <div><span class="small-index">EXPLORE THE COLLECTION / {{ str_pad($loop->iteration,2,'0',STR_PAD_LEFT) }}</span><h2 id="catalog-title">{{ $copy['catalog_title'] }} <span>{{ $copy['catalog_accent'] }}</span></h2>@include('public.formatted-text',['format'=>$layout['formats']['catalog_body']??[],'content'=>$copy['catalog_body'],'textClass'=>''])
 </div>
           <div class="catalog-counter" id="catalog-counter">0 UNIT <span>↘</span></div>
         </div>
@@ -86,7 +91,7 @@
     <section id="merchandise" @include('frontend.partials.catalog-card-attributes',['config'=>$layout['cards']['merchandise']??[]]) class="merch-section section-anchor" aria-labelledby="merch-title">
     <div class="wide-container">
       <div class="merch-intro">
-        <div><span class="small-index">EXPLORE THE COLLECTION / 03</span><h2 id="merch-title">{{ $copy['merch_title'] }} <span>{{ $copy['merch_accent'] }}</span></h2>
+        <div><span class="small-index">EXPLORE THE COLLECTION / {{ str_pad($loop->iteration,2,'0',STR_PAD_LEFT) }}</span><h2 id="merch-title">{{ $copy['merch_title'] }} <span>{{ $copy['merch_accent'] }}</span></h2>
         @include('public.formatted-text',['format'=>$layout['formats']['merch_body']??[],'content'=>$copy['merch_body'],'textClass'=>''])
 </div>
         <div class="merch-mark">GR <span>COLLECTION</span></div>
@@ -110,7 +115,7 @@
     <section id="contact" class="contact-section section-anchor">
       <div class="wide-container contact-wrap">
         <div class="contact-top">
-          <span class="small-index light">LET'S MAKE IT YOURS / 04</span>
+          <span class="small-index light">LET'S MAKE IT YOURS / {{ str_pad($loop->iteration,2,'0',STR_PAD_LEFT) }}</span>
           <img src="{{ asset('assets/branding/kalla-toyota-white.png') }}" alt="Kalla Toyota"class="contact-deco-logo">
       </div>
         <div class="contact-main"><div><h2>{{ $copy['contact_title'] }}<br>{{ $copy['contact_title2'] }} <em>{{ $copy['contact_accent'] }}</em></h2>@include('public.formatted-text',['format'=>$layout['formats']['contact_body']??[],'content'=>$copy['contact_body'],'textClass'=>''])
@@ -119,6 +124,12 @@
       </div>
     </section>
     @break
+    @default
+        @if(isset($embedded[$part]))
+            <section id="{{ $part }}" class="section-anchor tco-content-page" aria-label="{{ $sectionLabels[$part] }}">
+                @include('public.page-content',$embedded[$part])
+            </section>
+        @endif
     @endswitch
     @endforeach
   </main>
@@ -131,10 +142,10 @@
 window.CATALOG = {{ Illuminate\Support\Js::from($vehicles) }};
 window.GR_MERCHANDISE = {{ Illuminate\Support\Js::from($merchandise) }};
 </script>
-<script src="{{ asset('assets/js/app.js') }}"></script>
+<script src="{{ asset('assets/js/app.js') }}?v={{ filemtime(public_path('assets/js/app.js')) }}"></script>
 
-  <script src="{{ asset('assets/js/merchandise.js') }}"></script>
-@if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}" defer></script>@endif
+  @if(in_array('merchandise',$layout['order'],true))<script src="{{ asset('assets/js/merchandise.js') }}"></script>@endif
+@if($layoutPreview)<script src="{{ asset('assets/js/builtin-preview.js') }}?v={{ filemtime(public_path('assets/js/builtin-preview.js')) }}" defer></script>@endif
 <script src="{{ asset('assets/js/canvas-layout.js') }}" defer></script>
 </body>
 </html>

@@ -49,19 +49,29 @@ class BuiltinPages
         ]],
     ];
 
-    public function definition(string $key): array { abort_unless(isset(self::PAGES[$key]),404); return self::PAGES[$key]; }
+    public function definition(string $key): array {
+        abort_unless(isset(self::PAGES[$key]),404);
+        $definition = self::PAGES[$key];
+        if ($key === 'home') {
+            foreach (HomeSections::pages() as $id => $page) {
+                $definition['sections'][$id] = ['label'=>$page->title, 'pageId'=>$page->id, 'fields'=>[]];
+            }
+        }
+        return $definition;
+    }
     public function defaults(string $key): array {
         $def=$this->definition($key); $fields=[];
         foreach ($def['sections'] as $section) foreach ($section['fields'] as $name=>$spec) $fields[$name]=$spec[1];
-        return ['positions'=>[],'formats'=>[],'order'=>array_keys($def['sections']),'fields'=>$fields,'columns'=>['katalog'=>'default','merchandise'=>'default','products'=>'default','parts'=>'default'],'cards'=>[],'hero_media_id'=>null,'position'=>['x'=>0,'y'=>0,'scale'=>100]];
+        return ['hidden'=>[],'positions'=>[],'formats'=>[],'order'=>array_keys($def['sections']),'fields'=>$fields,'columns'=>['katalog'=>'default','merchandise'=>'default','products'=>'default','parts'=>'default'],'cards'=>[],'hero_media_id'=>null,'position'=>['x'=>0,'y'=>0,'scale'=>100]];
     }
     public function get(string $key): array {
         $defaults=$this->defaults($key);
-        if (!Schema::hasTable('builtin_page_layouts')) return $defaults;
-        $row=DB::table('builtin_page_layouts')->where('key',$key)->first();
-        if (!$row) return $defaults;
-        $data=json_decode($row->settings,true)?:[];
-        return ['positions'=>$data['positions']??[],'formats'=>$data['formats']??[],'order'=>$data['order']??$defaults['order'],'fields'=>array_replace($defaults['fields'],$data['fields']??[]),'columns'=>array_replace($defaults['columns'],$data['columns']??[]),'cards'=>$data['cards']??[],'hero_media_id'=>$row->hero_media_id,'position'=>array_replace($defaults['position'],$data['position']??[])];
+        $row=Schema::hasTable('builtin_page_layouts') ? DB::table('builtin_page_layouts')->where('key',$key)->first() : null;
+        $data=json_decode($row->settings??'{}',true)?:[];
+        if ($key==='home') {
+            $data['order']=HomeSections::order($data['order']??[], $defaults['order']);
+        } elseif (!$row) return $defaults;
+        return ['hidden'=>$data['hidden']??[],'positions'=>$data['positions']??[],'formats'=>$data['formats']??[],'order'=>$data['order']??$defaults['order'],'fields'=>array_replace($defaults['fields'],$data['fields']??[]),'columns'=>array_replace($defaults['columns'],$data['columns']??[]),'cards'=>$data['cards']??[],'hero_media_id'=>$row->hero_media_id??null,'position'=>array_replace($defaults['position'],$data['position']??[])];
     }
     public function validate(string $key, array $input): array {
         $def=$this->definition($key); $sections=array_keys($def['sections']);
@@ -71,6 +81,8 @@ class BuiltinPages
         foreach (array_intersect(['katalog','merchandise','products','parts'],$sections) as $id)
             $rules['columns.'.$id]='nullable|in:default,1,2,3,4';
         if ($key==='home') {
+            $rules['hidden']='sometimes|array';
+            $rules['hidden.*']='string|distinct|in:'.implode(',',array_slice($sections,1));
             $rules['hero_media_id']='nullable|integer|exists:media,id';
             $rules['position']='sometimes|array:x,y,scale';
             $rules['position.x']='required_with:position|integer|between:-15,15';
@@ -91,7 +103,7 @@ class BuiltinPages
         foreach (array_intersect(['katalog','merchandise','products','parts'],$sections) as $id) {
             if (isset($validated['card_config'][$id])) $cards[$id]=CardComponents::decode($validated['card_config'][$id]);
         }
-        return ['positions'=>CanvasPositions::parse($input['positions']??[]),'formats'=>$validated['formats']??[],'cards'=>$cards,'order'=>$validated['order'],'fields'=>$fields,'columns'=>array_replace($this->defaults($key)['columns'],$validated['columns']??[]),'hero_media_id'=>$validated['hero_media_id']??null,'position'=>array_map('intval',array_replace($this->defaults($key)['position'],$validated['position']??[]))];
+        return ['hidden'=>$validated['hidden']??[],'positions'=>CanvasPositions::parse($input['positions']??[]),'formats'=>$validated['formats']??[],'cards'=>$cards,'order'=>$validated['order'],'fields'=>$fields,'columns'=>array_replace($this->defaults($key)['columns'],$validated['columns']??[]),'hero_media_id'=>$validated['hero_media_id']??null,'position'=>array_map('intval',array_replace($this->defaults($key)['position'],$validated['position']??[]))];
     }
     public function save(string $key,array $layout): void {
         DB::transaction(function() use($key,$layout) {
@@ -101,7 +113,8 @@ class BuiltinPages
             $lockIds=array_values(array_unique(array_merge($ids,array_filter([$layout['hero_media_id']]))));
             if (DB::table('media')->whereIn('id',$lockIds)->orderBy('id')->lockForUpdate()->get()->count()!==count($lockIds))
                 throw ValidationException::withMessages(['cards'=>'Gambar tidak tersedia.']);
-            $values=['settings'=>json_encode(['positions'=>$layout['positions']??[],'formats'=>$layout['formats']??[],'order'=>$layout['order'],'fields'=>$layout['fields'],'columns'=>$layout['columns'],'position'=>$layout['position'],'cards'=>$layout['cards']??[]],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),
+            if ($key==='home') HomeSections::syncMenu($layout['order']);
+            $values=['settings'=>json_encode(['hidden'=>$layout['hidden']??[],'positions'=>$layout['positions']??[],'formats'=>$layout['formats']??[],'order'=>$layout['order'],'fields'=>$layout['fields'],'columns'=>$layout['columns'],'position'=>$layout['position'],'cards'=>$layout['cards']??[]],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),
                 'hero_media_id'=>$layout['hero_media_id'],'updated_at'=>now()];
             if (DB::table('builtin_page_layouts')->where('key',$key)->exists()) DB::table('builtin_page_layouts')->where('key',$key)->update($values);
             else DB::table('builtin_page_layouts')->insert(['key'=>$key,'created_at'=>now()]+$values);
@@ -111,9 +124,30 @@ class BuiltinPages
     }
     public function render(string $key,array $layout, bool $preview=false) {
         $catalog=app(PublicCatalog::class);
-        $data=['layout'=>$layout,'copy'=>$layout['fields'],'layoutPreview'=>$preview,'menus'=>$catalog->menus(),'section'=>match($key){'home'=>'home','detail'=>'katalog',default=>'merchandise'}];
+        $data=['layout'=>$layout,'copy'=>$layout['fields'],'layoutPreview'=>$preview,'menus'=>$catalog->menus($key==='home'?($layout['hidden']??[]):null),'section'=>match($key){'home'=>'home','detail'=>'katalog',default=>'merchandise'}];
         if ($key!=='merchandise-detail') $data['vehicles']=$catalog->vehicles();
         if ($key!=='detail') $data['merchandise']=$catalog->merchandise();
+        if ($key==='home') {
+            $data['sectionLabels']=array_map(fn($s)=>$s['label'],$this->definition('home')['sections']);
+            $data['layout']['order']=array_values(array_diff($layout['order'],$layout['hidden']??[]));
+            if ($preview) {
+                $order=$data['layout']['order'];
+                $slots=[]; $links=[];
+                foreach ($data['menus'] as $i=>$menu) {
+                    $rank=array_search($menu['section'],$order,true);
+                    if ($rank===false || isset($links[$rank])) continue;
+                    $slots[]=$i;
+                    $links[$rank]=$menu;
+                }
+                ksort($links);
+                foreach ($slots as $i) $data['menus'][$i]=array_shift($links);
+            }
+            $data['embedded']=[];
+            foreach (HomeSections::pages() as $id=>$page) {
+                if (!in_array($id,$data['layout']['order'],true)) continue;
+                $data['embedded'][$id]=app(PageBuilder::class)->renderData($page,json_decode($page->sections??'[]',true)??[], $data);
+            }
+        }
         if ($preview && $key==='detail' && !empty($data['vehicles'])) {
             $slug=$data['vehicles'][0]['slug']; $data['previewUnit']=[$slug=>$catalog->unit($slug)];
         }

@@ -134,7 +134,18 @@
 .public-nav-item:hover .public-submenu, .public-nav-item:focus-within .public-submenu { display:grid; }
 .site-header .mobile-nav .public-mobile-child { padding-left:48px; }
 .catalog-photo-missing { display:grid; place-items:center; padding:16px; text-align:center; color:#666; }
-@media(min-width:801px){
-  .site-header .wide-container.topbar .main-nav.public-nav-expanded { width:max-content; flex-wrap:wrap; justify-content:center; }
-  .site-header .wide-container.topbar .main-nav.public-nav-expanded a { white-space:normal; }
-}
+.site-header .main-nav > .public-nav-item,.nav-more {flex:none}
+.site-header .wide-container.topbar .main-nav.public-nav-expanded {width:max-content;column-gap:14px}
+.nav-more {position:relative}
+.nav-more button {display:flex;align-items:center;gap:6px;background:transparent;border:0;padding:10px 4px;font:600 14px 'DM Sans',sans-serif;color:#26332d;cursor:pointer}
+.nav-more button[aria-expanded=true],.nav-more:has(.active) button {color:#087a42}
+#nav-overflow {position:absolute;right:0;top:calc(100% + 12px);width:248px;max-height:65vh;overflow:auto;background:white;border:1px solid #e2e7e3;border-radius:16px;padding:8px;box-shadow:0 14px 36px #14221921}
+#nav-overflow .public-nav-item {display:block}
+#nav-overflow .public-submenu {display:grid;position:static;box-shadow:none;border:0;padding:0 0 0 14px}
+#nav-overflow a {display:block;white-space:normal;overflow-wrap:anywhere;padding:10px 12px;border-radius:9px;font-size:14px}
+#nav-overflow a:hover,#nav-overflow a:focus-visible {background:#eff6f0!important}
+#nav-overflow a::before,#nav-overflow a::after {display:none}
+.site-header .mobile-nav {max-height:calc(100dvh - 78px);overflow:auto;overflow-wrap:anywhere}
+.site-header .wide-container.topbar .public-submenu a {white-space:normal;overflow-wrap:anywhere}
+.site-header .public-submenu {width:210px}
+.home-page .hero-progress {max-height:54vh;overflow-y:auto}

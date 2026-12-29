@@ -15,7 +15,10 @@
   window.addEventListener('resize',updateHeader);
   updateHeader();
   function setNav(){let current='home';const y=window.scrollY+header.offsetHeight+130;for(const section of $$('main > .section-anchor')){if(y>=section.offsetTop)current=section.id;}$$('.main-nav a').forEach(a=>a.classList.toggle('active',a.dataset.section===current));$$('.progress-item').forEach(b=>{let on=b.dataset.jump===current;b.classList.toggle('current',on);on?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current')})}
-  window.addEventListener('scroll',setNav,{passive:true});setNav();
+  window.addEventListener('scroll',setNav,{passive:true});
+  window.addEventListener('load',setNav);
+  window.addEventListener('resize',setNav);
+  setNav();
   $$('.progress-item').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.jump)?.scrollIntoView({behavior:'smooth'})));
   const menu=$('#menu-button'),mobile=$('#mobile-nav');
   menu?.addEventListener('click',()=>{mobile.hidden=!mobile.hidden;menu.setAttribute('aria-expanded',String(!mobile.hidden));});
@@ -23,6 +26,7 @@
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape' && mobile && !mobile.hidden){mobile.hidden=true;menu?.setAttribute('aria-expanded','false');menu?.focus()}
   });
+  if (!catalog) return;
   function renderFilters(){const f=$('#category-filters');f.innerHTML=categories.map(v=>`<button class="filter-btn ${category===v?'active':''}" type="button" data-cat="${esc(v)}" aria-pressed="${category===v}">${esc(v)}</button>`).join('');$$('button',f).forEach(b=>b.addEventListener('click',()=>{category=b.dataset.cat;renderFilters();renderGrid()}));}
   function renderGrid(){const result=models.filter(isMatching);$('#catalog-counter').innerHTML=`${result.length} UNIT <span>↘</span>`;$('#no-results').hidden=!!result.length;$('#model-grid').innerHTML=result.map((m,i)=>`<a class="model-card poster-card" data-catalog-record="${esc(m.recordId)}" href="detail.html?unit=${encodeURIComponent(m.slug)}" aria-label="Lihat aksesori ${esc(m.name)}"><div class="model-image poster-image"><span class="model-badge">${esc(m.category.toUpperCase())}</span>${m.poster ? `<img src="${esc(m.poster)}" alt="Poster Toyota ${esc(m.name)}" loading="lazy">` : '<span class="catalog-photo-missing">Foto belum tersedia</span>'}</div><div class="model-info"><div><p>TOYOTA / ${String(models.indexOf(m)+1).padStart(2,'0')}</p><h3>${esc(m.name)}</h3></div><span class="model-arrow" aria-hidden="true">↗</span></div></a>`).join('')}
   function closeSuggestions(){suggestions.hidden=true;search.setAttribute('aria-expanded','false');search.removeAttribute('aria-activedescendant');highlight=-1}

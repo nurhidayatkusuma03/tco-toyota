@@ -105,21 +105,35 @@ class PublicCatalog
         ])->all();
     }
 
-    public function menus(): array
+    public function menus(?array $hidden = null): array
     {
         $rows = $this->rows('menus')->where('is_active', true)->get();
-        $pages = DB::table('pages')->where('published_at', '<=', now())->pluck('slug', 'id');
-        $map = function ($m) use ($pages) {
+        $pages = DB::table('pages')->where('published_at', '<=', now())->get()->keyBy('id');
+        $hidden ??= HomeSections::hidden();
+        $map = function ($m) use ($pages, $hidden) {
+            $section = null;
             if ($m->page_id) {
                 if (!isset($pages[$m->page_id])) return null;
-                $url = route('public.page', $pages[$m->page_id]);
+                $page = $pages[$m->page_id];
+                if (in_array($page->placement ?? 'standalone', ['home','both'], true)) {
+                    $section = 'page-'.$page->id;
+                    if (in_array($section,$hidden,true)) {
+                        if ($page->placement === 'home') return null;
+                        $section = null;
+                    }
+                }
+                $url = $section ? route('public.home').'#'.$section : route('public.page',$page->slug);
             } else {
                 $url = $m->url;
                 if (!$url || !preg_match('~^(?:https://[^\s]+|/(?![/\\\\])[^\s\\\\]*|#[a-zA-Z0-9_-]+)$~D', $url)) return null;
-                if (str_starts_with($url, '#')) $url = route('public.home').$url;
+                if (str_starts_with($url, '#')) {
+                    $section = substr($url,1);
+                    if (in_array($section,$hidden,true)) return null;
+                    $url = route('public.home').$url;
+                }
                 elseif (str_starts_with($url, '/')) $url = url($url);
             }
-            return ['label'=>$m->label, 'url'=>$url, 'section'=>str_starts_with($m->url ?? '', '#') ? substr($m->url, 1) : null];
+            return ['label'=>$m->label, 'url'=>$url, 'section'=>$section];
         };
         $result = [];
         foreach ($rows->whereNull('parent_id') as $row) {

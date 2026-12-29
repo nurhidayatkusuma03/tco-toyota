@@ -25,7 +25,18 @@
         <section class="panel builder-pane builder-outline" data-builder-pane="outline">
             <div class="native-outline">
                 <div class="native-pane-heading"><h2>Komponen halaman</h2></div>
-                @if($key==='home')<p class="native-hint">Tarik pegangan untuk mengurutkan bagian.</p>@endif
+                @if($key==='home')<p class="native-hint">Urutan bagian mengikuti menu utama. Tarik untuk mengubah keduanya.</p>
+                <div class="home-actions">
+                    <a href="{{ route('admin.cms.page.create',['placement'=>'home']) }}" class="menu-secondary-link">Tambah bagian</a>
+                    @if($availablePages->isNotEmpty())
+                    <details class="home-picker"><summary>Pilih halaman yang ada</summary>
+                        <p class="native-hint">Buka halaman, lalu publikasikan dengan opsi Keduanya. Muat ulang editor Home setelah menyimpan.</p>
+                        @foreach($availablePages as $candidate)
+                            <a href="{{ route('admin.cms.edit',['pages',$candidate->id,'placement'=>'both']) }}" target="_blank" rel="noopener">{{ $candidate->title }}</a>
+                        @endforeach
+                    </details>
+                    @endif
+                </div>@endif
                 <div id="builtin-sections" aria-label="Urutan komponen">
                     @foreach($order as $id)
                     <div class="native-row" id="native-{{ $id }}" data-section="{{ $id }}" data-movable="{{ $key==='home' && $id!=='home'?'1':'0' }}">
@@ -56,6 +67,12 @@
                 <h2 id="native-properties-title" class="native-properties-heading">Pengaturan komponen</h2>
                 @foreach($definition['sections'] as $id=>$section)
                     <section class="native-property-panel" id="native-panel-{{ $id }}" data-panel="{{ $id }}" data-label="{{ $section['label'] }}">
+                        @if($key==='home' && $id!=='home')
+                            <label class="placement-toggle"><input type="checkbox" name="hidden[]" value="{{ $id }}" @checked(in_array($id,(array)(old('order')?old('hidden',[]):($layout['hidden']??[])),true))> Sembunyikan dari Home</label>
+                            @if(isset($section['pageId']))
+                                <a class="menu-secondary-link" href="{{ route('admin.cms.edit',['pages',$section['pageId']]) }}" target="_blank" rel="noopener">Edit konten halaman</a>
+                            @endif
+                        @endif
                         @if($key==='home' && $id==='home')
                             <div class="native-property-tabs" aria-label="Pengaturan banner">
                                 <button type="button" data-native-tab="content" aria-pressed="true">Konten</button>

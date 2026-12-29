@@ -35,7 +35,7 @@ class CmsController {
     }
 
     public function moveMenu(Request $request, int $id) {
-        $data=$request->validate(['direction'=>['required',Rule::in(['up','down'])]]);
+        $data=$request->validate(['direction'=>['required_without:target',Rule::in(['up','down'])], 'target'=>'sometimes|integer|min:1']);
         DB::transaction(function () use ($id,$data) {
             DB::table('menus')->orderBy('id')->lockForUpdate()->get();
             $item=DB::table('menus')->find($id); abort_unless($item,404);
@@ -43,9 +43,14 @@ class CmsController {
             $ids=array_column($siblings,'id');
             $position=array_search($item->id,$ids,true);
             if ($position===false) return;
-            $other=$position+($data['direction']==='up'?-1:1);
-            if (!isset($siblings[$other])) return;
-            [$siblings[$position],$siblings[$other]]=[$siblings[$other],$siblings[$position]];
+            $other=isset($data['target']) ? array_search((int)$data['target'],$ids,true)
+                : $position+($data['direction']==='up'?-1:1);
+            if ($other===false || !isset($siblings[$other]) || $other===$position) return;
+            // The first Home shortcut is pinned, just like the banner in the builder.
+            $pinned=$item->parent_id===null && ($siblings[0]->url??null)==='#home';
+            if ($pinned && ($position===0 || $other===0)) return;
+            array_splice($siblings,$position,1);
+            array_splice($siblings,$other,0,[$item]);
             foreach ($siblings as $index=>$sibling) {
                 DB::table('menus')->where('id',$sibling->id)->update(['sort_order'=>($index+1)*10,'updated_at'=>now()]);
             }
@@ -63,6 +68,7 @@ class CmsController {
     private function pageForm(?object $page=null) {
         $builder=app(PageBuilder::class);
         return view('admin.pages.form',[
+            'menuLink'=>$page ? DB::table('menus')->where('page_id',$page->id)->orderByRaw('parent_id IS NOT NULL')->orderBy('id')->first() : null,
             'editing'=>$page,'blocks'=>$builder->editorBlocks($page),
             'types'=>PageBuilder::TYPES,
             'media'=>$this->builderMedia(),
@@ -104,6 +110,8 @@ class CmsController {
             $data=$request->validate([
                 'title'=>'required|string|max:255',
                 'slug'=>['required','max:255','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',Rule::unique('pages','slug')->ignore($id)],
+                'placement'=>'sometimes|required|in:home,both,standalone',
+                'show_menu'=>'sometimes|boolean',
                 'blocks'=>'required|string|max:500000','published'=>'required|boolean',
             ]);
             $builder=app(PageBuilder::class);
@@ -118,10 +126,22 @@ class CmsController {
                 $values=['title'=>$data['title'],'slug'=>$data['slug'],'template'=>'builder','media_id'=>null,
                     'sections'=>json_encode($blocks,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE),
                     'published_at'=>$request->boolean('published')?now():null,'updated_at'=>now()];
+                if (isset($data['placement'])) $values['placement']=$data['placement'];
                 if ($id===null) $id=DB::table('pages')->insertGetId($values+['created_at'=>now()]);
                 else {
                     abort_unless(DB::table('pages')->where('id',$id)->lockForUpdate()->first(),404);
                     DB::table('pages')->where('id',$id)->update($values);
+                }
+                if (isset($data['show_menu'])) {
+                    $menu=DB::table('menus')->where('page_id',$id)->orderByRaw('parent_id IS NOT NULL')->orderBy('id')->lockForUpdate()->first();
+                    $enabled=$request->boolean('show_menu');
+                    if ($menu) {
+                        DB::table('menus')->where('id',$menu->id)->update(['is_active'=>$enabled,'updated_at'=>now()]);
+                    } elseif ($enabled) {
+                        DB::table('menus')->insert(['label'=>$data['title'],'page_id'=>$id,'is_active'=>true,
+                            'sort_order'=>DB::table('menus')->whereNull('parent_id')->max('sort_order')+10,
+                            'created_at'=>now(),'updated_at'=>now()]);
+                    }
                 }
                 DB::table('page_block_media')->where('page_id',$id)->delete();
                 foreach ($ids as $mediaId) DB::table('page_block_media')->insert(['page_id'=>$id,'media_id'=>$mediaId]);

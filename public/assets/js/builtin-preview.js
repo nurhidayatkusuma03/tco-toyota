@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   if(window.parent===window)return;
-  const sectionIds=new Set(['home','katalog','merchandise','contact','hero','parts','products']);
+  const sectionIds=new Set([...Array.from(document.querySelectorAll('main > .section-anchor'), el=>el.id),'home','katalog','merchandise','contact','hero','parts','products']);
   const image=document.querySelector('[data-layout-banner]');
   let current={x:0,y:0,scale:100},drag;
   const clamp=(value,min,max)=>Math.max(min,Math.min(max,Math.round(value)));

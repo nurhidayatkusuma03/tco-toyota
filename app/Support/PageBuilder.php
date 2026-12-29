@@ -100,7 +100,7 @@ class PageBuilder
         return array_values(array_unique($ids));
     }
 
-    public function renderData(object $page, array $blocks): array
+    public function renderData(object $page, array $blocks, array $context = []): array
     {
         $ids=$this->mediaIds($blocks);
         if (!empty($page->media_id)) $ids[]=(int)$page->media_id;
@@ -109,9 +109,9 @@ class PageBuilder
         return [
             'page'=>$page,'blocks'=>$blocks,
             'blockMedia'=>DB::table('media')->whereIn('id',$ids)->get(['id','name','alt_text'])->keyBy('id'),
-            'vehicles'=>in_array('vehicles',$sources,true)?$catalog->vehicles():[],
-            'merchandise'=>in_array('merchandise',$sources,true)?$catalog->merchandise():[],
-            'menus'=>$catalog->menus(),'section'=>null,
+            'vehicles'=>$context['vehicles'] ?? (in_array('vehicles',$sources,true)?$catalog->vehicles():[]),
+            'merchandise'=>$context['merchandise'] ?? (in_array('merchandise',$sources,true)?$catalog->merchandise():[]),
+            'menus'=>$context['menus'] ?? $catalog->menus(),'section'=>null,
         ];
     }
 }
