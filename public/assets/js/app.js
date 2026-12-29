@@ -44,7 +44,8 @@
     });
   }
   window.addEventListener('hashchange',setNav);
-  window.addEventListener('scroll',setNav,{passive:true});
+  let navFrame=0;
+  window.addEventListener('scroll',()=>{if(!navFrame)navFrame=requestAnimationFrame(()=>{navFrame=0;setNav();});},{passive:true});
   window.addEventListener('load',setNav);
   window.addEventListener('resize',setNav);
   setNav();
