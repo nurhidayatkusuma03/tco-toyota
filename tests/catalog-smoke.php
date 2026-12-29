@@ -62,6 +62,7 @@ if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
         $chrome = trim((string)shell_exec('command -v google-chrome'));
         require __DIR__.'/navbar-smoke.php';
         require __DIR__.'/estimate-smoke.php';
+        require __DIR__.'/merchandise-smoke.php';
     })($call);
 }
 foreach (['/','/index.html','/detail.html?unit=agya','/merchandise-detail.html','/catalog/units/agya'] as $path)
