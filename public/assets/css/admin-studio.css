@@ -246,3 +246,30 @@ body.builder-mode .builder-properties .text-align-tools label:has(:checked) {col
     accent-color:var(--green);width:16px;height:16px;min-height:0;margin:0;
 }
 .builder-mode .pb-style-grid input[type=color]:disabled {opacity:.35;cursor:not-allowed}
+
+/* Shared compact catalog list treatment, scoped to accessory and merchandise indexes. */
+body.catalog-admin-list .vehicle-heading{margin-bottom:22px;gap:12px}
+body.catalog-admin-list .vehicle-heading h1{margin-bottom:3px}
+body.catalog-admin-list .vehicle-heading .muted{margin:0;font-variant-numeric:tabular-nums}
+body.catalog-admin-list .vehicle-heading :is(.vehicle-button,.merch-link){border-radius:999px;padding:9px 17px;min-height:38px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+body.catalog-admin-list .media-filters{gap:8px;margin-bottom:16px;align-items:center}
+body.catalog-admin-list .media-filters :is(input,select,button){border-radius:9px}
+body.catalog-admin-list .media-filters .cancel{display:inline-flex;align-items:center;justify-content:center;min-height:37px;padding:0 12px;text-decoration:none;color:var(--soft);border:1px solid var(--line);border-radius:9px}
+body.catalog-admin-list .media-filters .cancel:hover{background:var(--raised);color:var(--ink)}
+body.catalog-admin-list .catalog-list-table{width:100%;min-width:760px}
+body.catalog-admin-list .catalog-list-table :is(th,td){padding:10px 14px;vertical-align:middle}
+body.catalog-admin-list .catalog-list-table th{font-weight:600}
+body.catalog-admin-list .catalog-list-table th:last-child{width:112px;text-align:center}
+body.catalog-admin-list .catalog-list-table td:last-child{width:112px}
+body.catalog-admin-list .catalog-list-table .vehicle-summary{gap:12px;min-width:200px}
+body.catalog-admin-list .catalog-list-table .vehicle-summary :is(img,.vehicle-placeholder){width:46px;height:46px;border-radius:8px}
+body.catalog-admin-list .catalog-list-table .vehicle-summary strong{font-weight:600}
+body.catalog-admin-list .catalog-list-table .accessory-price{white-space:nowrap;font-variant-numeric:tabular-nums}
+body.catalog-admin-list .catalog-list-table .catalog-row-actions{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+body.catalog-admin-list .catalog-row-actions form{margin:0;display:flex}
+body.catalog-admin-list .catalog-row-actions .catalog-action{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;padding:0;border:1px solid var(--line);border-radius:9px;background:var(--raised);color:var(--text);text-decoration:none;transition:background .16s,border-color .16s,color .16s}
+body.catalog-admin-list .catalog-row-actions .catalog-action:hover{background:var(--selected);color:var(--green);border-color:#526d4b}
+body.catalog-admin-list .catalog-row-actions .catalog-action-danger{color:var(--danger);background:transparent}
+body.catalog-admin-list .catalog-row-actions .catalog-action-danger:hover{background:#40282b;border-color:#794348;color:#ffb8b4}
+body.catalog-admin-list .catalog-action svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media(prefers-reduced-motion:reduce){body.catalog-admin-list .catalog-action{transition:none}}
