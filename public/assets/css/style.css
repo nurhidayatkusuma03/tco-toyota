@@ -978,3 +978,7 @@ body.home-page #katalog .catalog-tools {
     transform: translateY(15px) !important;
   }
 }
+
+/* Hero section navigation must never expose a horizontal scrollbar. */
+body.home-page .hero-progress { overflow: hidden; padding-inline-end: 8px; box-sizing: content-box; }
+body.home-page .hero-progress .progress-item { flex-shrink: 0; white-space: nowrap; }
