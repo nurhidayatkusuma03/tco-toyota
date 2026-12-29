@@ -93,10 +93,17 @@
     unit()?.heroComposite === true;
 
 
+  const unitRequests = new Map();
   async function loadUnit(slug) {
+    if (unitRequests.has(slug)) return unitRequests.get(slug);
+    const pending = fetchUnit(slug);
+    unitRequests.set(slug, pending);
+    try { return await pending; } finally { unitRequests.delete(slug); }
+  }
+  async function fetchUnit(slug) {
     if(window.TCO_LAYOUT_PREVIEW && window.TCO_UNIT_DATA[slug]) return true;
     try {
-      const response = await fetch(window.TCO_UNIT_ENDPOINT + '/' + encodeURIComponent(slug), {cache: 'no-store'});
+      const response = await fetch(window.TCO_UNIT_ENDPOINT + '/' + encodeURIComponent(slug), {cache: 'no-cache'});
       if (!response.ok) return false;
       window.TCO_UNIT_DATA[slug] = await response.json();
       return true;
@@ -174,6 +181,17 @@
     if (p.imagesByColor) return [urlOf(p.imagesByColor[selectedColor])].filter(Boolean);
     return [urlOf(p.image)].filter(Boolean);
   }
+
+  const deferredPhotos = new WeakMap();
+  const photoObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      photoObserver.unobserve(entry.target);
+      const start = deferredPhotos.get(entry.target);
+      deferredPhotos.delete(entry.target);
+      if (entry.target.isConnected) start?.();
+    }
+  }, {rootMargin: '300px'}) : null;
 
   function showPhoto(
     img,
@@ -283,7 +301,11 @@
       probe.src = url;
     }
 
-    next();
+    const media = img.closest('.part-card .part-media');
+    if (media && photoObserver) {
+      deferredPhotos.set(media, next);
+      photoObserver.observe(media);
+    } else next();
   }
 
 
@@ -529,6 +551,10 @@
       return;
     }
 
+    if (photoObserver) root.querySelectorAll('.part-media').forEach(node => {
+      photoObserver.unobserve(node);
+      deferredPhotos.delete(node);
+    });
     root.innerHTML = `
       <div class="parts-grid">
 
