@@ -28,7 +28,7 @@ Route::middleware('guest')->group(function () {
 });
 Route::middleware('auth')->prefix('admin')->group(function () {
     Route::post('/logout', [AdminAuthController::class,'logout'])->name('logout');
-    Route::middleware(\App\Http\Middleware\EnsureAdmin::class)->group(function(){
+    Route::middleware([\App\Http\Middleware\EnsureAdmin::class, \App\Http\Middleware\InvalidatePublicCache::class])->group(function(){
         Route::get('/',fn()=>view('admin.dashboard'))->name('admin.dashboard');
         Route::get('/media', [MediaController::class, 'index'])->name('admin.media.index');
         Route::get('/media/{id}/edit', [MediaController::class, 'index'])->whereNumber('id')->name('admin.media.edit');
