@@ -66,7 +66,7 @@
     }).join('');
   }
   function photo(p) {
-    return p.image ? `<img loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}">` : 'Foto belum tersedia';
+    return p.image ? `<img decoding="async" loading="lazy" src="${esc(p.image)}" alt="${esc(p.name)}">` : 'Foto belum tersedia';
   }
   function price(p) {
     if (Number.isFinite(p.price)) return p.price;
