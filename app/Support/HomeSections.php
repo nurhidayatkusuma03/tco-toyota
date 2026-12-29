@@ -9,6 +9,10 @@ final class HomeSections
 {
     public static function pages()
     {
+        return PublicCache::remember('home.pages', fn () => self::loadPages());
+    }
+    private static function loadPages()
+    {
         if (!Schema::hasColumn('pages', 'placement')) return collect();
         return DB::table('pages')->whereIn('placement', ['home', 'both'])
             ->where('published_at', '<=', now())->orderBy('id')->get()
@@ -16,6 +20,10 @@ final class HomeSections
     }
 
     public static function hidden(): array
+    {
+        return PublicCache::remember('home.hidden', fn () => self::loadHidden());
+    }
+    private static function loadHidden(): array
     {
         if (!Schema::hasTable('builtin_page_layouts')) return [];
         $settings = DB::table('builtin_page_layouts')->where('key','home')->value('settings');
