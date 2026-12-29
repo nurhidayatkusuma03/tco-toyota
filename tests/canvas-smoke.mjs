@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
 
-const test = `<!doctype html><body class="admin-page builder-mode">
+const test = `<!doctype html><meta charset="utf-8"><body class="admin-page builder-mode">
 <link rel="stylesheet" href="/admin-select.css">
 <label>Kategori<select id="choices">${Array.from({length:15},(_,i)=>'<option>'+i+' pilihan</option>').join('')}</select></label>
-<input hidden id="canvas-positions" value="{}">
+
 <button data-canvas="move">Move</button><button data-canvas="front" disabled>Front</button>
 <p id="pb-preview-status"></p>
 <iframe width="600" height="350" sandbox="allow-scripts" id="pb-preview-frame"></iframe>
@@ -20,9 +20,11 @@ query.value='12';query.dispatchEvent(new Event('input'));
 query.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
 if(document.querySelector('#choices').selectedIndex!==12)throw Error('select');
 let loads=0;
+
+document.addEventListener('canvas:save',e=>{window.saved=e.detail.value;document.body.dataset.last=JSON.stringify(e.detail);});
 const frame=document.querySelector('iframe');
 frame.onload=()=>loads++;
-const html=name=>'<base href="'+location.origin+'/"><main><section class="tco-block" data-preview-block="0"><h2>'+name+'</h2></section></main>'+
+const html=name=>'<base href="'+location.origin+'/"><body class="tco-content-page"><main class="tco-page-main"><section class="tco-block" data-preview-block="0"><h2>'+name+'</h2></section></main>'+
     '<script src="/custom-builder-preview.js"><\\/script><script src="/canvas-layout.js"><\\/script><script src="/check.js"><\\/script>';
 window.addEventListener('message',e=>{
     if(e.data==='loaded'){
@@ -32,8 +34,8 @@ window.addEventListener('message',e=>{
     if(e.data==='picked')setTimeout(()=>{
         document.querySelector('[data-canvas=front]').click();
         setTimeout(()=>{
-            const saved=Object.values(JSON.parse(document.querySelector('#canvas-positions').value))[0];
-            if(loads===1&&saved?.z===2&&saved.x>0)document.body.dataset.test='passed';
+            document.body.dataset.loads=loads;
+            if(loads===1&&window.saved?.z===2&&window.saved.x>0)document.body.dataset.test='passed';
         },150);
     },100);
 });

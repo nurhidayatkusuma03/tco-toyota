@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 
 function check(bool $ok, string $message): void {
-    if (!$ok) throw new RuntimeException('FAIL: '.$message);
+    if (!$ok) { fwrite(STDERR,'FAIL: '.$message.PHP_EOL); exit(1); }
     echo 'PASS: '.$message.PHP_EOL;
 }
 
