@@ -1,6 +1,8 @@
 @extends('admin.layout')
 @section('title',$vehicle?'Edit Unit':'Tambah Unit')
+@section('body-class','unit-studio')
 @section('content')
+<link rel="stylesheet" href="{{ asset('assets/css/unit-studio.css') }}">
 @php
     $value = fn ($key,$default=null) => old('form')==='vehicle' ? old($key,$default) : $default;
     $initialTab = str_starts_with((string)old('form'),'color-') ? 'colors' : (old('form')==='vehicle' ? old('editor_tab','info') : session('vehicle_editor_tab','info'));
@@ -11,30 +13,47 @@
         <div class="menu-editor-heading">
             <a class="menu-back-box" href="{{ route('admin.vehicles.index') }}" aria-label="Kembali ke daftar unit" title="Kembali"><span class="menu-back-chevron" aria-hidden="true"></span></a>
             <div><h1>{{ $vehicle?'Edit '.$vehicle->name:'Tambah Unit' }}</h1>
-                @if($vehicle)<span class="vehicle-editor-meta">{{ $vehicle->category }} · {{ $vehicle->slug }}</span>@endif
+
             </div>
         </div>
         <div class="vehicle-editor-actions">
             @if($vehicle && $vehicle->is_active)
-                <a class="menu-secondary-link" href="{{ route('public.detail',['unit'=>$vehicle->slug]) }}" target="_blank" rel="noopener">Lihat unit ↗</a>
+                <a class="menu-secondary-link" href="{{ route('public.detail',['unit'=>$vehicle->slug]) }}" target="_blank" rel="noopener">Lihat di website</a>
             @endif
             <button class="primary vehicle-editor-save" type="submit" form="vehicle-edit-form" data-vehicle-save>Simpan Unit</button>
         </div>
     </div>
+    <div class="studio-messages">
     @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
     @foreach($errors->all() as $error)<p class="error" role="alert">{{ $error }}</p>@endforeach
 
+    </div>
+    <div class="studio-workspace">
+    <nav class="studio-rail" aria-label="Editor kendaraan">
     <div class="vehicle-editor-tabs" role="tablist" aria-label="Pengaturan unit" hidden>
         <button type="button" role="tab" id="vehicle-tab-info" aria-controls="vehicle-panel-info" aria-selected="true" data-vehicle-tab="info">Informasi unit</button>
         <button type="button" role="tab" id="vehicle-tab-photos" aria-controls="vehicle-panel-photos" aria-selected="false" data-vehicle-tab="photos">Foto kendaraan</button>
         @if($vehicle)<button type="button" role="tab" id="vehicle-tab-colors" aria-controls="vehicle-panel-colors" aria-selected="false" data-vehicle-tab="colors">Warna <span class="vehicle-tab-count">{{ $colors->count() }}</span></button>@endif
     </div>
 
+    <div data-studio-colors hidden></div>
+    </nav>
+    <section class="studio-stage" aria-label="Pratinjau kendaraan" hidden>
+        <div class="studio-stage-tools" role="group" aria-label="Pilih foto pratinjau"></div>
+        <div class="studio-art">
+            <div class="studio-copy"><h2></h2><p></p></div>
+            <img alt="" hidden>
+            <p class="studio-empty" hidden>Belum ada foto</p>
+        </div>
+        <div class="studio-caption"></div>
+    </section>
+    <div class="studio-inspector">
     <form id="vehicle-edit-form" method="post" action="{{ $vehicle?route('admin.vehicles.update',$vehicle->id):route('admin.vehicles.store') }}">
         @csrf @if($vehicle) @method('PUT') @endif
         <input type="hidden" name="form" value="vehicle">
         <input type="hidden" name="editor_tab" value="{{ $initialTab==='photos'?'photos':'info' }}">
         <section class="panel vehicle-editor-panel" id="vehicle-panel-info" role="tabpanel" aria-labelledby="vehicle-tab-info" data-vehicle-panel="info">
+            <h2>Informasi unit</h2>
             <div class="vehicle-editor-grid">
                 <label>Nama model<input name="name" required maxlength="255" value="{{ $value('name',$vehicle->name??'') }}"></label>
                 <label>Slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ $value('slug',$vehicle->slug??'') }}" placeholder="innova-zenix"></label>
@@ -52,6 +71,7 @@
         </section>
 
         <section class="panel vehicle-editor-panel" id="vehicle-panel-photos" role="tabpanel" aria-labelledby="vehicle-tab-photos" data-vehicle-panel="photos">
+            <h2>Foto kendaraan</h2>
             <div class="vehicle-photo-grid">
                 @foreach(['poster_media_id'=>'Poster','hero_media_id'=>'Foto utama','front_media_id'=>'Tampak depan','rear_media_id'=>'Tampak belakang'] as $field=>$label)
                     @include('admin.vehicles.media-select',['field'=>$field,'label'=>$label,'selected'=>$value($field,$vehicle?->{$field})])
@@ -103,6 +123,8 @@
     @else
         <p class="muted vehicle-editor-note">Simpan unit terlebih dahulu untuk menambahkan variasi warna.</p>
     @endif
+    </div>
+    </div>
 </div>
 <script src="{{ asset('assets/js/admin-vehicle-editor.js') }}" defer></script>
 @endsection

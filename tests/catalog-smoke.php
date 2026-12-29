@@ -375,3 +375,7 @@ $newUnit=$call('/admin/vehicles/create')->getContent();
 check(str_contains($newUnit,'data-vehicle-tab="info"') && str_contains($newUnit,'data-vehicle-tab="photos"') &&
     !str_contains($newUnit,'data-vehicle-tab="colors"') && str_contains($newUnit,'Simpan unit terlebih dahulu'),
     'new unit has photo and info panels before color creation');
+
+check(str_contains($vehicleEditHtml,'unit-studio.css') && str_contains($vehicleEditHtml,'studio-stage-tools') &&
+    str_contains($vehicleEditHtml,'data-studio-colors') && str_contains($newUnit,'studio-inspector'),
+    'vehicle studio includes preview and property controls on edit and create');
