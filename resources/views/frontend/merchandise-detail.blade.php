@@ -36,14 +36,16 @@
       <div class="wide-container">
         <div class="merch-category-switcher" aria-label="Navigasi kategori merchandise"><button type="button" id="prev-merch-category" aria-label="Kategori sebelumnya">←</button><div><small>EXPLORE GR COLLECTION</small><strong id="merch-category-label">POLO SHIRT</strong><span id="merch-category-counter">01 / 09</span></div><button type="button" id="next-merch-category" aria-label="Kategori berikutnya">→</button></div>
         <div class="merch-products-heading">
-          <div><span class="merch-overline">EXPLORE THE ITEMS</span><h2>{{ $copy['products_title'] }} <em>{{ $copy['products_accent'] }}</em></h2><p>{{ $copy['products_body'] }}</p></div>
+          <div><span class="merch-overline">EXPLORE THE ITEMS</span><h2>{{ $copy['products_title'] }} <em>{{ $copy['products_accent'] }}</em></h2>@include('public.formatted-text',['format'=>$layout['formats']['products_body']??[],'content'=>$copy['products_body'],'textClass'=>''])
+</div>
           <label class="merch-detail-search"><span class="sr-only">Cari produk</span><input id="merch-product-search" type="search" placeholder="Cari nama produk, warna, atau Part Number..."><span>⌕</span></label>
         </div>
         @if(($layout['cards']['products']['placement']??'after')==='before') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['products']??[]]) @endif
         <div id="merch-product-grid" class="merch-product-grid native-cols-{{ $layout['columns']['products'] }}" aria-live="polite"></div>
         @if(($layout['cards']['products']['placement']??'after')==='after') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['products']??[]]) @endif
         <p id="merch-empty" class="merch-empty" hidden>Produk tidak ditemukan. Coba kata kunci lain.</p>
-        <p class="merch-detail-note">{{ $copy['products_note'] }}</p>
+        @include('public.formatted-text',['format'=>$layout['formats']['products_note']??[],'content'=>$copy['products_note'],'textClass'=>'merch-detail-note'])
+
         <a class="merch-back-link" href="index.html#merchandise">← Kembali ke semua kategori Merchandise</a>
       </div>
     </section>

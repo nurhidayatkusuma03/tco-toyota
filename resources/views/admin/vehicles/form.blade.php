@@ -2,7 +2,7 @@
 @section('title',$vehicle?'Edit Unit':'Tambah Unit')
 @section('body-class','unit-studio')
 @section('content')
-<link rel="stylesheet" href="{{ asset('assets/css/unit-studio.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/unit-studio.css') }}?v=20261229b">
 @php
     $value = fn ($key,$default=null) => old('form')==='vehicle' ? old($key,$default) : $default;
     $initialTab = str_starts_with((string)old('form'),'color-') ? 'colors' : (old('form')==='vehicle' ? old('editor_tab','info') : session('vehicle_editor_tab','info'));
@@ -30,7 +30,12 @@
     </div>
     <div class="studio-workspace">
     <nav class="studio-rail" aria-label="Editor kendaraan">
-    <div class="vehicle-editor-tabs" role="tablist" aria-label="Pengaturan unit" hidden>
+    <div class="unit-jumps">
+        <a href="#vehicle-panel-info">Informasi unit</a>
+        <a href="#vehicle-panel-photos">Foto kendaraan</a>
+        @if($vehicle)<a href="#vehicle-panel-colors">Variasi warna</a>@endif
+    </div>
+    <div class="vehicle-editor-tabs"  role="tablist" aria-label="Pengaturan unit" hidden>
         <button type="button" role="tab" id="vehicle-tab-info" aria-controls="vehicle-panel-info" aria-selected="true" data-vehicle-tab="info">Informasi unit</button>
         <button type="button" role="tab" id="vehicle-tab-photos" aria-controls="vehicle-panel-photos" aria-selected="false" data-vehicle-tab="photos">Foto kendaraan</button>
         @if($vehicle)<button type="button" role="tab" id="vehicle-tab-colors" aria-controls="vehicle-panel-colors" aria-selected="false" data-vehicle-tab="colors">Warna <span class="vehicle-tab-count">{{ $colors->count() }}</span></button>@endif
@@ -48,6 +53,7 @@
         <div class="studio-caption"></div>
     </section>
     <div class="studio-inspector">
+    <div class="unit-context">Katalog / Unit kendaraan</div>
     <form id="vehicle-edit-form" method="post" action="{{ $vehicle?route('admin.vehicles.update',$vehicle->id):route('admin.vehicles.store') }}">
         @csrf @if($vehicle) @method('PUT') @endif
         <input type="hidden" name="form" value="vehicle">
@@ -61,8 +67,10 @@
                 <label>Judul tampilan<input name="title" maxlength="255" value="{{ $value('title',$vehicle->title??'') }}"></label>
                 <label>Tagline<input name="tagline" maxlength="255" value="{{ $value('tagline',$vehicle->tagline??'') }}"></label>
                 <label>Grade (pisahkan dengan koma)<input name="grades" maxlength="1000" value="{{ $value('grades',implode(', ',json_decode($vehicle->grades??'[]',true)??[])) }}" placeholder="E, G, GR"></label>
+                <h3>Referensi katalog</h3>
                 <label>Sumber informasi<textarea name="source" rows="3" maxlength="4000">{{ $value('source',$vehicle->source??'') }}</textarea></label>
                 <label>Catatan visual<textarea name="visual_note" rows="3" maxlength="4000">{{ $value('visual_note',$vehicle->visual_note??'') }}</textarea></label>
+                <h3>Publikasi</h3>
                 <label>Urutan<input type="number" name="sort_order" min="0" max="100000" required value="{{ $value('sort_order',$vehicle->sort_order??0) }}"></label>
                 <fieldset class="menu-status-field vehicle-editor-status"><legend>Tampilkan di website</legend>
                     <input type="hidden" name="is_active" value="0"><label class="menu-toggle"><input name="is_active" type="checkbox" value="1" @checked($value('is_active',$vehicle->is_active??false))> Aktif</label>
@@ -126,5 +134,5 @@
     </div>
     </div>
 </div>
-<script src="{{ asset('assets/js/admin-vehicle-editor.js') }}" defer></script>
+<script src="{{ asset('assets/js/admin-vehicle-editor.js') }}?v=20261229b" defer></script>
 @endsection

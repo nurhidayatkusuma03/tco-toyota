@@ -6,8 +6,8 @@
 @endphp
 <tr class="{{ $child?'menu-child-row':'' }}">
     <td><div class="menu-order-controls">
-        @foreach(['up'=>'↑','down'=>'↓'] as $direction=>$arrow)
-            <form method="post" action="{{ route('admin.cms.menu.move',$menu->id) }}">@csrf<input type="hidden" name="direction" value="{{ $direction }}"><button type="submit" class="menu-order-button" aria-label="{{ $direction==='up'?'Naikkan':'Turunkan' }} {{ $menu->label }}" title="{{ $direction==='up'?'Naikkan':'Turunkan' }}" @disabled(($direction==='up'&&$position===0)||($direction==='down'&&$position===$count-1))>{{ $arrow }}</button></form>
+        @foreach(['up','down'] as $direction)
+            <form method="post" action="{{ route('admin.cms.menu.move',$menu->id) }}">@csrf<input type="hidden" name="direction" value="{{ $direction }}"><button type="submit" class="menu-order-button" data-order="{{ $direction }}" aria-label="{{ $direction==='up'?'Naikkan':'Turunkan' }} {{ $menu->label }}" title="{{ $direction==='up'?'Naikkan':'Turunkan' }}" @disabled(($direction==='up'&&$position===0)||($direction==='down'&&$position===$count-1))></button></form>
         @endforeach
     </div></td>
     <td><span class="menu-name">@if($child)<span class="menu-indent" aria-label="Submenu">↳</span>@endif{{ $menu->label }}</span></td>

@@ -22,7 +22,7 @@
             button.hidden=!choices.includes(button.dataset.angle)||choices.length<2;
             button.setAttribute('aria-pressed',String(angle===button.dataset.angle));
         }
-        const name=main.elements.namedItem('name').value.trim();
+        const name=main.elements.namedItem('name').value.trim() || 'Unit baru';
         stage.querySelector('h2').textContent=(main.elements.namedItem('title').value.trim()||name).replaceAll('|',' ');
         stage.querySelector('.studio-copy p').textContent=main.elements.namedItem('tagline').value;
         const url=angle&&imageUrl(source,angle);
@@ -41,7 +41,7 @@
         const button=document.createElement('button');button.type='button';
         const swatch=item.querySelector('.color-swatch');
         if(swatch)button.append(swatch.cloneNode());
-        const label=document.createElement('span');label.textContent=item.querySelector('strong').textContent.trim();
+        const label=document.createElement('span');label.textContent=item.id==='vehicle-new-color'?'Tambah warna baru':item.querySelector('input[name=name]')?.value || 'Tanpa nama';
         button.append(label);
         if(item.querySelector('[name="is_default"]:checked')){
             const badge=document.createElement('small');badge.textContent='Default';button.append(badge);
@@ -71,7 +71,7 @@
         save.hidden=name==='colors';
         if(name!=='colors')tabField.value=name;
     }
-    root.querySelector('.vehicle-editor-tabs').hidden=false;
+
     tabs.forEach((tab,index)=>{
         tab.addEventListener('click',()=>show(tab.dataset.vehicleTab));
         tab.addEventListener('keydown',event=>{
@@ -99,8 +99,7 @@
             preview();
         }
     });
-    stage.hidden=false;
-    root.classList.add('studio-ready');
+
     // Reveal hidden fields before the browser focuses the first invalid input.
     let revealing=false;
     root.addEventListener('invalid',event=>{
@@ -118,4 +117,7 @@
         if([...dirty].some(form=>form!==event.target)&&!confirm('Ada perubahan pada form lain yang belum disimpan. Lanjutkan dan abaikan perubahan tersebut?'))event.preventDefault();
     });
     show(root.dataset.initialTab);
+    root.querySelector('.vehicle-editor-tabs').hidden=false;
+    stage.hidden=false;
+    root.classList.add('studio-ready');
 })();

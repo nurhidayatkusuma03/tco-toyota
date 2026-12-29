@@ -83,11 +83,11 @@
         blocks.forEach((block,index)=>{
             const card=node('div',null,'pb-block');
             const head=node('div',null,'pb-block-head');head.draggable=true;head.dataset.index=index;
-            const toggle=button('⠿',()=>{selectedCustom=null;selected=new Set([index]);render();focusPreview();document.dispatchEvent(new Event('builder:properties'));});
-            toggle.setAttribute('aria-label','Pilih komponen');toggle.setAttribute('aria-pressed',String(selected.has(index)));card.classList.toggle('is-selected',selected.has(index));
+            const toggle=button('',()=>{selectedCustom=null;selected=new Set([index]);render();focusPreview();document.dispatchEvent(new Event('builder:properties'));});
+            toggle.classList.add('layer-grip');toggle.setAttribute('aria-label','Pilih komponen');toggle.setAttribute('aria-pressed',String(selected.has(index)));card.classList.toggle('is-selected',selected.has(index));
             const title=button(block.heading||config.types[block.type]||'Komponen',()=>{selectedCustom=null;selected=new Set([index]);render();focusPreview();document.dispatchEvent(new Event('builder:properties'));},'builder-layer-select');title.setAttribute('aria-pressed',String(selected.has(index)));
-            const up=button('↑',()=>swap(index,index-1));up.disabled=index===0;up.setAttribute('aria-label','Naikkan komponen');
-            const down=button('↓',()=>swap(index,index+1));down.disabled=index===blocks.length-1;down.setAttribute('aria-label','Turunkan komponen');
+            const up=button('',()=>swap(index,index-1));up.dataset.order='up';up.disabled=index===0;up.setAttribute('aria-label','Naikkan komponen');
+            const down=button('',()=>swap(index,index+1));down.dataset.order='down';down.disabled=index===blocks.length-1;down.setAttribute('aria-label','Turunkan komponen');
             const remove=button('Hapus',()=>{if(!confirm('Hapus komponen ini dari halaman?'))return;blocks.splice(index,1);selectedCustom=null;selected=new Set(blocks.length?[Math.min(index,blocks.length-1)]:[]);render();changed();},'pb-remove');
             head.append(toggle,title,up,down,remove);
             head.addEventListener('dragstart',e=>{dragFrom=index;e.dataTransfer.setData('text/plain',String(index));e.dataTransfer.effectAllowed='move';});
@@ -98,7 +98,23 @@
             if(selected.has(index)){
                 const body=node('div',null,'pb-block-body');body.append(node('h3',config.types[block.type]||'Komponen','builder-property-title'));
                 if(block.type!=='divider')body.append(bind(block,'heading','Judul komponen'));
-                if(['text','hero','split'].includes(block.type))body.append(bind(block,'body','Konten','textarea'));
+                if(['text','hero','split'].includes(block.type)){
+                    body.append(bind(block,'body','Konten','textarea'));
+                    const controls=$('text-options').content.cloneNode(true);
+                    for(const input of controls.querySelectorAll('[data-format]')){
+                        const key=input.dataset.format;
+                        const value=block.format?.[key]??'default';
+                        if(input.type==='radio'){
+                            input.name='paragraph-align-'+index;
+                            input.checked=input.value===value;
+                        }else input.value=value;
+                        input.addEventListener('change',()=>{
+                            block.format={...block.format,[key]:input.value};
+                            changed();
+                        });
+                    }
+                    body.append(controls);
+                }
                 if(['image','hero','split'].includes(block.type)){
                     body.append(field('Gambar dari Media Library',mediaSelect(block.media_id,v=>block.media_id=v)));
                     body.append(bind(block,'alt','Deskripsi gambar (opsional)'));
@@ -124,7 +140,7 @@
                 const details=node('details');details.append(node('summary','Pengaturan tampilan'));
                 const grid=node('div',null,'pb-style-grid');
                 grid.append(bind(block,'background','Warna latar','color',null,block.type==='hero'?'#18382b':'#ffffff'),bind(block,'color','Warna teks','color',null,block.type==='hero'?'#ffffff':'#202923'),
-                    bind(block,'align','Perataan','select',[['left','Kiri'],['center','Tengah'],['right','Kanan']],'left'),
+                    bind(block,'align','Perataan blok','select',[['left','Kiri'],['center','Tengah'],['right','Kanan']],'left'),
                     bind(block,'heading_size','Ukuran judul','select',[['small','Kecil'],['medium','Sedang'],['large','Besar']],'medium'),
                     bind(block,'width','Lebar','select',[['normal','Ringkas'],['wide','Lebar'],['full','Penuh']],'wide'),
                     bind(block,'spacing','Jarak','select',[['compact','Rapat'],['normal','Normal'],['spacious','Lapang']],'normal'));

@@ -122,7 +122,7 @@ $standaloneId=DB::table('media')->insertGetId($standalone);
 $photo=DB::table('media')->find($standaloneId);
 
 $blocks=[
-    ['type'=>'hero','heading'=>'Ban Toyota','body'=>'Katalog informasi','media_id'=>$photo->id],
+    ['type'=>'hero','heading'=>'Ban Toyota','body'=>'Katalog informasi','format'=>['kind'=>'quote','align'=>'center','size'=>'18px','weight'=>'700','leading'=>'1.5'],'media_id'=>$photo->id],
     ['type'=>'text','heading'=>'Informasi','body'=>'<script>alert(1)</script>','background'=>'#f0f0f0'],
     ['type'=>'image','media_id'=>$photo->id],['type'=>'split','heading'=>'Detail','image_side'=>'right','media_id'=>$photo->id],
     ['type'=>'gallery','media_ids'=>[$photo->id],'columns'=>2],
@@ -139,15 +139,19 @@ check($built->template==='builder' && count(json_decode($built->sections,true))=
 check($call('/pages/builder-test')->getStatusCode()===404,'draft builder page hidden');
 $preview=$cms->previewPage($make($payload),$builder)->getContent();
 check(str_contains($preview,'Ban Toyota') && str_contains($preview,'185/65 R15') && str_contains($preview,'Apa itu TCO?'),'preview renders hero, table and FAQ');
+check(str_contains($preview,'<blockquote') && str_contains($preview,'text-align:center;font-size:18px;line-height:1.5;font-weight:700'),'formatted hero preview');
 check(!str_contains($preview,'<script>alert(1)</script>') && str_contains($preview,'&lt;script&gt;'),'builder treats content as text, not executable HTML');
 check(str_contains($preview,'merchandise-detail.html?category=') && str_contains($preview,'detail.html?unit='),'preview includes live catalog links');
 $payload['published']='1';$cms->save($make($payload),'pages',$built->id);
+check(str_contains($call('/pages/builder-test')->getContent(),'text-align:center;font-size:18px;line-height:1.5;font-weight:700'),'published typography survives reload');
 check($call('/pages/builder-test')->getStatusCode()===200,'published builder page accessible');
 $refused=false;
 try { app(\App\Http\Controllers\MediaController::class)->destroy($photo->id); } catch (\Illuminate\Validation\ValidationException $e) { $refused=true; }
 check($refused,'media still in use cannot be deleted');
 foreach ([
     [['type'=>'unknown']],
+    [['type'=>'text','format'=>['size'=>'url(invalid)']]],
+    [['type'=>'text','format'=>['kind'=>'script']]],
     [['type'=>'catalog','source'=>'ban']],
     [['type'=>'image','media_id'=>9999999]],
     [['type'=>'text','background'=>'red;display:none']],
@@ -174,6 +178,7 @@ $original=$call('/')->getContent();
 check(str_contains($original,'MORE STYLE') && strpos($original,'id="katalog"')<strpos($original,'id="merchandise"'),'default home layout preserved');
 $home=$native->defaults('home');
 $home['fields']['hero_title']='Layout Test <script>alert(9)</script>';
+$home['formats']['catalog_body']=['align'=>'right','kind'=>'ordered'];
 $home['order']=['home','merchandise','katalog','contact'];
 $home['columns']['katalog']='2';
 $home['hero_media_id']=$photo->id;
@@ -182,6 +187,7 @@ check(str_contains($preview,'Layout Test &lt;script&gt;') && !str_contains($prev
 check(!str_contains($call('/')->getContent(),'Layout Test'),'preview does not publish');
 $nativeController->update($make($home),'home',$native);
 $html=$call('/index.html')->getContent();
+check(str_contains($html,'<ol ') && str_contains($html,'text-align:right') && $native->get('home')['formats']['catalog_body']['kind']==='ordered','built-in text formatting survives reload');
 check(str_contains($html,'Layout Test') && strpos($html,'id="merchandise"')<strpos($html,'id="katalog"') && str_contains($html,'id="model-grid"'),'saved native layout changes live homepage without removing catalog');
 $rejected=false;
 try { $native->validate('home',array_replace($home,['order'=>['home','contact','contact','katalog']])); } catch (\Illuminate\Validation\ValidationException $e) { $rejected=true; }
@@ -400,13 +406,30 @@ check(!str_contains($call('/')->getContent(),'admin-studio.css'),'public home ex
 if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
     $chrome=trim((string)shell_exec('command -v google-chrome'));
     check($chrome!=='','Chrome available for editor checks');
-    foreach (['/admin/cms/pages/create','/admin/cms/builtin/home/edit'] as $path) {
+    foreach (['/admin/cms/pages/create','/admin/cms/pages/'.$built->id.'/edit','/admin/cms/builtin/home/edit','/admin/vehicles/'.$vehicle->id.'/edit','/admin/vehicles/create'] as $path) {
         $html=$call($path)->getContent();
         $html=preg_replace('~(src|href)="https?://[^"]*/assets/(css|js)/~', '$1="file://'.realpath(__DIR__.'/../public/assets').'/$2/', $html);
         $probe=<<<'JS'
 <script>
+window.addEventListener('error',event=>{document.body.dataset.probeError=event.message+' '+event.lineno;});
 window.fetch=async()=>new Response('<p>Preview</p>',{status:200});
 document.addEventListener('DOMContentLoaded',()=>{
+    const unit=document.querySelector('[data-vehicle-editor]');
+    if(unit){
+        if(!unit.matches('.studio-ready')||!unit.querySelector('.studio-stage').offsetWidth)throw Error('Unit initialization');
+        unit.querySelector('[data-vehicle-tab="photos"]').click();
+        if(!unit.querySelector('#vehicle-panel-photos').offsetWidth||unit.querySelector('#vehicle-panel-info').offsetWidth)throw Error('Photos');
+        const colors=unit.querySelector('[data-vehicle-tab="colors"]');
+        if(colors){
+            colors.click();
+            unit.querySelector('[data-studio-colors] button:last-child').click();
+            if(!unit.querySelector('#vehicle-new-color input[name=name]').offsetWidth)throw Error('Color form');
+        }
+        unit.querySelector('[data-vehicle-tab="info"]').click();
+        if(!unit.querySelector('#vehicle-panel-info').offsetWidth)throw Error('Info');
+        document.body.dataset.studioCheck='passed';
+        return;
+    }
     const toggle=document.querySelector('[data-expand-canvas]');
     const frame=document.querySelector('#pb-preview-frame');
     const width=()=>frame.parentElement.clientWidth;
@@ -418,6 +441,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(width()!==before)throw Error('Restore');
     const search=document.querySelector('[data-component-search]');
     if(search){
+        document.querySelector('[data-add-block="text"]').click();
+        document.querySelector('#builder-properties [data-format=align][value=right]').click();
+        const kind=document.querySelector('#builder-properties [data-format=kind]');
+        kind.value='bullets';kind.dispatchEvent(new Event('change'));
+        const format=JSON.parse(document.querySelector('#builder-data').value).at(-1).format;
+        if(format.align!=='right'||format.kind!=='bullets')throw Error('Text controls');
         search.value='custom';search.dispatchEvent(new Event('input'));
         const visible=[...document.querySelectorAll('[data-add-block]')].filter(b=>b.offsetWidth);
         if(visible.length!==1||visible[0].dataset.addBlock!=='cards')throw Error('Filter');
@@ -436,6 +465,7 @@ JS;
         try {
             file_put_contents($file,str_replace('</head>',$probe.'</head>',$html));
             $dom=shell_exec(escapeshellarg($chrome).' --headless --disable-gpu --disable-dev-shm-usage --window-size=1366,850 --virtual-time-budget=1500 --dump-dom '.escapeshellarg('file://'.$file));
+            if(preg_match('/data-probe-error="([^"]*)"/',(string)$dom,$failure)) echo 'Chrome error '.$failure[1].PHP_EOL;
             check(str_contains((string)$dom,'data-studio-check="passed"'),'Chrome builder interactions '.$path);
         } finally { unlink($file); }
     }

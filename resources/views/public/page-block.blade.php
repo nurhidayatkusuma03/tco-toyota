@@ -16,19 +16,19 @@
         @if($type==='hero')
             <div class="tco-builder-hero {{ $media?'has-media':'' }}">
                 @if($media)<img src="{{ route('public.media',$media->id) }}" alt="{{ $block['alt']??$media->alt_text??'' }}">@endif
-                <div class="tco-hero-copy"><h1>{{ $heading?:$page->title }}</h1>@if($body)<p class="tco-preserve">{{ $body }}</p>@endif</div>
+                <div class="tco-hero-copy"><h1>{{ $heading?:$page->title }}</h1>@if($body)@include('public.formatted-text',['format'=>$block['format']??[],'content'=>$body,'textClass'=>'tco-preserve'])@endif</div>
             </div>
         @elseif($type==='divider')
             <hr class="tco-divider">
         @elseif($type==='split')
             <div class="tco-split {{ ($block['image_side']??'left')==='right'?'tco-split-right':'' }}">
                 @if($media)<img class="tco-block-photo" src="{{ route('public.media',$media->id) }}" alt="{{ $block['alt']??$media->alt_text??'' }}" loading="lazy">@endif
-                <div>@if($heading)<h2>{{ $heading }}</h2>@endif @if($body)<div class="tco-preserve">{{ $body }}</div>@endif</div>
+                <div>@if($heading)<h2>{{ $heading }}</h2>@endif @if($body)@include('public.formatted-text',['format'=>$block['format']??[],'content'=>$body,'textClass'=>'tco-preserve'])@endif</div>
             </div>
         @else
             @if($heading)<h2>{{ $heading }}</h2>@endif
             @if($type==='text')
-                <div class="tco-preserve">{{ $body }}</div>
+                @include('public.formatted-text',['format'=>$block['format']??[],'content'=>$body,'textClass'=>'tco-preserve'])
             @elseif($type==='image')
                 @if($media)<img class="tco-block-photo" src="{{ route('public.media',$media->id) }}" alt="{{ $block['alt']??$media->alt_text??'' }}" loading="lazy">@endif
             @elseif($type==='gallery')

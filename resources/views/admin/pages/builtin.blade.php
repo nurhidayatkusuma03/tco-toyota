@@ -7,7 +7,7 @@
     <div class="menu-editor-heading"><a class="menu-back-box" href="{{ route('admin.cms.index','pages') }}" aria-label="Kembali"><span class="menu-back-chevron" aria-hidden="true"></span></a><div class="builder-title"><span>Page Builder</span><h1>{{ $definition['title'] }}</h1></div></div>
     @include('admin.pages.partials.preview-devices')
     <div class="native-toolbar-actions">
-        <a class="menu-secondary-link" href="{{ $publicUrl }}" target="_blank" rel="noopener">Lihat halaman ↗</a>
+        <a class="menu-secondary-link" href="{{ $publicUrl }}" target="_blank" rel="noopener">Lihat halaman</a>
         <button class="primary native-save" type="submit" form="builtin-editor">Simpan perubahan</button>
     </div>
 </div>
@@ -36,14 +36,14 @@
                         @endif
                         <button type="button" class="native-row-select" data-select="{{ $id }}" aria-controls="native-panel-{{ $id }}" aria-pressed="false">{{ $definition['sections'][$id]['label'] }}</button>
                         @if($key==='home' && $id!=='home')
-                        <div class="native-order-buttons"><button type="button" data-move="-1" title="Naikkan" aria-label="Naikkan {{ $definition['sections'][$id]['label'] }}">↑</button><button type="button" data-move="1" title="Turunkan" aria-label="Turunkan {{ $definition['sections'][$id]['label'] }}">↓</button></div>
+                        <div class="native-order-buttons"><button type="button" data-move="-1" title="Naikkan" aria-label="Naikkan {{ $definition['sections'][$id]['label'] }}"></button><button type="button" data-move="1" title="Turunkan" aria-label="Turunkan {{ $definition['sections'][$id]['label'] }}"></button></div>
                         @endif
                     </div>
                     @endforeach
                 </div>
                 <p class="native-sr-only" id="native-order-announcement" aria-live="polite"></p>
             </div>
-            <div class="builder-outline-foot"><a class="menu-secondary-link" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Media Library ↗</a></div>
+            <div class="builder-outline-foot"><a class="menu-secondary-link" href="{{ route('admin.media.index') }}" target="_blank" rel="noopener">Media Library</a></div>
         </section>
         <section class="panel native-preview builder-pane builder-canvas" data-builder-pane="canvas">
             <div class="builder-canvas-head"><button type="button" class="canvas-expand" aria-pressed="false" data-expand-canvas>Perluas</button><p class="pb-preview-status" id="pb-preview-status" role="status">Memuat pratinjau…</p><button type="button" class="builder-icon-action" id="pb-refresh" title="Perbarui pratinjau" aria-label="Perbarui pratinjau">Muat ulang</button></div>
@@ -68,6 +68,7 @@
                             <label for="native-field-{{ $name }}">{{ $spec[0] }}</label>
                             @if($spec[2]==='textarea')
                             <textarea id="native-field-{{ $name }}" name="fields[{{ $name }}]" required maxlength="5000" rows="3">{{ old('fields.'.$name,$layout['fields'][$name]) }}</textarea>
+                            @include('admin.pages.text-controls',['fieldKey'=>$name])
                             @else
                             <input id="native-field-{{ $name }}" name="fields[{{ $name }}]" required type="{{ $spec[2] }}" maxlength="{{ $spec[2]==='url'?2048:255 }}" value="{{ old('fields.'.$name,$layout['fields'][$name]) }}">
                             @endif
@@ -109,6 +110,6 @@
     </div>
 </form>
 <script src="{{ asset('assets/js/admin-builder-shell.js') }}" defer></script>
-<script src="{{ asset('assets/js/admin-card-editor.js') }}" defer></script>
+<script src="{{ asset('assets/js/admin-card-editor.js') }}?v=20261229b" defer></script>
 <script src="{{ asset('assets/js/admin-builtin-page.js') }}" defer></script>
 @endsection

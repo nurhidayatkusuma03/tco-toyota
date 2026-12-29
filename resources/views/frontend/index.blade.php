@@ -37,7 +37,12 @@
         <div class="hero-copy">
           <p class="hero-kicker">{{ $copy['hero_kicker'] }}</p>
           <h1 id="hero-heading"><span>{{ $copy['hero_title'] }}</span><span class="gradient-text">{{ $copy['hero_accent'] }}</span></h1>
-          <p class="hero-description">@if($copy['hero_body'] === \App\Support\BuiltinPages::PAGES['home']['sections']['home']['fields']['hero_body'][1])Lengkapi perjalananmu dengan berbagai pilihan aksesori original Toyota,<br class="desktop-only"> dirancang untuk gaya, kenyamanan, dan pengalaman berkendara yang lebih maksimal.@else{{ $copy['hero_body'] }}@endif</p>
+          @if(!\App\Support\TextFormat::customized($layout['formats']['hero_body']??[], $copy['hero_body']))
+              <p class="hero-description">@if($copy['hero_body'] === \App\Support\BuiltinPages::PAGES['home']['sections']['home']['fields']['hero_body'][1])Lengkapi perjalananmu dengan berbagai pilihan aksesori original Toyota,<br class="desktop-only"> dirancang untuk gaya, kenyamanan, dan pengalaman berkendara yang lebih maksimal.@else{{ $copy['hero_body'] }}@endif</p>
+          @else
+              @include('public.formatted-text',['format'=>$layout['formats']['hero_body']??[],'content'=>$copy['hero_body'],'textClass'=>'hero-description'])
+          @endif
+
         </div>
         <nav class="hero-progress" aria-label="Navigasi cepat antar bagian">
           @foreach($layout['order'] as $jump)
@@ -61,7 +66,8 @@
     <section id="katalog" @include('frontend.partials.catalog-card-attributes',['config'=>$layout['cards']['katalog']??[]]) class="catalog-section section-anchor" aria-labelledby="catalog-title">
       <div class="wide-container">
         <div class="section-intro">
-          <div><span class="small-index">EXPLORE THE COLLECTION / 02</span><h2 id="catalog-title">{{ $copy['catalog_title'] }} <span>{{ $copy['catalog_accent'] }}</span></h2><p>{{ $copy['catalog_body'] }}</p></div>
+          <div><span class="small-index">EXPLORE THE COLLECTION / 02</span><h2 id="catalog-title">{{ $copy['catalog_title'] }} <span>{{ $copy['catalog_accent'] }}</span></h2>@include('public.formatted-text',['format'=>$layout['formats']['catalog_body']??[],'content'=>$copy['catalog_body'],'textClass'=>''])
+</div>
           <div class="catalog-counter" id="catalog-counter">0 UNIT <span>↘</span></div>
         </div>
         <div class="catalog-tools">
@@ -81,7 +87,8 @@
     <div class="wide-container">
       <div class="merch-intro">
         <div><span class="small-index">EXPLORE THE COLLECTION / 03</span><h2 id="merch-title">{{ $copy['merch_title'] }} <span>{{ $copy['merch_accent'] }}</span></h2>
-        <p>{{ $copy['merch_body'] }}</p></div>
+        @include('public.formatted-text',['format'=>$layout['formats']['merch_body']??[],'content'=>$copy['merch_body'],'textClass'=>''])
+</div>
         <div class="merch-mark">GR <span>COLLECTION</span></div>
       </div>
       <div class="merch-toolbar">
@@ -106,7 +113,8 @@
           <span class="small-index light">LET'S MAKE IT YOURS / 04</span>
           <img src="{{ asset('assets/branding/kalla-toyota-white.png') }}" alt="Kalla Toyota"class="contact-deco-logo">
       </div>
-        <div class="contact-main"><div><h2>{{ $copy['contact_title'] }}<br>{{ $copy['contact_title2'] }} <em>{{ $copy['contact_accent'] }}</em></h2><p>{{ $copy['contact_body'] }}</p></div><a class="contact-button" href="{{ $copy['contact_url'] }}" target="_blank" rel="noopener noreferrer">{{ $copy['contact_button'] }} <span>↗</span></a></div>
+        <div class="contact-main"><div><h2>{{ $copy['contact_title'] }}<br>{{ $copy['contact_title2'] }} <em>{{ $copy['contact_accent'] }}</em></h2>@include('public.formatted-text',['format'=>$layout['formats']['contact_body']??[],'content'=>$copy['contact_body'],'textClass'=>''])
+</div><a class="contact-button" href="{{ $copy['contact_url'] }}" target="_blank" rel="noopener noreferrer">{{ $copy['contact_button'] }} <span>↗</span></a></div>
         <div class="contact-bottom"><span>TOYOTA CUSTOMIZATION OPTION</span><span>BUILT FOR PERSONAL EXPRESSION</span></div>
       </div>
     </section>

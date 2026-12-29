@@ -1,5 +1,5 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="media-upload" content="{{ route('admin.media.store') }}"><meta name="media-base" content="{{ url('media') }}"><meta name="media-options" content="{{ route('admin.cms.page.media') }}"><script src="{{ asset('assets/js/admin-media-picker.js') }}" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield('title') | TCO Toyota</title><link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}"><link rel="stylesheet" href="{{ asset('assets/css/cms.css') }}">@if(trim($__env->yieldContent('body-class'))==='builder-mode')<link rel="stylesheet" href="{{ asset('assets/css/page-builder.css') }}">@endif
-<link rel="stylesheet" href="{{ asset('assets/css/admin-studio.css') }}"></head>
+<link rel="stylesheet" href="{{ asset('assets/css/admin-studio.css') }}?v=20261229b"></head>
 <body class="admin-page @yield('body-class')">
 <aside>
     <a class="brand" href="{{ route('admin.dashboard') }}">TCO <span>TOYOTA</span></a>
@@ -29,7 +29,7 @@
 </aside>
 <main class="workspace">
     <header>
-        <a class="visit-site" href="{{ route('public.home') }}" target="_blank" rel="noopener">Lihat website ↗</a>
+        <a class="visit-site" href="{{ route('public.home') }}" target="_blank" rel="noopener">Lihat website</a>
         <div class="account"><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->role==='super_admin'?'Super Admin':'Admin Toyota' }}</small></div>
         <form method="post" action="{{ route('logout') }}">@csrf<button class="secondary">Keluar</button></form>
     </header>

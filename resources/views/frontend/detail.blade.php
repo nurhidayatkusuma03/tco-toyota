@@ -46,7 +46,8 @@
         @if(($layout['cards']['parts']['placement']??'after')==='before') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['parts']??[]]) @endif
         <section class="parts-section"><div class="section-heading"><h2>{{ $copy['parts_title'] }}</h2><p>Harga merupakan <strong>RTCO After Tax (Selling Price to Customer)</strong> pada dokumen National TCO Master Part and Price List Juli 2026. Bukan harga transaksi maupun penawaran aktif.</p></div><div id="tab-content" role="tabpanel" aria-live="polite"></div></section>
         @if(($layout['cards']['parts']['placement']??'after')==='after') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['parts']??[]]) @endif
-        <div class="information-note"><strong>{{ $copy['info_title'] }}</strong><p>{{ $copy['info_body'] }}</p></div>
+        <div class="information-note"><strong>{{ $copy['info_title'] }}</strong>@include('public.formatted-text',['format'=>$layout['formats']['info_body']??[],'content'=>$copy['info_body'],'textClass'=>''])
+</div>
       </div>
     </section>
   </main>

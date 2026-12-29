@@ -53,7 +53,7 @@
             const chosen=node('div',undefined,'card-selection-info');
             chosen.append(node('strong',record.title||'Card katalog terpilih'));
             if(Number.isSafeInteger(record.id)&&record.id>0&&root.dataset.editUrl){
-              const link=node('a','Edit data item ↗','menu-secondary-link');
+              const link=node('a','Edit data item','menu-secondary-link');
               link.href=root.dataset.editUrl.replace('__ID__',String(record.id));link.target='_blank';link.rel='noopener';chosen.append(link);
             }
             root.append(chosen);
@@ -77,13 +77,13 @@
       const list=node('div',undefined,'card-editor-list');
       value.items.forEach((c,i)=>{
         const row=node('div',undefined,'card-editor-row');row.classList.toggle('is-selected',selected===i);
-        const grip=button('⠿',()=>{},'card-editor-grip');grip.draggable=true;grip.title='Tarik untuk mengurutkan';
+        const grip=button('',()=>{},'card-editor-grip');grip.draggable=true;grip.title='Tarik untuk mengurutkan';
         grip.addEventListener('dragstart',e=>{drag=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move';});
         grip.addEventListener('dragend',()=>{drag=-1;});
         row.addEventListener('dragover',e=>{if(drag>=0)e.preventDefault();});
         row.addEventListener('drop',e=>{e.preventDefault();if(drag>=0)move(drag,i);drag=-1;});
         const choose=button(c.title||'Card '+(i+1),()=>{selected=i;render();},'card-editor-choice');choose.setAttribute('aria-pressed',String(selected===i));
-        const up=button('↑',()=>move(i,i-1)),down=button('↓',()=>move(i,i+1));up.disabled=i===0;down.disabled=i===value.items.length-1;up.setAttribute('aria-label','Naikkan card');down.setAttribute('aria-label','Turunkan card');
+        const up=button('',()=>move(i,i-1)),down=button('',()=>move(i,i+1));up.dataset.order='up';up.disabled=i===0;down.dataset.order='down';down.disabled=i===value.items.length-1;up.setAttribute('aria-label','Naikkan card');down.setAttribute('aria-label','Turunkan card');
         row.append(grip,choose,up,down);list.append(row);
       });
       root.append(list);

@@ -50,7 +50,7 @@ class PageBuilder
                 'background'=>'nullable|regex:/^#[0-9a-fA-F]{6}$/D',
                 'color'=>'nullable|regex:/^#[0-9a-fA-F]{6}$/D',
             ];
-            if (in_array($type,['hero','text','split'],true)) $rules['body']='nullable|string|max:50000';
+            if (in_array($type,['hero','text','split'],true)) $rules += ['body'=>'nullable|string|max:50000'] + TextFormat::rules('format');
             if (in_array($type,['hero','image','split'],true)) {
                 $rules['media_id']='nullable|integer|exists:media,id';
                 $rules['alt']='nullable|string|max:255';
