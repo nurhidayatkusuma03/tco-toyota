@@ -32,10 +32,8 @@
         const colorName=color?.querySelector('input[name="name"]').value.trim();
         stage.querySelector('.studio-caption').textContent=[colorName,fields[angle]].filter(Boolean).join(' · ');
     }
-    for(const [key,label] of Object.entries(fields)){
-        const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.angle=key;
-        button.addEventListener('click',()=>{angle=key;preview();});
-        stage.querySelector('.studio-stage-tools').append(button);
+    for(const button of stage.querySelectorAll('[data-angle]')){
+        button.addEventListener('click',()=>{angle=button.dataset.angle;preview();});
     }
     const colorButtons=variants.map(item=>{
         const button=document.createElement('button');button.type='button';
@@ -117,7 +115,4 @@
         if([...dirty].some(form=>form!==event.target)&&!confirm('Ada perubahan pada form lain yang belum disimpan. Lanjutkan dan abaikan perubahan tersebut?'))event.preventDefault();
     });
     show(root.dataset.initialTab);
-    root.querySelector('.vehicle-editor-tabs').hidden=false;
-    stage.hidden=false;
-    root.classList.add('studio-ready');
 })();

@@ -111,6 +111,6 @@
     </div>
 </form>
 <script src="{{ asset('assets/js/admin-builder-shell.js') }}?v=3" defer></script>
-<script src="{{ asset('assets/js/admin-card-editor.js') }}?v=20261229c" defer></script>
+<script src="{{ asset('assets/js/admin-card-editor.js') }}?v={{ filemtime(public_path('assets/js/admin-card-editor.js')) }}" defer></script>
 <script src="{{ asset('assets/js/admin-builtin-page.js') }}?v=3" defer></script>
 @endsection

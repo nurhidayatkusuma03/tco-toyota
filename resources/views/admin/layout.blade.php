@@ -1,5 +1,17 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="csrf-token" content="{{ csrf_token() }}"><meta name="media-upload" content="{{ route('admin.media.store') }}"><meta name="media-base" content="{{ url('media') }}"><meta name="media-options" content="{{ route('admin.cms.page.media') }}"><script src="{{ asset('assets/js/admin-media-picker.js') }}" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>@yield('title') | TCO Toyota</title><link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}"><link rel="stylesheet" href="{{ asset('assets/css/cms.css') }}">@if(trim($__env->yieldContent('body-class'))==='builder-mode')<link rel="stylesheet" href="{{ asset('assets/css/page-builder.css') }}">@endif
-<link rel="stylesheet" href="{{ asset('assets/css/admin-studio.css') }}?v=20261229b"><link rel="stylesheet" href="{{ asset('assets/css/admin-select.css') }}"><script defer src="{{ asset('assets/js/admin-select.js') }}"></script></head>
+<link rel="stylesheet" href="{{ asset('assets/css/admin-studio.css') }}?v=20261229b"><link rel="stylesheet" href="{{ asset('assets/css/admin-select.css') }}?v={{ filemtime(public_path('assets/css/admin-select.css')) }}"><script defer src="{{ asset('assets/js/admin-select.js') }}?v={{ filemtime(public_path('assets/js/admin-select.js')) }}"></script>
+@if(trim($__env->yieldContent('body-class'))==='unit-studio')
+    <link rel="stylesheet" href="{{ asset('assets/css/unit-studio.css') }}?v={{ filemtime(public_path('assets/css/unit-studio.css')) }}">
+    <script defer src="{{ asset('assets/js/admin-vehicle-editor.js') }}?v={{ filemtime(public_path('assets/js/admin-vehicle-editor.js')) }}"></script>
+    <noscript><style>
+        body.unit-studio .studio-ready{display:block;height:auto;padding:16px}
+        body.unit-studio .studio-ready .studio-workspace{display:block}
+        body.unit-studio .studio-ready :is(.studio-stage,.vehicle-editor-tabs){display:none}
+        body.unit-studio .studio-ready :is(.unit-jumps,.vehicle-color-editor>summary,.vehicle-editor-panel[hidden],[data-vehicle-save][hidden]){display:block!important}
+        body.unit-studio .studio-ready .vehicle-editor-panel{margin-block:24px}
+    </style></noscript>
+@endif
+</head>
 <body class="admin-page @yield('body-class')">
 <aside>
     <a class="brand" href="{{ route('admin.dashboard') }}">TCO <span>TOYOTA</span></a>

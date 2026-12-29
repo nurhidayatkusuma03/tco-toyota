@@ -381,6 +381,13 @@ check(substr_count($vehicleEditHtml,'class="vehicle-color-editor"')===$colorCoun
     str_contains($vehicleEditHtml,'id="vehicle-new-color"'),
     'existing colors have independent collapsible edit forms and add form');
 $newUnit=$call('/admin/vehicles/create')->getContent();
+foreach ([$newUnit,$vehicleEditHtml] as $initialUnit) {
+    check(str_contains($initialUnit,'class="vehicle-editor studio-ready"') &&
+        str_contains($initialUnit,'aria-label="Pratinjau kendaraan">') &&
+        str_contains($initialUnit,'data-angle="hero_media_id"') &&
+        strpos($initialUnit,'unit-studio.css')<strpos($initialUnit,'</head>'),
+        'initial vehicle HTML includes the three-pane layout before deferred scripts');
+}
 check(str_contains($newUnit,'data-vehicle-tab="info"') && str_contains($newUnit,'data-vehicle-tab="photos"') &&
     !str_contains($newUnit,'data-vehicle-tab="colors"') && str_contains($newUnit,'Simpan unit terlebih dahulu'),
     'new unit has photo and info panels before color creation');
@@ -432,6 +439,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         }
         unit.querySelector('[data-vehicle-tab="info"]').click();
         if(!unit.querySelector('#vehicle-panel-info').offsetWidth)throw Error('Info');
+        const category=unit.querySelector('select[name=category]');
+        if(category.offsetWidth||!category.nextElementSibling?.matches('.choice-trigger:enabled'))throw Error('Category dropdown');
+        category.nextElementSibling.click();
+        if(!document.querySelector('.choice-panel [role=option]'))throw Error('Category choices');
         document.body.dataset.studioCheck='passed';
         return;
     }
@@ -459,7 +470,23 @@ document.addEventListener('DOMContentLoaded',()=>{
         if(!document.querySelector('#builder-properties .card-editor-list'))throw Error('Insert');
     }else{
         document.querySelector('[data-select="katalog"]').click();
-        if(!document.querySelector('#native-columns-katalog').offsetWidth)throw Error('Catalog');
+        const desktop=document.querySelector('#native-columns-katalog');
+        if(desktop.offsetWidth||!desktop.nextElementSibling?.offsetWidth)throw Error('Catalog trigger');
+        const editor=desktop.closest('[data-builtin-card-editor]');
+        const mobile=()=>editor.querySelector('select[data-card-device="390"]');
+        const choose=mobile();
+        if(choose.offsetWidth||!choose.nextElementSibling.matches('button.choice-trigger'))throw Error('Native mobile select visible');
+        const saved=document.querySelector('input[name="card_config[katalog]"]');
+        for(const count of ['1','2']){
+            choose.nextElementSibling.click();
+            const option=[...document.querySelectorAll('.choice-panel [role=option]')].find(el=>el.textContent===count+' kolom');
+            if(!option)throw Error('Mobile menu missing');
+            option.click();
+            if(JSON.parse(saved.value).catalog.mobile!==count||document.querySelector('.choice-panel'))throw Error('Mobile column state');
+        }
+        const tab=name=>[...editor.querySelectorAll('.native-property-tabs button')].find(b=>b.textContent===name).click();
+        tab('Custom');tab('Katalog');
+        if(mobile().offsetWidth||mobile().nextElementSibling.textContent!=='2 kolom')throw Error('Mobile dropdown after remount');
     }
     document.body.dataset.studioCheck='passed';
 });

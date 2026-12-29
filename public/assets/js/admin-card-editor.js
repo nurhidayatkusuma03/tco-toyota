@@ -26,7 +26,12 @@
       if(['columns','tablet','mobile'].includes(key))input.dataset.cardDevice=String({columns:1100,tablet:768,mobile:390}[key]);
       input.addEventListener(type==='checkbox'||type==='select'?'change':'input',()=>{target[key]=type==='checkbox'?input.checked:key==='columns'?Number(input.value):input.value;activateStyle(target,key);notify();});
       if(key==='enabled'&&target===value.catalog)catalogToggle=input;
-      wrap.append(input);return wrap;
+      wrap.append(input);
+      if(type==='select'){
+        input.setAttribute('aria-label',label);
+        window.TCOSelect?.enhance(input);
+      }
+      return wrap;
     }
     function slider(label,key,min,max,target=value){
       const wrap=node('label',undefined,'card-editor-field'),line=node('span',label),output=node('output',target[key]+' px'),input=node('input');

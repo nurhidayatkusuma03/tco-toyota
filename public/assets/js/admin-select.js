@@ -92,7 +92,9 @@
     }
     function enhance(select){
         if(controls.has(select)||select.multiple||select.closest('[data-media-field].is-enhanced'))return;
-        const button=el('button','choice-trigger'),value=el('span','choice-value');
+        const existing=select.nextElementSibling;
+        const button=existing?.matches('[data-choice-trigger]')?existing:el('button','choice-trigger');
+        const value=button.querySelector('.choice-value')||el('span','choice-value');
         button.type='button';
         button.append(value);
         button.setAttribute('aria-haspopup','listbox');
@@ -111,7 +113,7 @@
         select.classList.add('choice-source');
         select.tabIndex=-1;
         select.setAttribute('aria-hidden','true');
-        select.after(button);
+        if(button!==existing)select.after(button);
         select.addEventListener('change',sync);
         select.addEventListener('invalid',e=>{e.preventDefault();requestAnimationFrame(()=>{sync();button.focus();});});
         select.addEventListener('focus',()=>button.focus());
@@ -125,6 +127,7 @@
         if(node.matches('select'))enhance(node);
         node.querySelectorAll('select').forEach(enhance);
     }
+    window.TCOSelect={enhance};
     scan(document.body);
     new MutationObserver(events=>{
         if(open&&!open.button.isConnected)close();

@@ -1,4 +1,9 @@
-body.admin-page select.choice-source{position:absolute!important;inline-size:1px!important;block-size:1px!important;min-width:0!important;min-height:0!important;opacity:0!important;pointer-events:none!important;padding:0!important;margin:0!important;clip-path:inset(50%)}
+body.admin-page select.choice-source{display:none!important}
+@media (scripting:enabled){
+    body.admin-page select[data-choice-source],body.builder-mode .builder-properties select:not(.choice-source){visibility:hidden;pointer-events:none}
+    body.admin-page select[data-choice-source]{display:none!important}
+}
+@media (scripting:none){body.admin-page [data-choice-trigger]{display:none!important}}
 body.admin-page button.choice-trigger,.choice-panel{
     display:flex;align-items:center;gap:10px;min-width:0;background:#262b30;color:#edf1f4;
     border:1px solid #3c4349;border-radius:8px;font:400 13px/1.45 system-ui,sans-serif;

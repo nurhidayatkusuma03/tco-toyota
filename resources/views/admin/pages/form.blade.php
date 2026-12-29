@@ -54,6 +54,6 @@ window.TCO_PAGE_BUILDER = {{ Illuminate\Support\Js::from(['types'=>$types,'media
 </script>
 <template id="text-options">@include('admin.pages.text-controls')</template>
 <script src="{{ asset('assets/js/admin-builder-shell.js') }}?v=3" defer></script>
-<script src="{{ asset('assets/js/admin-card-editor.js') }}?v=20261229c" defer></script>
+<script src="{{ asset('assets/js/admin-card-editor.js') }}?v={{ filemtime(public_path('assets/js/admin-card-editor.js')) }}" defer></script>
 <script src="{{ asset('assets/js/admin-page-builder.js') }}?v=20261229c" defer></script>
 @endsection
