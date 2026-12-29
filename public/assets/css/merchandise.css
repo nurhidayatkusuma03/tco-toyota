@@ -30,8 +30,6 @@
 .merch-card-heading p{font-size:10px;letter-spacing:.12em;color:#8c9a90;font-weight:800;margin:0 0 5px}
 .merch-card-heading h3{font-size:18px;font-weight:800;letter-spacing:-.055em;margin:1px 0 5px;color:var(--ink)}
 .merch-price-from{display:block;font-size:10px;color:#758077;font-weight:700;margin-top:6px}
-.merch-card-heading .model-arrow{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#edf4ee;display:flex;align-items:center;justify-content:center;color:var(--green);font-size:22px;transition:all .2s}
-.merch-card:hover .model-arrow{background:var(--green);color:#fff}
 .merch-toggle{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 36px);margin:0 18px 16px;padding:12px 0 0;border:0;border-top:1px solid #edf1ed;background:transparent;color:var(--green);font-size:11px;font-weight:800;text-align:left}
 .merch-toggle span{font-size:17px}
 .merch-products{display:grid;gap:0;margin:0 18px 12px}
@@ -73,12 +71,7 @@
 .merch-section .merch-category-image img{object-fit:cover;width:100%;height:100%;padding:0;mix-blend-mode:normal;filter:none}
 .merch-section .merch-category-image .model-badge{font-size:10px;padding:7px 12px;color:#466c55;background:rgba(255,255,255,.9);border-radius:30px}
 .merch-section .merch-count{position:absolute;z-index:2;right:14px;top:14px;padding:7px 10px;border-radius:30px;background:rgba(255,255,255,.9);color:#466c55;font-size:9px;font-weight:900;letter-spacing:.08em}
-.merch-section .merch-category-card .model-info{padding:18px 18px 20px}
-.merch-section .merch-category-card .model-info p{font-size:10px;letter-spacing:.12em;color:#8c9a90;font-weight:800;margin:0}
-.merch-section .merch-category-card .model-info h3{font-size:18px;font-weight:800;letter-spacing:-.055em;margin:1px 0 4px;color:#17201d}
-.merch-section .merch-category-card .model-info small{font-size:11px;color:#718076}
-.merch-section .merch-category-card .model-arrow{width:38px;height:38px;border-radius:50%;background:#edf4ee;display:flex;align-items:center;justify-content:center;color:#176c4b;font-size:22px;transition:all .2s}
-.merch-section .merch-category-card:hover .model-arrow{background:#176c4b;color:#fff}
+.merch-category-card .model-info small{font-size:12px;line-height:1.4;color:inherit;opacity:.76}
 .merch-section .merch-note{font-size:11px;color:#7d897f;margin-top:25px}
 @media(max-width:1100px){.merch-section .merch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:800px){.merch-section{padding:60px 0 75px}.merch-section .merch-toolbar{align-items:stretch;flex-direction:column}.merch-section .merch-search{width:100%}}

@@ -24,8 +24,8 @@
           <span class="merch-count">${g.products.length} PRODUK</span>
         </div>
         <div class="model-info">
-          <div><p>TOYOTA GAZOO RACING</p><h3>${esc(g.title)}</h3><small>${Number.isFinite(startingPrice) ? "Mulai " + fmt(startingPrice) : "Harga belum tercantum"}</small></div>
-          <span class="model-arrow" aria-hidden="true">↗</span>
+          <h3>${esc(g.title)}</h3>
+          <small>${Number.isFinite(startingPrice) ? "Mulai " + fmt(startingPrice) : "Harga belum tercantum"}</small>
         </div>
       </a>`;
     }).join("") || '<p class="catalog-photo-missing">Belum ada merchandise yang sesuai.</p>';
