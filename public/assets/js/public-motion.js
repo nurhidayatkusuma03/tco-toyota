@@ -7,7 +7,7 @@
   const running = new Set();
   const ease = 'cubic-bezier(.2,.74,.24,1)';
   function play(node, frames, duration, delay = 0) {
-    if (reduced.matches || !node.isConnected) return;
+    if (reduced.matches || !node.isConnected || running.size >= 8) return;
     const motion = node.animate(frames, {duration, delay, easing: ease, fill: 'backwards'});
     running.add(motion);
     motion.onfinish = motion.oncancel = () => running.delete(motion);
@@ -32,10 +32,11 @@
       observer.unobserve(target);
       const quick = target.hasAttribute('data-catalog-record') &&
         document.activeElement?.matches('input[type=search],input[type=text]');
-      const delay = quick ? 0 : Math.min(order++, 5) * 38;
+      if (quick) continue;
+      const delay = Math.min(order++, 4) * 30;
       play(target, [
         {opacity: quick ? .8 : .32, translate: quick ? '0 3px' : '0 16px', offset: 0}
-      ], quick ? 165 : 410, delay);
+      ], quick ? 165 : 300, delay);
     }
   });
   main.querySelectorAll(targets).forEach(node => observer.observe(node));
