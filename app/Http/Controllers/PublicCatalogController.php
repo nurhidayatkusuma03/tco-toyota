@@ -20,7 +20,7 @@ class PublicCatalogController
         $slug = $request->query('unit');
         abort_if($slug !== null && (!is_string($slug) || !collect($vehicles)->contains('slug', $slug)), 404);
         $pages=app(BuiltinPages::class);
-        return $pages->render('detail',$pages->get('detail'));
+        return $pages->render('detail',$pages->get('detail'),false,$vehicles);
     }
 
     public function merchandise(PublicCatalog $catalog)
