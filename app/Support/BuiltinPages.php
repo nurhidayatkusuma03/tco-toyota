@@ -65,6 +65,10 @@ class BuiltinPages
         return ['hidden'=>[],'positions'=>[],'formats'=>[],'order'=>array_keys($def['sections']),'fields'=>$fields,'columns'=>['katalog'=>'default','merchandise'=>'default','products'=>'default','parts'=>'default'],'cards'=>[],'hero_media_id'=>null,'position'=>['x'=>0,'y'=>0,'scale'=>100]];
     }
     public function get(string $key): array {
+        abort_unless(isset(self::PAGES[$key]),404);
+        return PublicCache::remember('layout.'.$key, fn () => $this->loadLayout($key));
+    }
+    private function loadLayout(string $key): array {
         $defaults=$this->defaults($key);
         $row=Schema::hasTable('builtin_page_layouts') ? DB::table('builtin_page_layouts')->where('key',$key)->first() : null;
         $data=json_decode($row->settings??'{}',true)?:[];
