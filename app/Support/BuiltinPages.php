@@ -122,10 +122,10 @@ class BuiltinPages
             foreach ($ids as $id) DB::table('builtin_card_media')->insert(['layout_key'=>$key,'media_id'=>$id]);
         });
     }
-    public function render(string $key,array $layout, bool $preview=false) {
+    public function render(string $key,array $layout, bool $preview=false, ?array $vehicles=null) {
         $catalog=app(PublicCatalog::class);
         $data=['layout'=>$layout,'copy'=>$layout['fields'],'layoutPreview'=>$preview,'menus'=>$catalog->menus($key==='home'?($layout['hidden']??[]):null),'section'=>match($key){'home'=>'home','detail'=>'katalog',default=>'merchandise'}];
-        if ($key!=='merchandise-detail') $data['vehicles']=$catalog->vehicles();
+        if ($key!=='merchandise-detail') $data['vehicles']=$vehicles??$catalog->vehicles();
         if ($key!=='detail') $data['merchandise']=$catalog->merchandise();
         if ($key==='home') {
             $data['sectionLabels']=array_map(fn($s)=>$s['label'],$this->definition('home')['sections']);
