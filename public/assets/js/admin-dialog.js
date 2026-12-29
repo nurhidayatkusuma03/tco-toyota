@@ -14,22 +14,29 @@
         document.getElementById('confirm-warning').textContent = warning;
         action.textContent = label;
         action.classList.toggle('destructive', danger);
-        dialog.returnValue = '';
         dialog.showModal();
         dialog.querySelector('[autofocus]').focus({preventScroll:true});
         return new Promise(resolve => { resolveDecision = resolve; });
     }
-    dialog.addEventListener('close', () => {
+    // Resolve during the interaction. A native close event can arrive a frame later,
+    // even after a second confirmation has opened.
+    function finish(accepted) {
+        if (!dialog.open) return;
         const resolve = resolveDecision;
         resolveDecision = null;
-        resolve?.(dialog.returnValue === 'accept');
+        dialog.close();
+        resolve?.(accepted);
+    }
+    dialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        finish(false);
     });
-    dialog.querySelectorAll('[data-dismiss]').forEach(b => b.addEventListener('click', () => dialog.close()));
-    action.addEventListener('click', () => dialog.close('accept'));
+    dialog.querySelectorAll('[data-dismiss]').forEach(b => b.addEventListener('click', () => finish(false)));
+    action.addEventListener('click', () => finish(true));
     dialog.addEventListener('click', event => {
         if (event.target !== dialog) return;
         const r = dialog.getBoundingClientRect();
-        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) finish(false);
     });
 
     // Re-submit through normal validation and keep the original button's name/value.

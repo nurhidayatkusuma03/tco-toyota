@@ -491,9 +491,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         setTimeout(()=>{
             if(submissions || dialog.open || document.activeElement!==remove)throw Error('Delete cancel');
             remove.click();
+            if(!dialog.open)throw Error('Delete reopen');
             dialog.querySelector('#confirm-action').click();
             setTimeout(()=>{
-                if(submissions!==1 || dialog.open)throw Error('Delete authorization');
+                if(submissions!==1 || dialog.open)throw Error('Delete authorization count='+submissions+' open='+dialog.open);
                 document.body.dataset.studioCheck='passed';
             },150);
         },150);
