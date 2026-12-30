@@ -41,8 +41,8 @@
             <div class="builder-pane-heading"><h2>Properti</h2></div>
             <div class="builder-properties-scroll">
                 <div class="builder-page-details">
-                    <div class="native-field"><label for="page-title">Judul halaman</label><input required id="page-title" name="title" maxlength="255" value="{{ old('title',$editing->title??'') }}" placeholder="Contoh: Ban Toyota"></div>
-                    <div class="native-field"><label for="page-slug">Alamat halaman</label><div class="pb-slug"><span>/pages/</span><input required id="page-slug" name="slug" maxlength="255" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ old('slug',$editing->slug??'') }}" placeholder="ban"></div></div>
+                    <div class="native-field"><label for="page-title">Judul halaman</label><input required id="page-title" name="title" maxlength="255" value="{{ old('title',$editing->title??request('title','')) }}" placeholder="Contoh: Ban Toyota"></div>
+                    <div class="native-field"><label for="page-slug">Alamat halaman</label><div class="pb-slug"><span>/pages/</span><input required id="page-slug" name="slug" maxlength="255" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ old('slug',$editing->slug??\Illuminate\Support\Str::slug(request('title',''))) }}" placeholder="ban"></div></div>
                     @php($placement=old('placement',request('placement')==='both'?'both':($editing->placement??(request('placement')==='home'?'home':'standalone'))))
                     <div class="native-field">
                         <label for="page-placement">Penempatan halaman</label>
@@ -54,7 +54,7 @@
                         <p class="native-hint">Bagian Home tampil setelah diterbitkan. Pilih Keduanya agar alamat mandiri juga tersedia.</p>
                     </div>
                     <input type="hidden" name="show_menu" value="0">
-                    <label class="placement-toggle"><input type="checkbox" name="show_menu" value="1" @checked(old('show_menu',$menuLink->is_active??false))>
+                    <label class="placement-toggle"><input type="checkbox" name="show_menu" value="1" @checked(old('show_menu',$menuLink->is_active??(!$editing && request()->boolean('show_menu'))))>
                         {{ ($menuLink->parent_id??null)?'Tampilkan di submenu':'Tampilkan di navbar' }}
                     </label>
                     @if($menuLink)<small class="native-hint">Tautan menu · {{ $menuLink->label }}</small>@endif
