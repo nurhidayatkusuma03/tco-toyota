@@ -85,6 +85,23 @@ class CmsController {
         return response()->json($this->builderMedia())->header('Cache-Control','no-store');
     }
 
+    public function home() {
+        $builder=app(\App\Support\BuiltinPages::class);
+        return view('admin.cms.home',['layout'=>$builder->get('home'),'sections'=>$builder->definition('home')['sections'],
+            'pageCount'=>DB::table('pages')->count(),'menuCount'=>DB::table('menus')->where('is_active',true)->count()]);
+    }
+    public function saveHome(Request $request) {
+        $builder=app(\App\Support\BuiltinPages::class);
+        $layout=$builder->get('home');
+        $keys=array_keys($builder->definition('home')['sections']);
+        $data=$request->validate(['order'=>'required|array|size:'.count($keys),'order.*'=>['required','distinct',Rule::in($keys)],
+            'visible'=>'sometimes|array','visible.*'=>['distinct',Rule::in(array_slice($keys,1))]]);
+        if ($data['order'][0]!=='home') throw ValidationException::withMessages(['order'=>'Banner harus tetap pertama.']);
+        $layout['order']=$data['order'];
+        $layout['hidden']=array_values(array_diff($keys,['home'],$data['visible']??[]));
+        $builder->save('home',$layout);
+        return redirect()->route('admin.cms.home')->with('status','Susunan Home berhasil disimpan.');
+    }
     public function createPage() {
         return $this->pageForm();
     }
