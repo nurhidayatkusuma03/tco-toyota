@@ -1,10 +1,11 @@
 @extends('admin.layout')
-@section('title','Manajemen Halaman')
+@section('title','Kelola Website')
 @section('content')
 <div class="menu-page-heading page-list-heading">
     <h1>Manajemen Halaman</h1>
-    <a class="vehicle-button page-add-button" href="{{ route('admin.cms.page.create') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah Halaman</a>
+    <a class="vehicle-button page-add-button" href="{{ route('admin.cms.home').'#new-page' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah Halaman</a>
 </div>
+@include('admin.cms.tabs')
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
 @foreach($errors->all() as $error)<p class="error" role="alert">{{ $error }}</p>@endforeach
 @php
