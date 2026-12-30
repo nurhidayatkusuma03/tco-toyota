@@ -40,7 +40,7 @@
             <label for="menu-custom-url">URL tujuan</label>
             <input id="menu-custom-url" name="custom_url" maxlength="2048" placeholder="/ban atau https://..." value="{{ old('custom_url',$savedDestination==='custom'?$editing->url:'') }}">
         </div>
-        <p class="menu-field-note menu-editor-wide">Butuh halaman baru? <a href="{{ route('admin.cms.index','pages') }}">Manajemen Halaman</a></p>
+        <p class="menu-field-note menu-editor-wide">Butuh halaman baru? <a href="{{ route('admin.cms.home').'#new-page' }}">Tambah halaman dan isi kontennya</a></p>
         <div class="menu-editor-field">
         <label for="menu-parent">Posisi menu</label>
         <select name="parent_id" id="menu-parent">

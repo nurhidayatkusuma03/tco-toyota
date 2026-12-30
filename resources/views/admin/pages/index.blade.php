@@ -1,10 +1,6 @@
 @extends('admin.layout')
 @section('title','Kelola Website')
 @section('content')
-<div class="menu-page-heading page-list-heading">
-    <h1>Manajemen Halaman</h1>
-    <a class="vehicle-button page-add-button" href="{{ route('admin.cms.home').'#new-page' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah Halaman</a>
-</div>
 @include('admin.cms.tabs')
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
 @foreach($errors->all() as $error)<p class="error" role="alert">{{ $error }}</p>@endforeach
@@ -28,6 +24,8 @@
         $rows[]=['name'=>$item->title,'url'=>($item->placement??'')==='home'?'/#page-'.$item->id:'/pages/'.$item->slug,
             'type'=>match($item->placement??''){ 'home'=>'Bagian Home','both'=>'Home + mandiri',default=>'Mandiri' },'published'=>$published,
             'edit'=>route('admin.cms.edit',['pages',$item->id]),
+            'attach'=>($item->placement??'standalone')==='standalone'
+                ?route('admin.cms.edit',['pages',$item->id,'placement'=>'both','show_menu'=>1]):null,
             'view'=>$published?route('public.page',$item->slug):null,
             'delete'=>route('admin.cms.destroy',['pages',$item->id])];
     }
@@ -40,7 +38,11 @@
             <tbody>
             @foreach($rows as $row)
                 <tr>
-                    <td class="page-name-cell"><strong>{{ $row['name'] }}</strong></td>
+                    <td class="page-name-cell"><strong>{{ $row['name'] }}</strong>
+                        @if(!empty($row['attach']))
+                            <small style="display:block"><a href="{{ $row['attach'] }}">Tambahkan ke Home</a></small>
+                        @endif
+                    </td>
                     <td class="page-url-cell">{{ $row['url'] }}</td>
                     <td class="page-type-cell">{{ $row['type'] }}</td>
                     <td><span class="page-state {{ $row['published']?'is-published':'is-draft' }}"><span aria-hidden="true" class="page-state-dot"></span>{{ $row['published']?'Terbit':'Draft' }}</span></td>

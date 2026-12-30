@@ -188,9 +188,17 @@ check(str_contains($original,'MORE STYLE') && strpos($original,'id="katalog"')<s
 // Exercise both ordering directions without disturbing the remaining catalog fixtures.
 DB::beginTransaction();
 try {
+    foreach (['home','menus','pages'] as $tab) {
+        $html=$call('/admin/cms/'.$tab)->getContent();
+        check(substr_count($html,'id="ws-create"')===1 && str_contains($html,'data-new-page'),'shared page dialog on '.$tab);
+    }
+    $start=$call('/admin/cms/pages/create?placement=home&title=Panduan%20Ban&show_menu=1')->getContent();
+    check(str_contains($start,'value="panduan-ban"') && preg_match('/value="home"\s+selected/', $start)
+        && preg_match('/name="show_menu" value="1"\s+checked/', $start),'wizard preselects Home and navbar in builder');
     $payloadHome=['title'=>'Panduan Ban','slug'=>'panduan-ban','placement'=>'home','show_menu'=>'1',
         'published'=>'1','blocks'=>json_encode([['type'=>'text','body'=>'Konten uji ban','transparent'=>true,'background'=>'#123456']])];
-    $cms->save($make($payloadHome),'pages');
+    $publishedHome=$cms->save($make($payloadHome),'pages');
+    check($publishedHome->getTargetUrl()===route('admin.cms.home'),'Home publication returns to ordering');
     $pid=DB::table('pages')->where('slug','panduan-ban')->value('id');
     $sid='page-'.$pid;
     $mid=DB::table('menus')->where('page_id',$pid)->value('id');
@@ -214,7 +222,7 @@ try {
     check(str_contains($newPreview,'class="nav-link active" data-section="page-preview"'),'unsaved page with navbar enabled');
     $layoutTest=$native->defaults('home');
     $layoutTest['order']=['home','merchandise',$sid,'katalog','contact'];
-    $native->save('home',$layoutTest);
+    $cms->saveHome($make(['order'=>$layoutTest['order'],'visible'=>array_slice($layoutTest['order'],1)]));
     check(collect($catalog->menus())->pluck('section')->unique()->values()->all()===['home','merchandise',$sid,'katalog','contact'],'builder reorders navbar');
     $layoutTest['hidden']=[$sid,'katalog'];
     $native->save('home',$layoutTest);

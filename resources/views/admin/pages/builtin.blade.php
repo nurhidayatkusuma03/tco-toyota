@@ -27,7 +27,7 @@
                 <div class="native-pane-heading"><h2>Komponen halaman</h2></div>
                 @if($key==='home')<p class="native-hint">Urutan bagian mengikuti menu utama. Tarik untuk mengubah keduanya.</p>
                 <div class="home-actions">
-                    <a href="{{ route('admin.cms.page.create',['placement'=>'home']) }}" class="menu-secondary-link">Tambah bagian</a>
+                    <a href="{{ route('admin.cms.home').'#new-page' }}" class="menu-secondary-link">Tambah bagian</a>
                     @if($availablePages->isNotEmpty())
                     <details class="home-picker"><summary>Pilih halaman yang ada</summary>
                         <p class="native-hint">Buka halaman, lalu publikasikan dengan opsi Keduanya. Muat ulang editor Home setelah menyimpan.</p>

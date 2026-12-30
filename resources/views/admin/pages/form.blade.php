@@ -3,11 +3,12 @@
 @section('body-class','builder-mode')
 @section('content')
 
+@php($onHome = in_array(old('placement',request('placement',$editing->placement??'standalone')),['home','both'],true))
 <div class="builder-toolbar">
-    <div class="menu-editor-heading"><a class="menu-back-box" aria-label="Kembali" href="{{ route('admin.cms.index','pages') }}"><span class="menu-back-chevron" aria-hidden="true"></span></a><div class="builder-title"><span>Page Builder</span><h1>{{ $editing ? $editing->title : 'Tambah Halaman' }}</h1></div></div>
+    <div class="menu-editor-heading"><a class="menu-back-box" aria-label="Kembali" href="{{ $onHome ? route('admin.cms.home') : route('admin.cms.index','pages') }}"><span class="menu-back-chevron" aria-hidden="true"></span></a><div class="builder-title"><span>Page Builder</span><h1>{{ $editing->title ?? request('title','Tambah Halaman') }}</h1></div></div>
     @include('admin.pages.partials.preview-devices')
     <div class="native-toolbar-actions pb-publish-actions">
-        @if($editing && $editing->published_at)<a class="menu-secondary-link" href="{{ route('public.page',$editing->slug) }}" target="_blank" rel="noopener">Lihat</a>@endif
+        @if($editing && $editing->published_at)<a class="menu-secondary-link" href="{{ ($editing->placement??'')==='home' ? route('public.home').'#page-'.$editing->id : route('public.page',$editing->slug) }}" target="_blank" rel="noopener">Lihat</a>@endif
         <button class="menu-secondary-link" type="submit" form="page-editor" name="published" value="0" @if($editing && $editing->published_at) inert data-confirm="Jadikan draf?" data-subject="{{ $editing->title }}" data-detail="Halaman dan tautan menunya akan disembunyikan dari pengunjung hingga diterbitkan kembali." data-action="Jadikan draf" @endif>Draft</button><button class="primary native-save" type="submit" form="page-editor" name="published" value="1">Publikasikan</button>
     </div>
 </div>
@@ -51,10 +52,14 @@
                                 <option value="{{ $value }}" @selected($placement===$value)>{{ $label }}</option>
                             @endforeach
                         </select>
-                        <p class="native-hint">Bagian Home tampil setelah diterbitkan. Pilih Keduanya agar alamat mandiri juga tersedia.</p>
+                        <p class="native-hint">@if(request('placement')==='both' && ($editing->placement??'')==='standalone')
+                                Klik Publikasikan untuk menambahkan konten ini ke Home. Alamat lama tetap tersedia.
+                            @else
+                                Atur urutan bagian setelah terbit di Kelola Website → Susunan Home.
+                            @endif</p>
                     </div>
                     <input type="hidden" name="show_menu" value="0">
-                    <label class="placement-toggle"><input type="checkbox" name="show_menu" value="1" @checked(old('show_menu',$menuLink->is_active??(!$editing && request()->boolean('show_menu'))))>
+                    <label class="placement-toggle"><input type="checkbox" name="show_menu" value="1" @checked(old('show_menu',$menuLink->is_active??request()->boolean('show_menu')))>
                         {{ ($menuLink->parent_id??null)?'Tampilkan di submenu':'Tampilkan di navbar' }}
                     </label>
                     @if($menuLink)<small class="native-hint">Tautan menu · {{ $menuLink->label }}</small>@endif

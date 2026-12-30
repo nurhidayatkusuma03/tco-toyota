@@ -87,8 +87,7 @@ class CmsController {
 
     public function home() {
         $builder=app(\App\Support\BuiltinPages::class);
-        return view('admin.cms.home',['layout'=>$builder->get('home'),'sections'=>$builder->definition('home')['sections'],
-            'pageCount'=>DB::table('pages')->count(),'menuCount'=>DB::table('menus')->where('is_active',true)->count()]);
+        return view('admin.cms.home',['layout'=>$builder->get('home'),'sections'=>$builder->definition('home')['sections']]);
     }
     public function saveHome(Request $request) {
         $builder=app(\App\Support\BuiltinPages::class);
@@ -96,7 +95,7 @@ class CmsController {
         $keys=array_keys($builder->definition('home')['sections']);
         $data=$request->validate(['order'=>'required|array|size:'.count($keys),'order.*'=>['required','distinct',Rule::in($keys)],
             'visible'=>'sometimes|array','visible.*'=>['distinct',Rule::in(array_slice($keys,1))]]);
-        if ($data['order'][0]!=='home') throw ValidationException::withMessages(['order'=>'Banner harus tetap pertama.']);
+        if (!array_is_list($data['order']) || $data['order'][0]!=='home') throw ValidationException::withMessages(['order'=>'Banner harus tetap pertama.']);
         $layout['order']=$data['order'];
         $layout['hidden']=array_values(array_diff($keys,['home'],$data['visible']??[]));
         $builder->save('home',$layout);
@@ -181,7 +180,12 @@ class CmsController {
                 }
                 DB::table('page_block_media')->where('page_id',$id)->delete();
                 foreach ($ids as $mediaId) DB::table('page_block_media')->insert(['page_id'=>$id,'media_id'=>$mediaId]);
-                return redirect()->route('admin.cms.edit',['pages',$id])->with('status','Halaman berhasil disimpan.');
+                if ($request->boolean('published') && in_array($data['placement']??null,['home','both'],true)) {
+                    return redirect()->route('admin.cms.home')->with('status',
+                        $data['title'].' sudah diterbitkan. Periksa posisi dan visibilitasnya di susunan Home.');
+                }
+                return redirect()->route('admin.cms.edit',['pages',$id])->with('status',
+                    $request->boolean('published')?'Halaman berhasil diterbitkan.':'Draf disimpan. Publikasikan agar tampil di website.');
             });
         } else {
             $data=$request->validate([
