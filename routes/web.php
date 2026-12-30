@@ -72,6 +72,8 @@ Route::middleware('auth')->prefix('admin')->group(function () {
         Route::get('/cms/builtin/{key}/edit',[\App\Http\Controllers\BuiltinPageController::class,'edit'])->name('admin.builtin.edit');
         Route::put('/cms/builtin/{key}',[\App\Http\Controllers\BuiltinPageController::class,'update'])->name('admin.builtin.update');
         Route::post('/cms/builtin/{key}/preview',[\App\Http\Controllers\BuiltinPageController::class,'preview'])->name('admin.builtin.preview');
+        Route::get('/cms/home',[CmsController::class,'home'])->name('admin.cms.home');
+        Route::post('/cms/home',[CmsController::class,'saveHome'])->name('admin.cms.home.save');
         Route::get('/cms/pages/create',[CmsController::class,'createPage'])->name('admin.cms.page.create');
         Route::get('/cms/pages/media-options',[CmsController::class,'pageMediaOptions'])->name('admin.cms.page.media');
         Route::post('/cms/pages/preview',[CmsController::class,'previewPage'])->name('admin.cms.page.preview');
