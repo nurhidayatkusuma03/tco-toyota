@@ -739,167 +739,143 @@ button {
 
 .parts-grid {
   display: grid;
-
-  grid-template-columns:
-    repeat(3, minmax(0, 1fr));
-
-  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
   align-items: stretch;
 }
 
 .part-card {
   min-width: 0;
-
   display: flex;
   flex-direction: column;
-
   overflow: hidden;
-
-  background: white;
-
-  border:
-    1px solid var(--line);
-
-  border-radius: 20px;
-
-  box-shadow:
-    0 8px 27px #1338220c;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 3px 14px #13382208;
+  transition: border-color .18s ease, box-shadow .18s ease;
 }
 
-.part-card:hover {
-  border-color: #c4dbc9;
-
-  box-shadow:
-    0 12px 28px #17382214;
+.part-card:hover,
+.part-card:focus-within {
+  border-color: #b9d2c2;
+  box-shadow: 0 8px 22px #17382212;
 }
 
 .part-media {
-  height: 210px;
-  min-height: 210px;
-
-  padding: 12px;
-
-  background: #f5f8f6;
-
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  flex: none;
+  margin: 9px 9px 0;
+  padding: 0;
+  background: #f4f7f5;
+  border-radius: 12px;
   display: grid;
   place-items: center;
-
   overflow: hidden;
-
-  border-bottom:
-    1px solid #edf2ed;
 }
 
 .part-media img {
+  display: block;
   width: 100%;
   height: 100%;
-
+  min-height: 0;
   object-fit: contain;
 }
 
 .media-placeholder {
   text-align: center;
-
   font-size: 12px;
-  color: #82978a;
-
+  color: #63776b;
   padding: 12px;
 }
 
 .part-body {
-  padding: 19px 20px 22px;
-
+  padding: 14px 16px 16px;
   min-width: 0;
-
   display: flex;
   flex-direction: column;
-
   flex: 1;
 }
 
+/* Reserve the same space whether or not a part has an add button. */
+.part-body > h3,
+.part-heading {
+  min-height: 2.7em;
+  font-size: clamp(15px, 1.15vw, 17px);
+  margin: 0 0 5px;
+}
+
 .part-body h3 {
-  font-size:
-    clamp(16px, 1.24vw, 19px);
-
-  line-height: 1.4;
-
-  margin: 0 0 9px;
+  font-size: inherit;
+  font-weight: 750;
+  line-height: 1.35;
+  color: inherit;
+  overflow-wrap: anywhere;
 }
 
 .part-sku {
-  font-size: 11px;
-  line-height: 1.5;
-
-  color: #65816e;
-
-  overflow-wrap: anywhere;
-
-  margin-bottom: 9px;
-}
-
-.price {
   display: block;
-
-  font-size:
-    clamp(19px, 1.6vw, 24px);
-
-  font-weight: 800;
-  color: var(--green);
-
-  margin: 2px 0 14px;
+  font-size: 11px;
+  line-height: 1.45;
+  min-height: 2.9em;
+  color: #63776b;
+  overflow-wrap: anywhere;
+  margin-bottom: 7px;
 }
 
-.price.uncertain {
-  font-size: 15px;
+.part-body .price {
+  display: block;
+  font-size: clamp(19px, 1.5vw, 23px);
+  line-height: 1.25;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--green);
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
 
+.part-body .price.uncertain {
+  font-size: 14px;
   color: #7b6a50;
-
   line-height: 1.5;
 }
 
 .part-body p {
-  font-size: 13px;
-  line-height: 1.72;
-
-  color: #677c6d;
-
-  margin: 0 0 15px;
+  font-size: 12px;
+  line-height: 1.55;
+  min-height: 3.1em;
+  color: #536b5c;
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
 }
 
+.part-body p:empty { display: none; }
 
 /* ==========================================
    10. RINCIAN KOMPONEN
    ========================================== */
 
 .part-components {
-  border-top:
-    1px solid #e5ede7;
-
-  padding-top: 13px;
-  margin-top: 7px;
+  border: 1px solid #e5ede7;
+  background: #f8faf8;
+  border-radius: 10px;
+  padding: 10px;
+  margin: 4px 0 8px;
+  min-width: 0;
 }
 
 .part-components > strong {
   display: block;
-
   color: #21523a;
-
   font-size: 11px;
-  margin-bottom: 8px;
+  margin-bottom: 5px;
 }
 
 .part-components > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-
-  gap: 10px;
-
-  padding: 9px 0;
-
-  border-top:
-    1px solid #f0f3f0;
-
+  padding: 8px 0;
+  border-top: 1px solid #e5ede7;
   font-size: 11px;
 }
 
@@ -907,59 +883,56 @@ button {
   border-top: 0;
 }
 
+.part-components > div:last-of-type {
+  padding-bottom: 0;
+}
+
 .part-components > div span {
   min-width: 0;
-  color: #627769;
+  color: #536b5c;
 }
 
 .part-components small {
   display: block;
-
-  color: #889a8f;
-
+  color: #687e70;
   font-size: 10px;
-
   overflow-wrap: anywhere;
 }
 
 .part-components b {
-  white-space: nowrap;
-
   color: var(--green);
-
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .part-photo-status {
   display: block;
-
-  margin-top: 10px;
-
-  color: #916f45;
-
+  margin: 2px 0 8px;
+  color: #6e766d;
   line-height: 1.5;
-  font-size: 11px;
+  font-size: 10px;
+  overflow-wrap: anywhere;
 }
 
 .part-grade {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-
-  gap: 6px;
-
+  gap: 5px;
   margin-top: auto;
-  padding-top: 15px;
+  padding-top: 9px;
+  border-top: 1px solid #edf2ee;
 }
 
 .part-grade span {
-  padding: 4px 9px;
-
-  background: #eaf5ed;
+  padding: 3px 8px;
+  background: #eef5f0;
   color: #186940;
-
   border-radius: 30px;
-
-  font-size: 11px;
+  font-size: 10px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 
@@ -1302,12 +1275,11 @@ button {
   }
 
   .part-media {
-    height: 195px;
-    min-height: 195px;
+    margin: 8px 8px 0;
   }
 
   .part-body {
-    padding: 16px 18px 20px;
+    padding: 12px 14px 14px;
   }
 
   .content-wrap {
@@ -1319,14 +1291,10 @@ button {
 /* TCO PRICE AND TYPE LABEL FIX */
 
 /* Harga emblem sama seperti card lainnya */
-.part-card[data-part-id="rad-grille-emblem-set"]
-.price.uncertain {
-    display: block;
-    font-size: clamp(19px, 1.6vw, 24px);
-    font-weight: 800;
+.part-card[data-part-id="rad-grille-emblem-set"] .price.uncertain {
+    font-size: clamp(19px, 1.5vw, 23px);
     color: var(--green);
-    line-height: 1.4;
-    margin: 2px 0 14px;
+    line-height: 1.25;
 }
 
 /* Label tipe kendaraan */
@@ -1364,11 +1332,13 @@ button {
 }
 .part-heading {
   justify-content: space-between;
-  margin-bottom: 9px;
+  align-items: flex-start;
+  gap: 8px;
 }
 .part-heading h3 {
+  flex: 1;
+  min-width: 0;
   margin: 0;
-  overflow-wrap: anywhere;
 }
 .part-add, #estimate-lines button {
   display: grid;
@@ -1379,6 +1349,13 @@ button {
   border-radius: 50%;
   color: var(--green);
   background: #f1f8f4;
+}
+.part-add {
+  width: 32px;
+  height: 32px;
+  flex-basis: 32px;
+  padding: 0;
+  transition: background .18s ease, color .18s ease;
 }
 .part-add[aria-pressed=true], .part-add:enabled:hover {
   background: var(--green);
@@ -1391,12 +1368,14 @@ button {
 .part-components label {
   width: 100%;
   cursor: pointer;
-  flex-wrap: wrap;
-  gap: 6px 9px;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 8px;
 }
 .part-components input {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
   margin: 0;
   accent-color: var(--green);
   cursor: inherit;
@@ -1405,7 +1384,30 @@ button {
   flex: 1 1 84px;
   overflow-wrap: anywhere;
 }
-.part-components label b { margin-left: auto; }
+.part-components label b { text-align: right; max-width: 100%; }
+@media (max-width: 720px) {
+  .part-components label {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+  .part-components label b {
+    grid-column: 2;
+    text-align: left;
+  }
+}
+@media (max-width: 599px) {
+  #parts:not([data-catalog-mobile="2"]) .part-body > h3,
+  #parts:not([data-catalog-mobile="2"]) .part-heading,
+  #parts:not([data-catalog-mobile="2"]) .part-sku,
+  #parts:not([data-catalog-mobile="2"]) .part-body p {
+    min-height: 0;
+  }
+  #parts[data-catalog-mobile="2"] .part-body { padding: 10px; }
+  #parts[data-catalog-mobile="2"] .part-body > h3,
+  #parts[data-catalog-mobile="2"] .part-heading { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .part-card, .part-add { transition: none; }
+}
 #part-estimate {
   position: fixed;
   z-index: 110;
@@ -1448,7 +1450,7 @@ body:has(#part-estimate:not([hidden])) { padding-bottom: 84px; }
 @media (max-width: 420px) {
   #estimate-toggle { font-size: 12px; gap: 6px; padding: 14px 12px; }
   #estimate-total { font-size: 14px; }
-  .part-add { height: 40px; flex-basis: 40px; }
+  .part-add { width: 36px; height: 36px; flex-basis: 36px; }
 }
 @media (max-width: 1360px) {
   body:has(#color-panel:not([hidden])) #part-estimate {
