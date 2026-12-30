@@ -22,8 +22,7 @@
             $navigation=[
                 ''=>[['Dashboard',route('admin.dashboard'),request()->routeIs('admin.dashboard')]],
                 'Website'=>[
-                    ['Manajemen Menu',route('admin.cms.index','menus'),request()->route('kind')==='menus'||request()->routeIs('admin.cms.menu.*')],
-                    ['Manajemen Halaman',route('admin.cms.index','pages'),request()->route('kind')==='pages'||request()->routeIs('admin.cms.page.*','admin.builtin.*')],
+                    ['Kelola Website',route('admin.cms.home'),request()->routeIs('admin.cms.*','admin.builtin.*')],
                     ['Media Library',route('admin.media.index'),request()->routeIs('admin.media.*')],
                 ],
                 'Katalog'=>[
