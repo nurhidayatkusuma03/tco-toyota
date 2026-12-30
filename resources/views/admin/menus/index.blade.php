@@ -1,7 +1,8 @@
 @extends('admin.layout')
-@section('title','Manajemen Menu')
+@section('title','Kelola Website')
 @section('content')
 <div class="menu-page-heading"><h1>Manajemen Menu</h1><a class="vehicle-button" href="{{ route('admin.cms.menu.create') }}">+ Tambah Menu</a></div>
+@include('admin.cms.tabs')
 @if(session('status'))<p role="status" class="notice">{{ session('status') }}</p>@endif
 @foreach($errors->all() as $error)<p class="error" role="alert">{{ $error }}</p>@endforeach
 <section class="panel menu-list-panel">
