@@ -59,9 +59,51 @@ button {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  /* Soft vertical wall panels are visible only at the edges of the stage. */
   background:
-    radial-gradient(ellipse at 50% 28%, #fff 6%, transparent 75%),
-    linear-gradient(165deg, #f3f9f5, #edf5f0 65%, #dfede4);
+    linear-gradient(to bottom, #f7fbf9 0%, #f7fbf9df 12%, transparent 52%),
+    repeating-linear-gradient(90deg, #ffffff30, transparent 3px 11px, #1c53430d 12px 14px),
+    linear-gradient(100deg, #b7d0c6, #e9f2ef 36%, #d4e4df 72%, #a7c5ba);
+}
+
+.hero::before,
+.hero::after,
+.hero-angle::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Curved light wall and illuminated rim behind the vehicle. */
+.hero::before {
+  top: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(88%, 1940px);
+  height: 146%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 42% 35% at 50% 12%, #fff 4%, #fff9 48%, transparent 100%),
+    linear-gradient(180deg, #f5faf8 0%, #c5dbd3 40%, #e6f5ee 50%);
+  box-shadow:
+    inset 0 0 0 2px #ffffffde,
+    inset 0 0 32px #fff,
+    0 0 5px 2px #ffffffec,
+    0 0 36px 10px #eafff6ad;
+}
+
+/* A shallow, curved horizon keeps the floor separate from the wall. */
+.hero::after {
+  left: -15%;
+  width: 130%;
+  bottom: -1px;
+  height: 28%;
+  border-radius: 50% 50% 0 0 / 24% 24% 0 0;
+  background:
+    radial-gradient(ellipse 49% 90% at 50% 5%, #fff, transparent 88%),
+    linear-gradient(180deg, #d0e0da, #ebf2ef 62%, #f9fbfa);
+  box-shadow: 0 -1px 0 #ffffffcf, 0 -8px 32px #f3fff9a6;
 }
 
 .hero-inner {
@@ -76,7 +118,7 @@ button {
   align-items: center;
   gap: 13px;
   font-size: 14px;
-  color: #678274;
+  color: #456458;
 }
 
 .breadcrumbs strong {
@@ -151,6 +193,28 @@ button {
 
   overflow: visible;
 }
+
+/* Ground each visible angle independently, including combined photos. */
+.hero-angle::before {
+  left: 5%;
+  width: 90%;
+  height: 14%;
+  bottom: 2%;
+  background: radial-gradient(ellipse closest-side, #142f2747, #274e3c1f 57%, transparent);
+}
+.hero-visual.is-single:not(.is-composite) .hero-angle::before {
+  left: 22%;
+  width: 56%;
+}
+.hero-visual.is-composite .hero-angle::before {
+  left: 0;
+  width: 100%;
+  background:
+    radial-gradient(ellipse 24% 48% at 26% 50%, #183b303d, transparent),
+    radial-gradient(ellipse 24% 48% at 74% 50%, #183b303d, transparent);
+}
+.hero-angle:has(> img[hidden])::before,
+.hero-angle:not(:has(> img[src]:not([src=""])))::before { display: none; }
 
 .hero-angle > img {
   display: block;
@@ -992,6 +1056,8 @@ body:has(#color-panel:not([hidden])) {
   :root { --header-h: 77px; }
   .hero-copy { margin-top: 12px; }
   .hero-inner { padding: 14px 16px 18px; }
+  .hero::before { top: 9%; width: 106%; height: 120%; }
+  .hero::after { height: 32%; }
   .breadcrumbs { font-size: 12px; }
 }
 
@@ -1000,6 +1066,8 @@ body:has(#color-panel:not([hidden])) {
   .hero h1 { font-size: clamp(31px,8.6vw,46px); }
   .eyebrow { font-size: 9px; }
   .hero-visual { height: clamp(175px,60vw,320px); margin-inline: -10px; }
+  .hero:has(.hero-visual.is-composite)::after { height: 21%; }
+  .hero-visual.is-single:not(.is-composite) .hero-angle::before { left: 5%; width: 90%; }
   .hero-visual.is-composite { height: clamp(122px,37vw,212px); }
   .hero-visual:not(.is-composite):not(.is-single) { margin-bottom: 54px; }
   .model-picker { padding: 14px 0 6px; }
