@@ -76,7 +76,36 @@ window.addEventListener('load', () => {
     expect(expanded() && total() === '108000', 'reselect after clear ' + total());
     el('#estimate-clear').click();
     expect(el('#part-estimate').hidden && total() === '0', 'clear repeated selection');
-    document.body.dataset.estimateCheck='passed';
+    // Hold each decode until explicitly released, including a stale response.
+    const pending = [];
+    HTMLImageElement.prototype.decode = function () {
+        Object.defineProperty(this, 'naturalWidth', {value: 200});
+        return new Promise(resolve => pending.push(resolve));
+    };
+    const buttons = [...document.querySelectorAll('#color-list [data-color]')];
+    const choices = buttons.filter(b => b.getAttribute('aria-pressed') !== 'true');
+    const unit = window.TCO_UNIT_DATA.agya;
+    unit.heroComposite = true;
+    unit.colors.forEach((c,i) => c.front = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100"><title>'+i+'</title></svg>'));
+    const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+    (async () => {
+        choices[0].click();
+        pending.shift()();
+        await tick();
+        const first = el('#hero-car');
+        choices[1].click();
+        choices[2].click();
+        expect(!first.hidden && first === el('#hero-car') && first.hasAttribute('src'), 'photo removed before decode');
+        pending.pop()();
+        await tick();
+        const last = el('#hero-car');
+        expect(last.src === unit.colors.find(c => c.key === choices[2].dataset.color).front, 'latest color');
+        expect(choices[2].isConnected && choices[2].getAttribute('aria-pressed') === 'true', 'palette replaced');
+        pending.shift()();
+        await tick();
+        expect(last === el('#hero-car') && !last.hidden, 'stale photo replaced active color');
+        document.body.dataset.estimateCheck='passed';
+    })().catch(error => document.documentElement.dataset.probeError = error.message);
 });
 </script>
 HTML;

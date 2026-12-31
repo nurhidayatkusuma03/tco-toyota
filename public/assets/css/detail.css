@@ -216,6 +216,12 @@ button {
 .hero-angle:has(> img[hidden])::before,
 .hero-angle:not(:has(> img[src]:not([src=""])))::before { display: none; }
 
+.hero-angle > .outgoing-angle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
 .hero-angle > img {
   display: block;
 

@@ -227,7 +227,7 @@
       placeholder.textContent =
         urls.length
           ? 'Memuat foto...'
-          : (img.id === 'hero-car' ? 'Foto unit belum tersedia untuk warna ini' : 'Foto part belum tersedia untuk pilihan ini');
+          : 'Foto part belum tersedia untuk pilihan ini';
     }
 
     if (!urls.length) return;
@@ -277,14 +277,6 @@
           placeholder.hidden = true;
         }
 
-        if (
-          img.id === 'hero-car' ||
-          img.id === 'hero-car-rear'
-        ) {
-          requestAnimationFrame(
-            positionHotspots
-          );
-        }
       };
 
       probe.onerror = () => {
@@ -1071,137 +1063,155 @@
      16. RENDER FOTO UNIT
      ========================================== */
 
-  function renderHero() {
-    const m = model();
-    const d = unit();
-    const c = color();
-    const defaultColor = !c || c.key === d.heroColor;
-    const rearSrc = c?.rear || (defaultColor ? m.rearImage : null);
+  let heroVersion = 0;
 
-    const name =
-      (d.title || m.name).split('|');
-
-    document.title =
-      `${m.name} — TCO Kalla Toyota`;
-
-    if ($('#breadcrumb-unit')) {
-      $('#breadcrumb-unit').textContent =
-        m.name;
+  async function prepareAngle(src) {
+    if (!src) return null;
+    const image = new Image();
+    image.decoding = 'async';
+    image.fetchPriority = 'high';
+    image.draggable = false;
+    try {
+      if (image.decode) {
+        image.src = src;
+        await image.decode();
+      } else {
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = reject;
+          image.src = src;
+        });
+      }
+      return image;
+    } catch {
+      return null;
     }
+  }
 
-    if ($('#hero-title')) {
-      $('#hero-title').innerHTML =
-        esc(name[0]) +
-        (
-          name.length > 1
-            ? ` <em>${
-                esc(name.slice(1).join(' '))
-              }</em>`
-            : ''
-        );
+  function swapAngle(current, next, alt, animate) {
+    if (!current) return;
+    const frame = current.parentElement;
+    frame.querySelector('.outgoing-angle')?.remove();
+    if (!next) {
+      current.hidden = true;
+      current.removeAttribute('src');
+      return;
     }
-
-    if ($('#hero-tagline')) {
-      $('#hero-tagline').textContent =
-        d.tagline || '';
+    if (current.src === next.src && !current.hidden && current.naturalWidth) {
+      current.alt = alt;
+      return;
     }
+    next.id = current.id;
+    next.alt = alt;
+    current.replaceWith(next);
+    if (!animate || current.hidden || !current.naturalWidth || !current.animate) return;
 
-    if ($('#hero-category')) {
-      $('#hero-category').textContent =
-        m.category || '';
-    }
+    // Keep the decoded replacement underneath so the background never flashes.
+    current.removeAttribute('id');
+    current.setAttribute('aria-hidden', 'true');
+    current.className = 'outgoing-angle';
+    next.after(current);
+    const fade = current.animate([{opacity:1}, {opacity:0}], {
+      duration: 240, easing: 'ease-in-out', fill: 'forwards'
+    });
+    fade.onfinish = fade.oncancel = () => current.remove();
+  }
 
+  async function updateAngles(m, c, changingColor) {
+    const version = ++heroVersion;
+    const useDefault = !c || c.key === unit().heroColor;
+    const front = urlOf(c?.front || (useDefault && (m.frontImage || m.main)));
+    const rear = composite() ? '' : urlOf(c?.rear || (useDefault && m.rearImage));
     const visual = $('#hero-visual');
+    const warning = $('#hero-image-error');
+    const main = $('#hero-car');
+    const back = $('#hero-car-rear');
+    const rearFrame = $('.hero-angle-rear');
+    const toggle = $('#hero-view-toggle');
 
-    visual?.classList.toggle(
-      'is-composite',
-      composite()
-    );
-
-    visual?.classList.toggle(
-      'is-single',
-      composite() || !rearSrc
-    );
-
-    visual?.classList.remove(
-      'show-rear'
-    );
-
-    const rearFrame =
-      $('.hero-angle-rear');
-
-    const rearImage =
-      $('#hero-car-rear');
-
-    if (rearFrame) {
-      rearFrame.hidden =
-        composite() || !rearSrc;
-    }
-
-    if ($('#hero-view-toggle')) {
-      $('#hero-view-toggle').hidden =
-        composite() || !rearSrc;
-    }
-
-    const warning =
-      $('#hero-image-error');
-
-    if (warning) {
-      warning.hidden = true;
-    }
-
-    const frontImage =
-      $('#hero-car');
-
-    if (frontImage) {
-      frontImage.alt = composite()
-        ? `${m.name} ${c?.name || ''} depan dan belakang`
-        : `${m.name} ${c?.name || ''} tampak depan`;
-    }
-
-    // Foto Agya merupakan satu PNG gabungan.
-    const frontSrc = urlOf(
-      c?.front || (defaultColor ? (m.frontImage || m.main) : null),
-      'car'
-    );
-
-    showPhoto(
-      frontImage,
-      [frontSrc],
-      warning,
-      `${m.name} hero`
-    );
-
-    // Bersihkan gambar rear lama.
-    if (rearImage) {
-      rearImage.dataset.photoTicket =
-        String(
-          (
-            Number(
-              rearImage.dataset.photoTicket
-            ) || 0
-          ) + 1
-        );
-
-      rearImage.removeAttribute('src');
-      rearImage.hidden = true;
-
-      if (
-        !composite() &&
-        rearSrc
-      ) {
-        showPhoto(
-          rearImage,
-          [urlOf(rearSrc)],
-          null,
-          `${m.name} rear`
-        );
+    function layout(hasRear) {
+      visual?.classList.toggle('is-composite', composite());
+      visual?.classList.toggle('is-single', !hasRear);
+      if (rearFrame) rearFrame.hidden = !hasRear;
+      if (toggle) toggle.hidden = !hasRear;
+      if (!changingColor || !hasRear) {
+        visual?.classList.remove('show-rear');
+        $$('#hero-view-toggle [data-hero-view]').forEach(button => {
+          button.setAttribute('aria-pressed', String(button.dataset.heroView === 'front'));
+        });
       }
     }
 
-    // Preserve keyboard focus when replacing the current palette.
-    const hadColorFocus = $('#color-list')?.contains(document.activeElement);
-    if ($('#color-list')) {
+    if (warning) warning.hidden = true;
+    visual?.setAttribute('aria-busy', 'true');
+    if (!changingColor) {
+      layout(Boolean(rear));
+      for (const image of [main, back]) {
+        image?.parentElement.querySelector('.outgoing-angle')?.remove();
+        if (image) image.hidden = true;
+      }
+    }
+    const [frontPhoto, rearPhoto] = await Promise.all([prepareAngle(front), prepareAngle(rear)]);
+    if (version !== heroVersion) return;
+
+    layout(Boolean(rearPhoto));
+    const fade = changingColor && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const label = m.name + ' ' + (c?.name || '');
+    swapAngle(main, frontPhoto, label + (composite() ? ' depan dan belakang' : ' tampak depan'), fade);
+    swapAngle(back, rearPhoto, label + ' tampak belakang', fade);
+    visual?.removeAttribute('aria-busy');
+    if (warning && !frontPhoto) {
+      warning.textContent = 'Foto unit belum tersedia untuk warna ini.';
+      warning.hidden = false;
+    }
+    requestAnimationFrame(positionHotspots);
+  }
+
+  function renderHero(changingColor = false) {
+    const m = model();
+    const d = unit();
+    const c = color();
+    updateAngles(m, c, changingColor);
+    if (!changingColor) {
+      const name =
+        (d.title || m.name).split('|');
+
+      document.title =
+        `${m.name} — TCO Kalla Toyota`;
+
+      if ($('#breadcrumb-unit')) {
+        $('#breadcrumb-unit').textContent =
+          m.name;
+      }
+
+      if ($('#hero-title')) {
+        $('#hero-title').innerHTML =
+          esc(name[0]) +
+          (
+            name.length > 1
+              ? ` <em>${
+                  esc(name.slice(1).join(' '))
+                }</em>`
+              : ''
+          );
+      }
+
+      if ($('#hero-tagline')) {
+        $('#hero-tagline').textContent =
+          d.tagline || '';
+      }
+
+      if ($('#hero-category')) {
+        $('#hero-category').textContent =
+          m.category || '';
+      }
+    }
+
+    if (changingColor) {
+      $$('#color-list [data-color]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.color === selectedColor));
+      });
+    } else if ($('#color-list')) {
       $('#color-list').innerHTML =
         palette().map(item => {
           const fill = item.twoTone
@@ -1241,12 +1251,8 @@
 
     if ($('#color-panel')) {
       $('#color-panel').hidden = !palette().length;
-      const active = $('#color-list [aria-pressed="true"]');
-      if (active && hadColorFocus) active.focus({preventScroll:true});
       revealColor();
     }
-
-    renderHotspots();
   }
 
 
@@ -1476,7 +1482,7 @@
       }
 
       closePopup();
-      renderHero();
+      renderHero(true);
       renderCards();
     }
   );
