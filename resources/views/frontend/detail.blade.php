@@ -57,11 +57,11 @@
             @foreach($vehicles as $vehicle)
               <button class="model-tile" type="button" data-model="{{ $loop->index }}" aria-pressed="false">
                 <span class="model-photo">
-                  @if($vehicle['frontImage'] || $vehicle['poster'] || $vehicle['main'])
+                  @if($vehicle['poster'])
                     <img loading="lazy" decoding="async" draggable="false" alt=""
-                         src="{{ str_replace('w=1600','w=480',$vehicle['frontImage'] ?: ($vehicle['poster'] ?: $vehicle['main'])) }}">
+                         src="{{ $vehicle['poster'] }}">
                   @endif
-                  <span>{{ $vehicle['category'] ?: 'Toyota' }}</span>
+                  <span>Foto belum tersedia</span>
                 </span>
                 <span>{{ $vehicle['name'] }}</span>
               </button>
