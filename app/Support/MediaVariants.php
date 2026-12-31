@@ -7,6 +7,12 @@ use Throwable;
 final class MediaVariants
 {
     public const WIDTHS = [480, 960, 1600];
+    // Upload replacements get a new storage path even when the media ID stays fixed.
+    public static function version(string $path): string
+    {
+        return substr(hash('sha256', $path), 0, 16);
+    }
+
     public function warm(object $item): int
     {
         $count = 0;

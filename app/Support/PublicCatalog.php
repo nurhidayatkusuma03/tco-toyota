@@ -11,9 +11,17 @@ class PublicCatalog
         return DB::table($table)->orderBy('sort_order')->orderBy('id');
     }
 
-    private function media($id, int $width = 960): ?string
+    // Resolve all image versions for a catalog in one query, never per card.
+    private function versionedMedia(array $ids): callable
     {
-        return $id ? route('public.media', ['id'=>$id, 'w'=>$width]) : null;
+        $versions = DB::table('media')->whereIn('id', array_unique(array_filter($ids)))
+            ->pluck('path','id')->map(fn ($path) => MediaVariants::version($path))->all();
+        return fn ($id, $width) => $this->media($id, $width, $versions[$id]??null);
+    }
+
+    private function media($id, int $width = 960, ?string $version = null): ?string
+    {
+        return $id ? route('public.media', ['id'=>$id, 'w'=>$width, 'v'=>$version]) : null;
     }
 
     private function json($value): array
@@ -33,10 +41,14 @@ class PublicCatalog
 
     private function loadvehicles(): array
     {
-        return $this->rows('vehicles')->where('is_active', true)->get()->map(fn ($v) => [
+        $vehicles = $this->rows('vehicles')->where('is_active', true)->get();
+        $media = $this->versionedMedia($vehicles->flatMap(fn ($v) => [
+            $v->poster_media_id, $v->front_media_id, $v->rear_media_id, $v->hero_media_id,
+        ])->all());
+        return $vehicles->map(fn ($v) => [
             'recordId'=>(int)$v->id, 'slug'=>$v->slug, 'name'=>$v->name, 'category'=>$v->category,
-            'poster'=>$this->media($v->poster_media_id, 480), 'frontImage'=>$this->media($v->front_media_id, 1600),
-            'rearImage'=>$this->media($v->rear_media_id, 1600), 'main'=>$this->media($v->hero_media_id, 1600),
+            'poster'=>$media($v->poster_media_id, 480), 'frontImage'=>$media($v->front_media_id, 1600),
+            'rearImage'=>$media($v->rear_media_id, 1600), 'main'=>$media($v->hero_media_id, 1600),
             'source'=>$v->source, 'visualNote'=>$v->visual_note,
         ])->all();
     }
@@ -51,6 +63,10 @@ class PublicCatalog
         $v = DB::table('vehicles')->where('slug', $slug)->where('is_active', true)->first();
         if (!$v) return null;
         $colors = $this->rows('vehicle_colors')->where('vehicle_id', $v->id)->get();
+        $media = $this->versionedMedia(array_merge(
+            $colors->pluck('front_media_id')->all(), $colors->pluck('rear_media_id')->all(),
+            $parts->pluck('media_id')->all(), $images->flatten(1)->pluck('media_id')->all()
+        ));
         $colorKeys = $colors->pluck('color_key', 'id');
         $parts = $this->rows('accessories')->where('vehicle_id', $v->id)->where('is_active', true)->get();
         $ids = $parts->pluck('id');
@@ -62,9 +78,9 @@ class PublicCatalog
             'heroComposite'=>(bool) $v->hero_composite, 'grades'=>$this->json($v->grades),
             'colors'=>$colors->map(fn ($c) => [
                 'key'=>$c->color_key, 'name'=>$c->name, 'hex'=>$c->hex, 'twoTone'=>(bool) $c->two_tone,
-                'front'=>$this->media($c->front_media_id, 1600), 'rear'=>$this->media($c->rear_media_id, 1600),
+                'front'=>$media($c->front_media_id, 1600), 'rear'=>$media($c->rear_media_id, 1600),
             ])->all(),
-            'parts'=>$parts->map(function ($p) use ($entries, $images, $colorKeys) {
+            'parts'=>$parts->map(function ($p) use ($entries, $images, $colorKeys, $media) {
                 $part = [
                     'recordId'=>(int)$p->id, 'id'=>$p->part_key, 'title'=>$p->title, 'kind'=>$p->kind, 'sku'=>$p->sku,
                     'price'=>$this->price($p->price), 'priceLabel'=>$p->price_label, 'sourcePage'=>$p->source_page,
@@ -72,7 +88,7 @@ class PublicCatalog
                     'photoStatus'=>$p->photo_status, 'componentsNote'=>$p->components_note,
                     'referencePrice'=>$this->price($p->reference_price), 'referenceName'=>$p->reference_name,
                     'grades'=>$this->json($p->grades), 'pos'=>$this->json($p->positions),
-                    'image'=>$this->media($p->media_id, 960),
+                    'image'=>$media($p->media_id, 960),
                 ];
                 foreach ($entries->get($p->id, []) as $e) {
                     $entry = ['recordId'=>(int)$e->id, 'name'=>$e->name, 'sku'=>$e->sku, 'price'=>$this->price($e->price),
@@ -87,7 +103,7 @@ class PublicCatalog
                 }
                 foreach ($images->get($p->id, []) as $i) {
                     if (isset($colorKeys[$i->vehicle_color_id])) {
-                        $part['imagesByColor'][$colorKeys[$i->vehicle_color_id]] = $this->media($i->media_id, 960);
+                        $part['imagesByColor'][$colorKeys[$i->vehicle_color_id]] = $media($i->media_id, 960);
                     }
                 }
                 return $part;

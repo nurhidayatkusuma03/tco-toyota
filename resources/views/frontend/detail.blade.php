@@ -4,6 +4,9 @@
   <base href="{{ rtrim(route('public.home'), '/') }}/">
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8f6">
+  @foreach($heroPhotos??[] as $photo)
+    <link rel="preload" as="image" fetchpriority="high" href="{{ $photo }}">
+  @endforeach
   <title>Detail Unit — TCO Kalla Toyota</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,7 +60,7 @@
               <button class="model-tile" type="button" data-model="{{ $loop->index }}" aria-pressed="false">
                 <span class="model-photo">
                   @if($vehicle['poster'])
-                    <img loading="lazy" decoding="async" draggable="false" alt=""
+                    <img loading="lazy" fetchpriority="low" decoding="async" draggable="false" alt=""
                          src="{{ $vehicle['poster'] }}">
                   @endif
                   <span>Foto belum tersedia</span>
@@ -105,8 +108,8 @@
   <script>
 window.TCO_LAYOUT_PREVIEW = {{ $layoutPreview ? 'true' : 'false' }};
 window.CATALOG = {{ Illuminate\Support\Js::from($vehicles) }};
-@if(!empty($previewUnit))
-window.TCO_UNIT_DATA = {{ Illuminate\Support\Js::from($previewUnit) }};
+@if(!empty($initialUnit))
+window.TCO_UNIT_DATA = {{ Illuminate\Support\Js::from($initialUnit) }};
 @endif
 window.TCO_UNIT_ENDPOINT = {{ Illuminate\Support\Js::from(url('catalog/units')) }};
 </script>

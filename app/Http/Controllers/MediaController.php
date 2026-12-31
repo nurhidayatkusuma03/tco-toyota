@@ -190,10 +190,11 @@ class MediaController
                 $mime = 'image/webp';
             }
         }
+        $versioned = request()->query('v') === \App\Support\MediaVariants::version($item->path);
         $response = Storage::disk('local')->response($path, null, [
             'Content-Type' => $mime,
             'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'public, no-cache',
+            'Cache-Control' => $versioned ? 'public, max-age=31536000, immutable' : 'public, no-cache',
         ]);
         $response->setEtag(hash('sha256', $path));
         $response->isNotModified(request());

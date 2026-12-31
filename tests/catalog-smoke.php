@@ -67,6 +67,9 @@ if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
 }
 foreach (['/','/index.html','/detail.html?unit=agya','/merchandise-detail.html','/catalog/units/agya'] as $path)
     check($call($path)->getStatusCode()===200, 'public GET '.$path);
+$detailHtml=$call('/detail.html?unit=agya')->getContent();
+check(str_contains($detailHtml,'rel="preload" as="image" fetchpriority="high"')
+    && str_contains($detailHtml,'window.TCO_UNIT_DATA =') && str_contains($detailHtml,'w=1600&amp;v='), 'initial unit data and versioned hero preload');
 DB::table('vehicles')->where('id',$vehicle->id)->update(['is_active'=>false]);
 check($catalog->unit('agya')===null && count($catalog->vehicles())===16, 'inactive vehicle hidden');
 check($call('/catalog/units/agya')->getStatusCode()===404, 'inactive vehicle endpoint returns 404');
@@ -365,6 +368,11 @@ check($uploaded->getStatusCode()===201 && count($uploaded->getData(true)['media'
 [$a,$b]=$uploaded->getData(true)['media'];
 check($a['category']==='banner' && str_contains($a['url'],'/media/'.$a['id']),'direct upload retains category and stable media URL');
 $paths=DB::table('media')->whereIn('id',[$a['id'],$b['id']])->pluck('path','id');
+$mediaUrl='/media/'.$a['id'].'?w=480';
+$version=\App\Support\MediaVariants::version($paths[$a['id']]);
+check($call($mediaUrl.'&v='.$version)->headers->getCacheControlDirective('immutable')
+    && !$call($mediaUrl.'&v=outdated')->headers->getCacheControlDirective('immutable')
+    && !$call($mediaUrl)->headers->getCacheControlDirective('immutable'), 'only matching image versions are immutable');
 check(Storage::disk('local')->exists($paths[$a['id']]) && Storage::disk('local')->exists($paths[$b['id']]),'inline upload writes files to shared media storage');
 $state=$native->get('home');$state['hero_media_id']=$a['id'];$native->save('home',$state);
 $refused=false;

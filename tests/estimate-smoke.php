@@ -13,6 +13,7 @@ window.addEventListener('error', e => document.documentElement.dataset.probeErro
 window.addEventListener('load', () => {
     const el = s => document.querySelector(s);
     const expect = (ok, message) => { if (!ok) throw Error(message); };
+    expect(document.querySelectorAll('.part-card .part-media img[src]').length >= 3, 'first card images requested immediately');
     const total = () => el('#estimate-total').textContent.replace(/\D/g,'');
     const emblem = '[data-part-id="rad-grille-emblem-set"]';
     const checks = () => [...document.querySelectorAll(emblem + ' input')];

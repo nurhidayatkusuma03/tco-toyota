@@ -152,8 +152,19 @@ class BuiltinPages
                 $data['embedded'][$id]=app(PageBuilder::class)->renderData($page,json_decode($page->sections??'[]',true)??[], $data);
             }
         }
-        if ($preview && $key==='detail' && !empty($data['vehicles'])) {
-            $slug=$data['vehicles'][0]['slug']; $data['previewUnit']=[$slug=>$catalog->unit($slug)];
+        if ($key==='detail' && !empty($data['vehicles'])) {
+            $first = $data['vehicles'][0];
+            $slug = $preview ? $first['slug'] : request()->query('unit', $first['slug']);
+            $model = collect($data['vehicles'])->firstWhere('slug', $slug) ?? $first;
+            $unit = $catalog->unit($model['slug']);
+            if ($unit) {
+                $data['initialUnit'] = [$model['slug'] => $unit];
+                $color = collect($unit['colors'])->firstWhere('key', $unit['heroColor']);
+                $data['heroPhotos'] = array_unique(array_filter([
+                    ($color['front']??null) ?: ($model['frontImage'] ?: $model['main']),
+                    $unit['heroComposite'] ? null : (($color['rear']??null) ?: $model['rearImage']),
+                ]));
+            }
         }
         return response()->view($this->definition($key)['view'],$data)->header('Cache-Control','no-store');
     }

@@ -189,115 +189,42 @@
       deferredPhotos.delete(entry.target);
       if (entry.target.isConnected) start?.();
     }
-  }, {rootMargin: '300px'}) : null;
+  }, {rootMargin: '850px'}) : null;
 
-  function showPhoto(
-    img,
-    candidates,
-    placeholder,
-    label = ''
-  ) {
+  function showPhoto(img, candidates, placeholder, eager = true) {
     if (!img) return;
-
-    const urls = [
-      ...new Set(
-        candidates.filter(Boolean)
-      )
-    ];
-
-    const ticket = String(
-      (Number(img.dataset.photoTicket) || 0)
-      + 1
-    );
-
-    img.dataset.photoTicket = ticket;
-
-    // PENTING:
-    // Jangan gunakan hidden + lazy loading
-    // saat foto sedang dimuat.
-    img.removeAttribute('loading');
-    img.loading = 'eager';
-
+    const source = candidates[0];
     img.hidden = true;
-    img.removeAttribute('src');
-
-    if (placeholder) {
-      placeholder.hidden = false;
-
-      placeholder.textContent =
-        urls.length
-          ? 'Memuat foto...'
-          : 'Foto part belum tersedia untuk pilihan ini';
-    }
-
-    if (!urls.length) return;
-
-    let position = 0;
-
-    function next() {
-      if (
-        img.dataset.photoTicket !== ticket
-      ) {
-        return;
-      }
-
-      if (position >= urls.length) {
-        if (placeholder) {
-          placeholder.textContent =
-            'Foto gagal dimuat — periksa nama atau ekstensi file';
-        }
-
-        console.error(
-          '[TCO] Semua alamat foto gagal:',
-          label,
-          urls
-        );
-
-        return;
-      }
-
-      const url = urls[position++];
-
-      // Muat secara independen.
-      const probe = new Image();
-
-      probe.loading = 'eager';
-
-      probe.onload = () => {
-        if (
-          img.dataset.photoTicket !== ticket
-        ) {
-          return;
-        }
-
-        img.src = url;
-        img.hidden = false;
-
-        if (placeholder) {
-          placeholder.hidden = true;
-        }
-
-      };
-
-      probe.onerror = () => {
-        console.warn(
-          '[TCO] Foto tidak ditemukan:',
-          url
-        );
-
-        next();
-      };
-
-      probe.src = url;
+    if (!source) {
+      placeholder.textContent = 'Foto part belum tersedia untuk pilihan ini';
+      return;
     }
 
     const media = img.closest('.part-card .part-media');
-    if (media && photoObserver) {
-      deferredPhotos.set(media, next);
+    function start() {
+      // Load directly into the card, without a second probe and src assignment.
+      const url = new URL(source);
+      if (url.searchParams.get('w') === '960' && url.pathname.includes('/media/')) {
+        const pixels = (media?.clientWidth || 280) * (window.devicePixelRatio || 1);
+        if (pixels <= 480 || navigator.connection?.saveData) url.searchParams.set('w', '480');
+      }
+      img.decoding = 'async';
+      img.fetchPriority = media ? 'low' : 'auto';
+      img.onload = () => {
+        placeholder.hidden = true;
+        img.hidden = false;
+      };
+      img.onerror = () => {
+        placeholder.textContent = 'Foto tidak dapat dimuat.';
+      };
+      img.src = url.href;
+      if (img.complete && img.naturalWidth) img.onload();
+    }
+    if (media && photoObserver && !eager) {
+      deferredPhotos.set(media, start);
       photoObserver.observe(media);
-    } else next();
+    } else start();
   }
-
 
   /* ==========================================
      8. HARGA DAN PART NUMBER
@@ -569,6 +496,16 @@
         String(stockedParts().length);
     }
 
+    const previous = new Map();
+    for (const node of $$('.part-media', root)) {
+      photoObserver?.unobserve(node);
+      deferredPhotos.delete(node);
+      const image = $('img', node);
+      if (image?.hasAttribute('src') && (!image.complete || image.naturalWidth)) {
+        previous.set(node.closest('.part-card').dataset.partId, node);
+      }
+    }
+
     if (!list.length) {
       refreshEstimate();
       root.innerHTML = `
@@ -581,10 +518,6 @@
       return;
     }
 
-    if (photoObserver) root.querySelectorAll('.part-media').forEach(node => {
-      photoObserver.unobserve(node);
-      deferredPhotos.delete(node);
-    });
     root.innerHTML = `
       <div class="parts-grid">
 
@@ -677,12 +610,16 @@
     $$('.part-card', root).forEach(
       (card, i) => {
         bindEstimate(card, list[i]);
-        showPhoto(
-          $('img', card),
-          candidatePhotos(list[i]),
-          $('.media-placeholder', card),
-          titleOf(list[i])
-        );
+        const media = $('.part-media', card);
+        const old = previous.get(card.dataset.partId);
+        const candidates = candidatePhotos(list[i]);
+        if (old && old.dataset.photo === candidates[0]) {
+          $('img', old).alt = $('img', media).alt;
+          media.replaceWith(old);
+          return;
+        }
+        media.dataset.photo = candidates[0] || '';
+        showPhoto($('img', media), candidates, $('.media-placeholder', media), i < 3);
       }
     );
 
@@ -783,8 +720,7 @@
     showPhoto(
       $('img', popup),
       candidatePhotos(p),
-      $('.media-placeholder', popup),
-      titleOf(p)
+      $('.media-placeholder', popup)
     );
 
     const rect =
@@ -1151,13 +1087,19 @@
         if (image) image.hidden = true;
       }
     }
-    const [frontPhoto, rearPhoto] = await Promise.all([prepareAngle(front), prepareAngle(rear)]);
+    const frontReady = prepareAngle(front);
+    const rearReady = prepareAngle(rear);
+    // Keep paired color changes in sync, but never delay the initial front view for the rear.
+    const frontPhoto = await frontReady;
+    if (changingColor && rear) await rearReady;
     if (version !== heroVersion) return;
-
-    layout(Boolean(rearPhoto));
     const fade = changingColor && !matchMedia('(prefers-reduced-motion: reduce)').matches;
     const label = m.name + ' ' + (c?.name || '');
     swapAngle(main, frontPhoto, label + (composite() ? ' depan dan belakang' : ' tampak depan'), fade);
+    if (!changingColor && rear) requestAnimationFrame(positionHotspots);
+    const rearPhoto = await rearReady;
+    if (version !== heroVersion) return;
+    if (changingColor || !rearPhoto) layout(Boolean(rearPhoto));
     swapAngle(back, rearPhoto, label + ' tampak belakang', fade);
     visual?.removeAttribute('aria-busy');
     if (warning && !frontPhoto) {
@@ -1319,7 +1261,7 @@
     root.setAttribute('aria-busy', 'true');
     if (!root.childElementCount) root.textContent = 'Memuat data unit...';
 
-    const ok = await loadUnit(slug);
+    const ok = (myToken === 1 && window.TCO_UNIT_DATA[slug]) || await loadUnit(slug);
     if (unitToken !== myToken) return;
     root.removeAttribute('aria-busy');
     if (!ok) {
