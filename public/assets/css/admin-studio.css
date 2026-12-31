@@ -413,5 +413,6 @@ body.admin-page:not(.builder-mode):not(.unit-studio) .page-add-button:active {tr
     .ws-controls .ws-toggle{margin-right:auto;width:auto;flex:1}
     #home-structure .ws-controls a{margin:0;padding:0 7px}
 }
+.ws-header .page-add-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .ws-header svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.8;fill:none}
 #ws-create #ws-name{padding:10px;background:var(--raised);color:var(--ink);border:1px solid var(--line);border-radius:8px}
