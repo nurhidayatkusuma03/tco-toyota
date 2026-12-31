@@ -26,11 +26,13 @@
 }
 .collection-kicker { margin:0 0 14px; color:var(--collection-green); }
 .collection-brand .collection-kicker { color:inherit; opacity:.65; }
-.tco-page-heading { --block-bg:#f4f7f4; --block-color:#16241d; }
+.tco-page-heading { background:#f4f7f4; color:#16241d; }
+.tco-page-heading .collection-view .collection-title,
 .tco-block .collection-view .collection-title {
   margin:0; line-height:1.12; letter-spacing:-.065em; font-weight:700;
   font-family:Manrope,'DM Sans',sans-serif;
 }
+.tco-page-heading .collection-title,
 .tco-block.tco-heading-large .collection-title { font-size:clamp(36px,4.25vw,68px); }
 .collection-title span { opacity:.35; }
 .collection-brand .collection-title span { color:var(--collection-green); opacity:1; }

@@ -253,6 +253,7 @@ try {
         && !str_contains($blank,'collection-tools-row') && !str_contains($blank,'Belum ada konten'),'blank page uses collection title only');
     $cards=['type'=>'cards','cards'=>$collection['cards']];
     $plain=$previewBlocks([$cards,['type'=>'catalog','source'=>'vehicles']]);
+    check(substr_count($plain,'class="tco-block ')===2,'automatic heading stays outside preview block indexes');
     check(!str_contains($plain,'collection-tools-row') && str_contains($plain,'Touring 185'),'item lists default to no filters');
     $optional=[$cards+['show_categories'=>true],$cards+['show_search'=>true],
         ['type'=>'catalog','source'=>'vehicles','show_search'=>true,'show_categories'=>true],
