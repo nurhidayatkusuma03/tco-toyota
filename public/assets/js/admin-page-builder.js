@@ -131,8 +131,7 @@
                         bind(block,'heading','Judul utama'),
                         bind(block,'accent','Judul aksen'),
                         node('p','Kosongkan kedua judul untuk mengikuti nama halaman. Kategori mengikuti isi kartu.','native-hint'),
-                        bind(block,'body','Deskripsi','textarea'),
-                        bind(block,'placeholder','Teks pencarian')
+                        bind(block,'body','Deskripsi','textarea')
                     );
                     if(block.variant==='brand')body.append(bind(block,'badge','Inisial'),bind(block,'caption','Label inisial'));
                     else body.append(bind(block,'unit','Satuan jumlah'));
@@ -169,9 +168,25 @@
                     });
                     const add=button('+ Tambah gambar',()=>{ids.push(null);render();changed();},'pb-inline-add');add.disabled=ids.length>=12;body.append(add);
                 }
+                if(collection||block.type==='cards'||block.type==='catalog'){
+                    for(const [key,label] of [['show_search','Tampilkan pencarian'],['show_categories','Tampilkan filter kategori']]){
+                        const input=node('input');
+                        input.type='checkbox';
+                        input.checked=Boolean(block[key]??collection);
+                        const option=node('label',null,'pb-transparent');
+                        option.append(input,label);
+                        body.append(option);
+                        input.addEventListener('change',()=>{
+                            block[key]=input.checked;
+                            render();
+                            changed();
+                        });
+                    }
+                    if(block.show_search??collection)body.append(bind(block,'placeholder','Teks pencarian'));
+                }
                 if(block.type==='cards'||(collection&&block.source==='custom')){
                     const mount=node('div');body.append(mount);
-                    window.TCOCardEditor.mount(mount,block.cards||{},value=>{block.cards=value;changed();},{collection});
+                    window.TCOCardEditor.mount(mount,block.cards||{},value=>{block.cards=value;changed();},{collection:block.show_categories??collection});
                     if(Number.isInteger(selectedCustom))mount.dispatchEvent(new CustomEvent('tco:select-card',{detail:{kind:'custom',index:selectedCustom}}));
                 }
                 if(block.type==='catalog')body.append(bind(block,'source','Sumber katalog','select',[['vehicles','Unit kendaraan'],['merchandise','GR Merchandise']],'vehicles'));
@@ -205,7 +220,7 @@
     }
     function addBlock(type,index=blocks.length){
         if(blocks.length>=50||!Object.hasOwn(config.types,type))return;
-        blocks.splice(index,0,type==='collection'?JSON.parse(JSON.stringify(config.collection)):{type,heading:'',...(type==='catalog'?{source:'vehicles',columns:3}:type==='gallery'?{media_ids:[],columns:3}:['faq','table'].includes(type)?{rows:[]}:{})});
+        blocks.splice(index,0,type==='collection'?{...JSON.parse(JSON.stringify(config.collection)),show_search:false,show_categories:false}:{type,heading:'',...(type==='catalog'?{source:'vehicles',columns:3}:type==='gallery'?{media_ids:[],columns:3}:['faq','table'].includes(type)?{rows:[]}:{})});
         selectedCustom=null;selected=new Set([index]);render();changed();
         container.children[index]?.scrollIntoView({block:'nearest'});
         document.dispatchEvent(new Event('builder:properties'));

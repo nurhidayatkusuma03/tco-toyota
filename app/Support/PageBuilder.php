@@ -78,13 +78,18 @@ class PageBuilder
                 $rules['media_ids.*']='integer|distinct|exists:media,id';
             }
             if (in_array($type,['gallery','catalog','collection'],true)) $rules['columns']=['nullable','integer',Rule::in([2,3,4])];
+            if (in_array($type,['catalog','cards','collection'],true)) {
+                $rules['show_search']='sometimes|boolean';
+                $rules['show_categories']='sometimes|boolean';
+                $rules['placeholder']='nullable|string|max:255';
+            }
             if ($type==='collection') {
                 $rules += [
                     'source'=>'required|in:custom,vehicles,merchandise',
                     'variant'=>'required|in:count,brand',
                     'body'=>'nullable|string|max:2000',
                 ];
-                foreach (['accent','eyebrow','badge','caption','unit','placeholder'] as $field) {
+                foreach (['accent','eyebrow','badge','caption','unit'] as $field) {
                     $rules[$field]='nullable|string|max:255';
                 }
             }

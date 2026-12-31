@@ -1,9 +1,15 @@
 @if($page->template==='builder')
-    @unless(in_array($blocks[0]['type']??null,['hero','collection'],true))<div class="tco-page-title"><h1>{{ $page->title }}</h1></div>@endunless
+    @unless(in_array($blocks[0]['type']??null,['hero','collection'],true))
+        @php($words=preg_split('/\s+/u',trim($page->title),2))
+        <div class="tco-block tco-heading-large tco-spacing-normal tco-page-heading">
+            <div class="tco-block-inner tco-width-full collection-view">
+                <h1 class="collection-title">{{ $words[0] }}@if(isset($words[1])) <span>{{ $words[1] }}</span>@endif</h1>
+            </div>
+        </div>
+    @endunless
     @foreach($blocks as $block)
         @include('public.page-block',['block'=>$block,'previewIndex'=>!empty($builderPreview)?$loop->index:null])
     @endforeach
-    @if(!$blocks)<div class="tco-page-title"><p>Belum ada konten.</p></div>@endif
 @else
     <div class="tco-legacy-page">
         <h1>{{ $page->title }}</h1>

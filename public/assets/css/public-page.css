@@ -26,7 +26,8 @@
 }
 .collection-kicker { margin:0 0 14px; color:var(--collection-green); }
 .collection-brand .collection-kicker { color:inherit; opacity:.65; }
-.tco-block .collection-view h2.collection-title {
+.tco-page-heading { --block-bg:#f4f7f4; --block-color:#16241d; }
+.tco-block .collection-view .collection-title {
   margin:0; line-height:1.12; letter-spacing:-.065em; font-weight:700;
   font-family:Manrope,'DM Sans',sans-serif;
 }
@@ -52,7 +53,8 @@
 .collection-search svg { width:19px; }
 .collection-brand .collection-search { width:min(100%,320px); padding-block:3px; }
 .collection-brand .collection-search span { background:transparent; color:#627b6b; }
-.collection-view .tco-builder-card img { aspect-ratio:3/4; object-fit:cover; }
+.collection-intro + :is(.tco-custom-grid,.tco-builder-grid) { margin-top:24px; }
+.tco-type-collection .collection-view .tco-builder-card img { aspect-ratio:3/4; object-fit:cover; }
 .collection-view [data-empty] { padding:22px; text-align:center; }
 @media(max-width:760px) {
   .collection-intro { gap:12px; align-items:center; }

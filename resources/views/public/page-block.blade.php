@@ -40,26 +40,8 @@
                         @if(isset($blockMedia[$mediaId]))<img class="tco-block-photo" src="{{ route('public.media',$mediaId) }}" alt="{{ $blockMedia[$mediaId]->alt_text??'' }}" loading="lazy">@endif
                     @endforeach
                 </div>
-            @elseif($type==='catalog')
-                <div class="tco-builder-grid" style="--columns:{{ $columns }}">
-                    @if(($block['source']??'vehicles')==='vehicles')
-                        @forelse($vehicles as $vehicle)
-                            <a class="tco-builder-card" href="{{ route('public.detail',['unit'=>$vehicle['slug']]) }}">
-                                @if($vehicle['poster'])<img src="{{ $vehicle['poster'] }}" alt="{{ $vehicle['name'] }}" loading="lazy">@else<div class="tco-card-placeholder">Foto belum tersedia</div>@endif
-                                <div><small>{{ $vehicle['category'] }}</small><h3>{{ $vehicle['name'] }}</h3></div>
-                            </a>
-                        @empty<p>Belum ada kendaraan.</p>@endforelse
-                    @else
-                        @forelse($merchandise as $group)
-                            <a class="tco-builder-card" href="{{ route('public.merchandise',['category'=>$group['id']]) }}">
-                                @if($group['image'])<img src="{{ $group['image'] }}" alt="{{ $group['title'] }}" loading="lazy">@else<div class="tco-card-placeholder">Foto belum tersedia</div>@endif
-                                <div><small>{{ $group['category'] }} · {{ count($group['products']) }} produk</small><h3>{{ $group['title'] }}</h3></div>
-                            </a>
-                        @empty<p>Belum ada merchandise.</p>@endforelse
-                    @endif
-                </div>
-            @elseif($type==='cards')
-                @include('frontend.partials.custom-cards',['config'=>$block['cards']??[]])
+            @elseif(in_array($type,['catalog','cards'],true))
+                @include('public.collection')
             @elseif($type==='table')
                 <div class="tco-table-scroll"><table class="tco-spec-table"><tbody>
                     @foreach($block['rows']??[] as $row)<tr><th scope="row">{{ $row['left']??'' }}</th><td class="tco-preserve">{{ $row['right']??'' }}</td></tr>@endforeach

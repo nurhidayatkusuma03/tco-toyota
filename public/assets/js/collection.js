@@ -11,7 +11,7 @@
         }));
         let category = '';
         function filter() {
-            const terms = normalize(search.value).split(/\s+/);
+            const terms = normalize(search?.value ?? '').split(/\s+/);
             let count = 0;
             for (const item of items) {
                 item.node.hidden = Boolean(category && item.category !== category) ||
@@ -26,7 +26,7 @@
             buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
             filter();
         }));
-        search.addEventListener('input', filter);
+        search?.addEventListener('input', filter);
         filter();
     });
 })();

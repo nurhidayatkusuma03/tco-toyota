@@ -247,6 +247,19 @@ try {
         ['title'=>'Terrain 215','category'=>'SUV'],
         ['title'=>'City 195','category'=>'MPV'],
     ];
+    $previewBlocks=fn($items)=>$cms->previewPage($make(['title'=>'Koleksi Baru','blocks'=>json_encode($items)]),$builder)->getContent();
+    $blank=$previewBlocks([]);
+    check(str_contains($blank,'<h1 class="collection-title">Koleksi <span>Baru</span></h1>')
+        && !str_contains($blank,'collection-tools-row') && !str_contains($blank,'Belum ada konten'),'blank page uses collection title only');
+    $cards=['type'=>'cards','cards'=>$collection['cards']];
+    $plain=$previewBlocks([$cards,['type'=>'catalog','source'=>'vehicles']]);
+    check(!str_contains($plain,'collection-tools-row') && str_contains($plain,'Touring 185'),'item lists default to no filters');
+    $optional=[$cards+['show_categories'=>true],$cards+['show_search'=>true],
+        ['type'=>'catalog','source'=>'vehicles','show_search'=>true,'show_categories'=>true],
+        $collection+['show_search'=>false,'show_categories'=>false]];
+    $filtered=$previewBlocks($optional);
+    check(substr_count($filtered,'class="collection-tabs"')===2 && substr_count($filtered,'class="collection-search"')===2,
+        'independent collection controls');
     $cms->save($make(['title'=>'Ban Luar','slug'=>'ban-luar-test','placement'=>'both',
         'published'=>'1','blocks'=>json_encode([$collection])]),'pages');
     foreach (['/','/pages/ban-luar-test'] as $route) {
@@ -255,6 +268,7 @@ try {
             && str_contains($output,'Touring 185') && str_contains($output,'assets/js/collection.js'),'collection filters on '.$route);
     }
     if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
+        $output=$previewBlocks(array_merge([$collection],$optional));
         $browser=trim((string)shell_exec('command -v google-chrome'));
         $probe=<<<'JS'
 <script>
@@ -270,6 +284,13 @@ window.addEventListener('load',()=>{
     if(count()!=='0'||root.querySelector('[data-empty]').hidden)throw Error('empty');
     search.value='';search.dispatchEvent(new Event('input'));
     root.querySelector('[data-filter=""]').click();
+    const [,tabsOnly,searchOnly,both,neither]=document.querySelectorAll('[data-collection]');
+    tabsOnly.querySelector('[data-filter="SUV"]').click();
+    const input=searchOnly.querySelector('input');
+    input.value='city';input.dispatchEvent(new Event('input'));
+    const visible=list=>Array.from(list.querySelectorAll('[data-collection-item]:not([hidden]) h3'),el=>el.textContent).join();
+    if(visible(tabsOnly)!=='Terrain 215'||visible(searchOnly)!=='City 195'||!both.querySelector('input')||
+       !both.querySelector('[data-filter]')||neither.querySelector('.collection-tools-row'))throw Error('independent filters');
     if(count()==='3')document.body.dataset.collectionCheck='passed';
 });
 </script>
