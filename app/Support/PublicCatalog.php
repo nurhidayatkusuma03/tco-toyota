@@ -63,15 +63,15 @@ class PublicCatalog
         $v = DB::table('vehicles')->where('slug', $slug)->where('is_active', true)->first();
         if (!$v) return null;
         $colors = $this->rows('vehicle_colors')->where('vehicle_id', $v->id)->get();
-        $media = $this->versionedMedia(array_merge(
-            $colors->pluck('front_media_id')->all(), $colors->pluck('rear_media_id')->all(),
-            $parts->pluck('media_id')->all(), $images->flatten(1)->pluck('media_id')->all()
-        ));
         $colorKeys = $colors->pluck('color_key', 'id');
         $parts = $this->rows('accessories')->where('vehicle_id', $v->id)->where('is_active', true)->get();
         $ids = $parts->pluck('id');
         $entries = $this->rows('accessory_entries')->whereIn('accessory_id', $ids)->get()->groupBy('accessory_id');
         $images = DB::table('accessory_images')->whereIn('accessory_id', $ids)->get()->groupBy('accessory_id');
+        $media = $this->versionedMedia(array_merge(
+            $colors->pluck('front_media_id')->all(), $colors->pluck('rear_media_id')->all(),
+            $parts->pluck('media_id')->all(), $images->flatten(1)->pluck('media_id')->all()
+        ));
         return [
             'slug'=>$v->slug, 'name'=>$v->name, 'title'=>$v->title, 'tagline'=>$v->tagline,
             'heroColor'=>$colors->firstWhere('is_default', true)?->color_key ?? $colors->first()?->color_key,

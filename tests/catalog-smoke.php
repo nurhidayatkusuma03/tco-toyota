@@ -10,6 +10,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 
+// The Laravel console exception renderer can return exit status zero in this script.
+set_exception_handler(static function (Throwable $error): void {
+    fwrite(STDERR, 'FAIL: '.$error.PHP_EOL);
+    exit(1);
+});
+
 function check(bool $ok, string $message): void {
     if (!$ok) { fwrite(STDERR,'FAIL: '.$message.PHP_EOL); exit(1); }
     echo 'PASS: '.$message.PHP_EOL;
