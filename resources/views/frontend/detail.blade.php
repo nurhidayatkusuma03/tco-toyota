@@ -45,16 +45,17 @@
         <div class="detail-tabs" role="tablist" aria-label="Kategori part"><button type="button" role="tab" data-tab="all" class="active" aria-selected="true">All <span id="part-count" class="tab-count">0</span></button><button type="button" role="tab" data-tab="interior">Interior</button><button type="button" role="tab" data-tab="exterior">Exterior</button></div>
 
         @if(($layout['cards']['parts']['placement']??'after')==='before') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['parts']??[]]) @endif
-        <section class="parts-section"><div class="section-heading"><h2>{{ $copy['parts_title'] }}</h2><p>Harga merupakan <strong>RTCO After Tax (Selling Price to Customer)</strong> pada dokumen National TCO Master Part and Price List Juli 2026. Bukan harga transaksi maupun penawaran aktif.</p></div><p id="unit-error" role="alert" hidden>Gagal memuat katalog. Silakan coba lagi.</p><div id="tab-content" role="tabpanel" aria-live="polite"></div></section>
+        <section class="parts-section"><div class="section-heading"><h2>{{ $copy['parts_title'] }}</h2><p>Harga merupakan <strong>RTCO After Tax (Selling Price to Customer)</strong> pada dokumen National TCO Master Part and Price List Juli 2026. Bukan harga transaksi maupun penawaran aktif.</p></div>@include('frontend.partials.workshop-stock',['stockKind'=>'part'])
+        <p id="unit-error" role="alert" hidden>Gagal memuat katalog. Silakan coba lagi.</p><div id="tab-content" role="tabpanel" aria-live="polite"></div></section>
         @if(($layout['cards']['parts']['placement']??'after')==='after') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['parts']??[]]) @endif
         <div class="information-note"><strong>{{ $copy['info_title'] }}</strong>@include('public.formatted-text',['format'=>$layout['formats']['info_body']??[],'content'=>$copy['info_body'],'textClass'=>''])
 </div>
       </div>
     </section>
   </main>
-  <aside id="part-estimate" aria-label="Simulasi harga sparepart" hidden>
+  <aside id="part-estimate" aria-label="Total harga sparepart" hidden>
     <button id="estimate-toggle" type="button" aria-expanded="false" aria-controls="estimate-lines">
-      <span>Simulasi <span id="estimate-count"></span></span>
+      <span>Total Harga · <span id="estimate-count"></span></span>
       <strong id="estimate-total" aria-live="polite"></strong>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg>
     </button>

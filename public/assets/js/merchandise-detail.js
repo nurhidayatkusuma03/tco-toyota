@@ -77,12 +77,13 @@
     const base = price(p);
     return (p.skus.some(s => Number.isFinite(s.price) && s.price > base) ? 'Mulai ' : '') + money(base);
   }
-  function card(p) {
+  function card(p, data) {
     return `<article class="merch-item-card" data-catalog-record="${esc(p.recordId)}">
       <div class="merch-item-photo">${photo(p)}</div>
       <div class="merch-item-content">
         <h3><button type="button" data-product="${products.indexOf(p)}" aria-haspopup="dialog">${esc(p.name)}</button></h3>
         <strong>${priceText(p)}</strong>
+        ${window.workshopStock.merch(p,data).html}
         <div class="item-colors">${colors(p)}</div>
         <small>${sizes(p).map(esc).join(' · ')}</small>
       </div>
@@ -94,6 +95,7 @@
     const sort = data.get('sort');
     const matches = (name, values) => !data.has(name) || data.getAll(name).some(v => values.includes(v));
     const results = products.filter(p =>
+      (!window.workshopStock.only || window.workshopStock.merch(p,data).available) &&
       matches('color', p.colors || []) && matches('size', sizes(p)) &&
       [p.name, ...(p.colors || []), p.material, ...p.skus.flatMap(s => [s.label, s.sku])].join(' ').toLowerCase().includes(query));
     if (sort !== 'default') results.sort((a,b) => {
@@ -101,7 +103,7 @@
       if (x == null || y == null) return Number(x == null) - Number(y == null);
       return sort === 'asc' ? x - y : y - x;
     });
-    grid.innerHTML = results.map(card).join('');
+    grid.innerHTML = results.map(p => card(p,data)).join('');
     $('#merch-product-count').textContent = results.length + ' produk';
     $('#merch-empty').hidden = results.length > 0;
     toggle.classList.toggle('filtered', data.has('color') || data.has('size') || sort !== 'default');
@@ -111,7 +113,7 @@
     const button = e.target.closest('[data-product]');
     if (!button || window.TCO_LAYOUT_PREVIEW) return;
     const p = products[button.dataset.product];
-    const rows = p.skus.map(s => `<tr><td>${esc(s.label)}</td><td>${esc(s.sku)}</td>
+    const rows = p.skus.map(s => `<tr><td>${esc(s.label)}</td><td>${esc(s.sku)}${window.workshopStock.status([s]).html}</td>
       <td>${money(s.price ?? p.price)}</td></tr>`).join('');
     $('.item-view').innerHTML = `<div class="item-image">${photo(p)}</div>
       <div class="item-info"><span class="merch-overline">${esc(title)}</span>
@@ -129,6 +131,7 @@
     filter.hidden = !filter.hidden;
     toggle.setAttribute('aria-expanded', String(!filter.hidden));
   });
+  window.workshopStock.listen(render);
   filter.addEventListener('change', render);
   filter.addEventListener('reset', () => { search.value = ''; queueMicrotask(render); });
   search.addEventListener('input', render);

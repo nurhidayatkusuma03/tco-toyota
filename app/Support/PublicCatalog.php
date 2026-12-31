@@ -75,7 +75,7 @@ class PublicCatalog
                     'image'=>$this->media($p->media_id, 960),
                 ];
                 foreach ($entries->get($p->id, []) as $e) {
-                    $entry = ['name'=>$e->name, 'sku'=>$e->sku, 'price'=>$this->price($e->price),
+                    $entry = ['recordId'=>(int)$e->id, 'name'=>$e->name, 'sku'=>$e->sku, 'price'=>$this->price($e->price),
                         'priceLabel'=>$e->price_label, 'sourcePage'=>$e->source_page];
                     if ($e->type === 'variant' && isset($colorKeys[$e->vehicle_color_id])) {
                         $part['variants'][$colorKeys[$e->vehicle_color_id]][] = $entry;

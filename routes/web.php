@@ -1,5 +1,6 @@
 <?php
 use App\Http\Controllers\AdminAuthController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\CmsController;
 use App\Http\Controllers\MediaController;
 use App\Http\Controllers\VehicleController;
@@ -30,6 +31,10 @@ Route::middleware('auth')->prefix('admin')->group(function () {
     Route::post('/logout', [AdminAuthController::class,'logout'])->name('logout');
     Route::middleware([\App\Http\Middleware\EnsureAdmin::class, \App\Http\Middleware\InvalidatePublicCache::class])->group(function(){
         Route::get('/',fn()=>view('admin.dashboard'))->name('admin.dashboard');
+        Route::get('/stock', [StockController::class, 'index'])->name('admin.stock.index');
+        Route::post('/stock/branches', [StockController::class, 'branch'])->name('admin.stock.branch');
+        Route::post('/stock/opening', [StockController::class, 'opening'])->name('admin.stock.opening');
+        Route::post('/stock', [StockController::class, 'save'])->name('admin.stock.save');
         Route::get('/media', [MediaController::class, 'index'])->name('admin.media.index');
         Route::get('/media/{id}/edit', [MediaController::class, 'index'])->whereNumber('id')->name('admin.media.edit');
         Route::post('/media', [MediaController::class, 'store'])->name('admin.media.store');

@@ -50,6 +50,7 @@
             </button>
           </div>
         </div>
+        @include('frontend.partials.workshop-stock',['stockKind'=>'merch'])
         <form id="collection-filter" hidden>
           <fieldset id="size-options"></fieldset>
           <fieldset id="color-options"></fieldset>

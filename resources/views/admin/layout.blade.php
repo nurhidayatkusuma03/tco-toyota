@@ -25,6 +25,7 @@
                     ['Kelola Website',route('admin.cms.home'),request()->routeIs('admin.cms.*','admin.builtin.*')],
                     ['Media Library',route('admin.media.index'),request()->routeIs('admin.media.*')],
                 ],
+                'Persediaan'=>[['Stok Bengkel',route('admin.stock.index'),request()->routeIs('admin.stock.*')]],
                 'Katalog'=>[
                     ['Unit Kendaraan',route('admin.vehicles.index'),request()->routeIs('admin.vehicles.*')],
                     ['TCO & Aksesori',route('admin.accessories.index'),request()->routeIs('admin.accessories.*')],

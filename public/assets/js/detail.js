@@ -161,12 +161,10 @@
   const parts = () =>
     rawParts().map(partForColor);
 
-  const visibleParts = () =>
-    parts().filter(
-      p =>
-        tab === 'all' ||
-        p.kind === tab
-    );
+  const stockedParts = () => parts().filter(p =>
+    !window.workshopStock.only || window.workshopStock.part(p).available
+  );
+  const visibleParts = () => stockedParts().filter(p => tab === 'all' || p.kind === tab);
 
 
   /* ==========================================
@@ -390,6 +388,7 @@
   function refreshEstimate() {
     const items = selected();
     const count = items.size;
+    if (count && estimate.hidden) setExpanded(true);
     estimate.hidden = !count;
     if (!count) setExpanded(false);
     $('#estimate-count').textContent = count + ' part';
@@ -398,16 +397,22 @@
       <li>
         <span>${esc(item.name)}<small>${esc(item.sku)}</small></span>
         <strong>${rupiah(item.price)}</strong>
-        <button type="button" data-remove="${esc(key)}" aria-label="Hapus ${esc(item.name)} dari simulasi">${icon('M6 6l12 12M18 6L6 18')}</button>
+        <button type="button" data-remove="${esc(key)}" aria-label="Hapus ${esc(item.name)} dari total harga">${icon('M6 6l12 12M18 6L6 18')}</button>
       </li>`).join('');
     $$('#tab-content [data-estimate]').forEach(control => {
-      const active = items.has(control.dataset.estimate);
+      const active = control.selectionKeys
+        ? control.selectionKeys.every(key => items.has(key))
+        : items.has(control.dataset.estimate);
       if (control.type === 'checkbox') {
         control.checked = active;
       } else {
         control.setAttribute('aria-pressed', String(active));
         control.innerHTML = icon(active ? 'M4 12l5 5L20 6' : 'M5 12h14M12 5v14');
-        control.title = active ? 'Hapus dari simulasi' : 'Tambah ke simulasi';
+        if (!control.disabled) {
+          const target = control.selectionKeys ? ' semua komponen' : '';
+          control.title = active ? 'Hapus' + target + ' dari total harga' : 'Tambah' + target + ' ke total harga';
+          control.setAttribute('aria-label', control.title + ' · ' + control.closest('article').querySelector('h3').textContent.trim());
+        }
       }
     });
   }
@@ -433,39 +438,58 @@
   function bindEstimate(card, part) {
     const variants = part.partsForColor;
 
-    function bind(control, group, entry, i) {
+    const choices = new Map();
+    function register(group, entry, i) {
       const key = keyFor(part, group, entry, i);
-      const name = entry.name || entry.title || titleOf(part);
-      control.dataset.estimate = key;
-      control.setAttribute('aria-label', 'Simulasi harga ' + name);
-      control.disabled = !Number.isFinite(entry.price);
-      if (control.disabled) {
-        control.title = 'Harga belum tersedia';
-        return;
+      if (Number.isFinite(entry.price)) {
+        choices.set(key, {
+          name:entry.name || entry.title || titleOf(part), sku:entry.sku,
+          price:entry.price, variant:group === 'partsForColor'
+        });
       }
-      control.addEventListener(control.type === 'checkbox' ? 'change' : 'click', () => {
-        if (selected().has(key)) selected().delete(key);
-        else selected().set(key, {name, sku:entry.sku, price:entry.price, variant:group === 'partsForColor'});
-        refreshEstimate();
-      });
+      return key;
     }
 
-    // A component total (e.g. emblem) is never an additional line item.
-    // A single color SKU can have independent extras (e.g. sensor brackets).
-    if (variants.length === 1 || (!part.variants && !part.components?.length && !part.options?.length)) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'part-add';
-      const heading = $('h3', card);
-      const row = document.createElement('div');
-      row.className = 'part-heading';
-      heading.before(row);
-      row.append(heading, button);
-      bind(button, variants.length ? 'partsForColor' : 'base', variants[0] || part, 0);
-    }
-    $$('.part-components input', card).forEach(input => {
+    const inputs = $$('.part-components input', card);
+    inputs.forEach(input => {
       const {group, index} = input.dataset;
-      bind(input, group, part[group][index], Number(index));
+      const key = register(group, part[group][index], Number(index));
+      input.dataset.estimate = key;
+      input.disabled = !choices.has(key);
+      if (input.disabled) input.title = 'Harga belum tersedia';
+      input.addEventListener('change', () => {
+        if (input.checked) selected().set(key, choices.get(key));
+        else selected().delete(key);
+        refreshEstimate();
+      });
+    });
+
+    // A single color SKU can have optional extras. Never add a bundle price twice.
+    if (variants.length === 1) register('partsForColor', variants[0], 0);
+    else if (!inputs.length && !part.variants) register('base', part, 0);
+    else if (!inputs.length) return;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'part-add';
+    const heading = $('h3', card);
+    const row = document.createElement('div');
+    row.className = 'part-heading';
+    heading.before(row);
+    row.append(heading, button);
+    const keys = [...choices.keys()];
+    button.dataset.estimate = keys[0] || '';
+    if (keys.length > 1) button.selectionKeys = keys;
+    button.disabled = !keys.length;
+    if (button.disabled) button.title = 'Harga belum tersedia';
+    button.addEventListener('click', () => {
+      const items = selected();
+      const remove = keys.every(key => items.has(key));
+      for (const [key, item] of choices) {
+        if (remove) items.delete(key);
+        else items.set(key, item);
+      }
+      refreshEstimate();
     });
   }
 
@@ -501,6 +525,7 @@
 
               <small>
                 ${esc(x.sku || '')}
+                ${window.workshopStock.status([x]).html}
               </small>
             </span>
 
@@ -527,6 +552,7 @@
      11. RENDER CARD
      ========================================== */
 
+  window.workshopStock.listen(renderCards);
   function renderCards() {
     if (!simulations.has(model().slug)) simulations.set(model().slug, new Map());
     const list = visibleParts();
@@ -536,14 +562,14 @@
 
     if ($('#part-count')) {
       $('#part-count').textContent =
-        String(parts().length);
+        String(stockedParts().length);
     }
 
     if (!list.length) {
       refreshEstimate();
       root.innerHTML = `
         <div class="empty-state">
-          Belum ada sparepart pada kategori ini.
+          ${window.workshopStock.only ? 'Tidak ada stok tersedia untuk filter ini.' : 'Belum ada sparepart pada kategori ini.'}
         </div>
       `;
 
@@ -584,6 +610,7 @@
                 ${esc(partNumber(p))}
               </span>
 
+              ${window.workshopStock.part(p).html}
               <span class="price${
                 p.status === 'bulletin' ||
                 p.variantUnavailable
