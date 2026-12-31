@@ -7,7 +7,7 @@
     <input type="hidden" name="form" value="{{ $colorForm }}">
     <div class="vehicle-color-fields">
         <label>Nama warna<input name="name" required maxlength="255" value="{{ $colorValue('name',$color->name??'') }}"></label>
-        <label>Kode warna<input name="color_key" required maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="white" value="{{ $colorValue('color_key',$color->color_key??'') }}"></label>
+        <label>Kode warna<input name="color_key" required maxlength="64" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="Huruf kecil, angka, dan tanda hubung" value="{{ $colorValue('color_key',$color->color_key??'') }}"></label>
         <label>HEX<input type="color" name="hex" required value="{{ $colorValue('hex',$color->hex??'#ffffff') }}"></label>
         <label>Urutan<input type="number" name="sort_order" min="0" max="100000" required value="{{ $colorValue('sort_order',$color->sort_order??0) }}"></label>
     </div>

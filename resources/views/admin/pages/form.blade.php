@@ -42,8 +42,8 @@
             <div class="builder-pane-heading"><h2>Properti</h2></div>
             <div class="builder-properties-scroll">
                 <div class="builder-page-details">
-                    <div class="native-field"><label for="page-title">Judul halaman</label><input required id="page-title" name="title" maxlength="255" value="{{ old('title',$editing->title??request('title','')) }}" placeholder="Contoh: Ban Toyota"></div>
-                    <div class="native-field"><label for="page-slug">Alamat halaman</label><div class="pb-slug"><span>/pages/</span><input required id="page-slug" name="slug" maxlength="255" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ old('slug',$editing->slug??\Illuminate\Support\Str::slug(request('title',''))) }}" placeholder="ban"></div></div>
+                    <div class="native-field"><label for="page-title">Judul halaman</label><input required id="page-title" name="title" maxlength="255" value="{{ old('title',$editing->title??request('title','')) }}"></div>
+                    <div class="native-field"><label for="page-slug">Alamat halaman</label><div class="pb-slug"><span>/pages/</span><input required id="page-slug" name="slug" maxlength="255" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ old('slug',$editing->slug??\Illuminate\Support\Str::slug(request('title',''))) }}" placeholder="Huruf kecil, angka, dan tanda hubung"></div></div>
                     @php($placement=old('placement',request('placement')==='both'?'both':($editing->placement??(request('placement')==='home'?'home':'standalone'))))
                     <div class="native-field">
                         <label for="page-placement">Penempatan halaman</label>

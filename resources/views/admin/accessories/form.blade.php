@@ -17,7 +17,7 @@
             <h2>Informasi aksesori</h2>
             @if($part)<label>Unit kendaraan<input value="{{ $model->name??'—' }}" disabled></label>@else<label>Unit kendaraan<select name="vehicle_id" required><option value="">Pilih unit</option>@foreach($vehicles as $vehicle)<option value="{{ $vehicle->id }}" @selected($value('vehicle_id')==$vehicle->id)>{{ $vehicle->name }}</option>@endforeach</select></label>@endif
             <label>Nama aksesori<input name="title" required maxlength="255" value="{{ $value('title',$part->title??'') }}"></label>
-            <label>Kode kartu / slug<input name="part_key" required maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="side-visor" value="{{ $value('part_key',$part->part_key??'') }}"></label>
+            <label>Kode kartu / slug<input name="part_key" required maxlength="120" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="Huruf kecil, angka, dan tanda hubung" value="{{ $value('part_key',$part->part_key??'') }}"></label>
             <label>Jenis<select name="kind" required>@foreach($kinds as $key=>$label)<option value="{{ $key }}" @selected($value('kind',$part->kind??'exterior')===$key)>{{ $label }}</option>@endforeach</select></label>
             <label>Deskripsi<textarea name="description" rows="3" maxlength="50000">{{ $value('description',$part->description??'') }}</textarea></label>
             <label>Grade yang sesuai (pisahkan dengan koma)<input name="grades" maxlength="1000" value="{{ $value('grades',implode(', ',json_decode($part->grades??'[]',true)??[])) }}"></label>

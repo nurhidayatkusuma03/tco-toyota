@@ -18,7 +18,7 @@
         <div class="menu-editor-grid">
         <div class="menu-editor-field">
         <label for="menu-label">Nama menu</label>
-        <input id="menu-label" name="label" required maxlength="255" placeholder="Contoh: Ban" value="{{ old('label',$editing->label??'') }}">
+        <input id="menu-label" name="label" required maxlength="255" value="{{ old('label',$editing->label??'') }}">
         </div>
         <div class="menu-editor-field">
         <label for="menu-destination">Tujuan menu</label>
@@ -38,7 +38,7 @@
         </div>
         <div id="menu-custom-field" class="menu-editor-field menu-editor-wide" @if($destination!=='custom') hidden @endif>
             <label for="menu-custom-url">URL tujuan</label>
-            <input id="menu-custom-url" name="custom_url" maxlength="2048" placeholder="/ban atau https://..." value="{{ old('custom_url',$savedDestination==='custom'?$editing->url:'') }}">
+            <input id="menu-custom-url" name="custom_url" maxlength="2048" placeholder="Awali dengan /, #, atau https://" value="{{ old('custom_url',$savedDestination==='custom'?$editing->url:'') }}">
         </div>
         <p class="menu-field-note menu-editor-wide">Butuh halaman baru? <a href="{{ route('admin.cms.home').'#new-page' }}">Tambah halaman dan isi kontennya</a></p>
         <div class="menu-editor-field">

@@ -35,7 +35,7 @@
     <form method="post" action="{{ route('admin.stock.branch') }}">
         @csrf
         <h2>Tambah cabang</h2>
-        <label>Nama bengkel<input name="name" required maxlength="100" placeholder="Contoh: Kalla Toyota Alauddin"></label>
+        <label>Nama bengkel<input name="name" required maxlength="100"></label>
         <div class="stock-actions"><button type="button" class="secondary" data-close>Batal</button><button class="vehicle-button">Simpan</button></div>
     </form>
 </dialog>
@@ -65,7 +65,7 @@
             <input type="hidden" name="kind" value="{{ $kind }}">
             <input type="hidden" name="branch" value="{{ $branch->id }}">
             <p>Salin dua kolom tanpa judul dari Excel ke {{ $branch->name }}. Kolom pertama berisi nomor part atau SKU, kolom kedua jumlah stok. Maksimal 500 baris. SKU yang sudah memiliki saldo akan membatalkan seluruh impor.</p>
-            <textarea name="rows" required maxlength="60000" rows="4" style="width:100%;padding:12px;border-radius:14px" aria-label="SKU dan stok awal" placeholder="75311-BZ470&#9;10&#10;75312-BZ140&#9;8">{{ old('rows') }}</textarea>
+            <textarea name="rows" required maxlength="60000" rows="4" style="width:100%;padding:12px;border-radius:14px" aria-label="SKU dan stok awal">{{ old('rows') }}</textarea>
             <button class="secondary">Simpan stok awal</button>
         </form>
     </details>
@@ -112,7 +112,7 @@
         <label>Aktivitas<select name="action"></select></label>
         <label><span id="quantity-label">Jumlah</span><input type="number" name="qty" required max="1000000000"></label>
         <label>Batas stok menipis<input type="number" name="minimum" min="0" required max="1000000000"></label>
-        <label>Catatan<input name="note" maxlength="255" placeholder="Nomor WO, invoice, atau alasan koreksi"></label>
+        <label>Catatan<input name="note" maxlength="255"></label>
         <output aria-live="polite"></output>
         <div class="stock-actions"><button type="button" class="secondary" data-close>Batal</button><button class="vehicle-button">Simpan stok</button></div>
     </form>

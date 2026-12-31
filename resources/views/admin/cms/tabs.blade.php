@@ -19,7 +19,7 @@
     <form method="get" action="{{ route('admin.cms.page.create') }}">
         <h2 id="ws-title">Tambah Halaman</h2>
         <label for="ws-name">Nama halaman</label>
-        <input id="ws-name" name="title" required pattern=".*\S.*" autofocus maxlength="255" placeholder="Contoh: Ban Luar">
+        <input id="ws-name" name="title" required pattern=".*\S.*" autofocus maxlength="255">
         <label for="ws-template">Template halaman</label>
         <select name="preset" id="ws-template">
             <option value="blank">Halaman kosong</option>

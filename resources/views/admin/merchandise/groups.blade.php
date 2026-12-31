@@ -10,7 +10,7 @@
         <form method="post" action="{{ $editing?route('admin.merchandise.groups.update',$editing->id):route('admin.merchandise.groups.store') }}">
             @csrf @if($editing) @method('PUT') @endif
             <label>Nama grup<input name="title" required maxlength="255" value="{{ old('title',$editing->title??'') }}"></label>
-            <label>Slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ old('slug',$editing->slug??'') }}" placeholder="light-jacket"></label>
+            <label>Slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ old('slug',$editing->slug??'') }}" placeholder="Huruf kecil, angka, dan tanda hubung"></label>
             <label>Kategori<select name="category" required>@foreach($categories as $category)<option value="{{ $category }}" @selected(old('category',$editing->category??'Apparel')===$category)>{{ $category }}</option>@endforeach</select></label>
 
             @include('admin.vehicles.media-select',['field'=>'media_id','label'=>'Foto grup','selected'=>old('media_id',$editing->media_id??null)])

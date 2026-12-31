@@ -80,13 +80,13 @@
             <h2>Informasi unit</h2>
             <div class="vehicle-editor-grid">
                 <label>Nama model<input name="name" required maxlength="255" value="{{ $value('name',$vehicle->name??'') }}"></label>
-                <label>Slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ $value('slug',$vehicle->slug??'') }}" placeholder="innova-zenix"></label>
+                <label>Slug<input name="slug" required maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" value="{{ $value('slug',$vehicle->slug??'') }}" placeholder="Huruf kecil, angka, dan tanda hubung"></label>
                 <label>Kategori<select name="category" required data-choice-source>@foreach($categories as $category)<option value="{{ $category }}" @selected($categoryValue===$category)>{{ $category }}</option>@endforeach</select>
                     <button class="choice-trigger" type="button" data-choice-trigger disabled><span class="choice-value">{{ $categoryValue }}</span></button>
                 </label>
                 <label>Judul tampilan<input name="title" maxlength="255" value="{{ $value('title',$vehicle->title??'') }}"></label>
                 <label>Tagline<input name="tagline" maxlength="255" value="{{ $value('tagline',$vehicle->tagline??'') }}"></label>
-                <label>Grade (pisahkan dengan koma)<input name="grades" maxlength="1000" value="{{ $value('grades',implode(', ',json_decode($vehicle->grades??'[]',true)??[])) }}" placeholder="E, G, GR"></label>
+                <label>Grade (pisahkan dengan koma)<input name="grades" maxlength="1000" value="{{ $value('grades',implode(', ',json_decode($vehicle->grades??'[]',true)??[])) }}"></label>
                 <h3>Referensi katalog</h3>
                 <label>Sumber informasi<textarea name="source" rows="3" maxlength="4000">{{ $value('source',$vehicle->source??'') }}</textarea></label>
                 <label>Catatan visual<textarea name="visual_note" rows="3" maxlength="4000">{{ $value('visual_note',$vehicle->visual_note??'') }}</textarea></label>
