@@ -11,9 +11,25 @@ class PageBuilder
 {
     public const TYPES = [
         'hero'=>'Banner / Hero','text'=>'Judul dan teks','image'=>'Gambar',
-        'split'=>'Gambar dan teks','gallery'=>'Galeri gambar','catalog'=>'Katalog',
+        'split'=>'Gambar dan teks','gallery'=>'Galeri gambar','catalog'=>'Katalog','collection'=>'Koleksi produk',
         'cards'=>'Card custom','table'=>'Tabel spesifikasi','faq'=>'FAQ','divider'=>'Pemisah',
     ];
+
+    public static function collection(string $source='custom'): array
+    {
+        $merch = $source==='merchandise';
+        $vehicles = $source==='vehicles';
+        return [
+            'type'=>'collection','source'=>$source,'variant'=>$merch?'brand':'count',
+            'heading'=>'','accent'=>'','eyebrow'=>'Explore the collection'.($vehicles?' / 02':($merch?' / 03':'')),
+            'body'=>$vehicles?'Temukan mobil pilihanmu dan lihat detail aksesori yang membuatnya berbeda.':
+                ($merch?'Ekspresikan semangat Toyota Gazoo Racing melalui koleksi apparel dan gears untuk aktivitas sehari-hari.':''),
+            'badge'=>'GR','caption'=>'Collection','unit'=>$vehicles?'unit':'produk',
+            'placeholder'=>$vehicles?'Cari model Toyota...':($merch?'Cari merchandise...':'Cari produk...'),
+            'width'=>'full','heading_size'=>'large','background'=>'#f4f7f4','color'=>'#16241d','columns'=>4,
+            'cards'=>['columns'=>4,'radius'=>18,'items'=>[]],
+        ];
+    }
 
     public function editorBlocks(?object $page): array
     {
@@ -61,7 +77,17 @@ class PageBuilder
                 $rules['media_ids']='nullable|array|max:12';
                 $rules['media_ids.*']='integer|distinct|exists:media,id';
             }
-            if (in_array($type,['gallery','catalog'],true)) $rules['columns']=['nullable','integer',Rule::in([2,3,4])];
+            if (in_array($type,['gallery','catalog','collection'],true)) $rules['columns']=['nullable','integer',Rule::in([2,3,4])];
+            if ($type==='collection') {
+                $rules += [
+                    'source'=>'required|in:custom,vehicles,merchandise',
+                    'variant'=>'required|in:count,brand',
+                    'body'=>'nullable|string|max:2000',
+                ];
+                foreach (['accent','eyebrow','badge','caption','unit','placeholder'] as $field) {
+                    $rules[$field]='nullable|string|max:255';
+                }
+            }
             if ($type==='catalog') $rules['source']=['required',Rule::in(['vehicles','merchandise'])];
             if ($type==='table' || $type==='faq') {
                 $rules['rows']='nullable|array|max:30';
@@ -75,7 +101,7 @@ class PageBuilder
             }
             $clean=$validator->validated();
             if (isset($block['positions'])) $clean['positions']=CanvasPositions::parse($block['positions']);
-            if ($type==='cards') $clean['cards']=CardComponents::validate($block['cards']??[]);
+            if (in_array($type,['cards','collection'],true)) $clean['cards']=CardComponents::validate($block['cards']??[]);
             $clean['align']=$clean['align']??'left';
             $clean['width']=$clean['width']??'wide';
             $clean['spacing']=$clean['spacing']??'normal';
@@ -96,7 +122,7 @@ class PageBuilder
         foreach ($blocks as $block) {
             if (!empty($block['media_id'])) $ids[]=(int)$block['media_id'];
             foreach ($block['media_ids']??[] as $id) $ids[]=(int)$id;
-            if (($block['type']??null)==='cards') $ids=array_merge($ids,CardComponents::mediaIds($block['cards']??[]));
+            if (in_array($block['type']??null,['cards','collection'],true)) $ids=array_merge($ids,CardComponents::mediaIds($block['cards']??[]));
         }
         return array_values(array_unique($ids));
     }

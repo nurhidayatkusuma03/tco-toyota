@@ -67,9 +67,14 @@ class CmsController {
 
     private function pageForm(?object $page=null) {
         $builder=app(PageBuilder::class);
+        $blocks=$builder->editorBlocks($page);
+        $preset=request()->query('preset');
+        if (!$page && in_array($preset,['custom','vehicles','merchandise'],true)) {
+            $blocks=[PageBuilder::collection($preset)];
+        }
         return view('admin.pages.form',[
             'menuLink'=>$page ? DB::table('menus')->where('page_id',$page->id)->orderByRaw('parent_id IS NOT NULL')->orderBy('id')->first() : null,
-            'editing'=>$page,'blocks'=>$builder->editorBlocks($page),
+            'editing'=>$page,'blocks'=>$blocks,
             'types'=>PageBuilder::TYPES,
             'media'=>$this->builderMedia(),
         ]);

@@ -1,5 +1,5 @@
 @if($page->template==='builder')
-    @unless(($blocks[0]['type']??null)==='hero')<div class="tco-page-title"><h1>{{ $page->title }}</h1></div>@endunless
+    @unless(in_array($blocks[0]['type']??null,['hero','collection'],true))<div class="tco-page-title"><h1>{{ $page->title }}</h1></div>@endunless
     @foreach($blocks as $block)
         @include('public.page-block',['block'=>$block,'previewIndex'=>!empty($builderPreview)?$loop->index:null])
     @endforeach

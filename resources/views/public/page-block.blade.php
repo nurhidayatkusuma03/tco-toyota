@@ -19,6 +19,8 @@
                 @if($media)<img src="{{ route('public.media',$media->id) }}" alt="{{ $block['alt']??$media->alt_text??'' }}">@endif
                 <div class="tco-hero-copy"><h1>{{ $heading?:$page->title }}</h1>@if($body)@include('public.formatted-text',['format'=>$block['format']??[],'content'=>$body,'textClass'=>'tco-preserve'])@endif</div>
             </div>
+        @elseif($type==='collection')
+            @include('public.collection')
         @elseif($type==='divider')
             <hr class="tco-divider">
         @elseif($type==='split')

@@ -232,6 +232,59 @@ try {
     check(str_contains($call('/pages/panduan-ban')->getContent(),$active),'active navbar on standalone page');
     $cms->save($make(array_replace($payloadHome,['published'=>'0'])),'pages',$pid);
     check(!in_array($sid,$native->get('home')['order']) && !collect($catalog->menus())->contains('label','Panduan Ban'),'draft removed from outline and navbar');
+    foreach (['custom','vehicles','merchandise'] as $preset) {
+        $newPage=$call('/admin/cms/pages/create?title=Ban%20Luar&preset='.$preset)->getContent();
+        preg_match('/id="builder-data" value="([^"]*)"/',$newPage,$matches);
+        $seed=json_decode(html_entity_decode($matches[1]??'',ENT_QUOTES),true);
+        check(($seed[0]['type']??null)==='collection' && ($seed[0]['source']??null)===$preset,'collection template '.$preset);
+        $output=$cms->previewPage($make(['title'=>'Ban Luar','blocks'=>json_encode($seed)]),$builder)->getContent();
+        check(str_contains($output,'data-collection>') && !str_contains($output,'class="tco-page-title"')
+            && ($preset==='custom' || str_contains($output,'data-collection-item')),'collection preview '.$preset);
+    }
+    $collection=$builder->collection();
+    $collection['cards']['items']=[
+        ['title'=>'Touring 185','category'=>'MPV','media_id'=>$photo->id],
+        ['title'=>'Terrain 215','category'=>'SUV'],
+        ['title'=>'City 195','category'=>'MPV'],
+    ];
+    $cms->save($make(['title'=>'Ban Luar','slug'=>'ban-luar-test','placement'=>'both',
+        'published'=>'1','blocks'=>json_encode([$collection])]),'pages');
+    foreach (['/','/pages/ban-luar-test'] as $route) {
+        $output=$call($route)->getContent();
+        check(substr_count($output,'data-filter="MPV"')===1 && str_contains($output,'data-filter="SUV"')
+            && str_contains($output,'Touring 185') && str_contains($output,'assets/js/collection.js'),'collection filters on '.$route);
+    }
+    if (getenv('GITHUB_ACTIONS')==='true' && PHP_OS_FAMILY==='Linux') {
+        $browser=trim((string)shell_exec('command -v google-chrome'));
+        $probe=<<<'JS'
+<script>
+window.addEventListener('load',()=>{
+    const root=document.querySelector('[data-collection]');
+    const search=root.querySelector('input[type=search]');
+    const count=()=>root.querySelector('[data-count]').textContent;
+    root.querySelector('[data-filter="MPV"]').click();
+    if(count()!=='2') throw Error('category');
+    search.value='city';search.dispatchEvent(new Event('input'));
+    if(count()!=='1'||root.querySelector('[data-collection-item]:not([hidden]) h3').textContent!=='City 195')throw Error('search');
+    root.querySelector('[data-filter="SUV"]').click();
+    if(count()!=='0'||root.querySelector('[data-empty]').hidden)throw Error('empty');
+    search.value='';search.dispatchEvent(new Event('input'));
+    root.querySelector('[data-filter=""]').click();
+    if(count()==='3')document.body.dataset.collectionCheck='passed';
+});
+</script>
+JS;
+        $fixture=tempnam(sys_get_temp_dir(),'collection-');
+        rename($fixture,$fixture.'.html');
+        $fixture.='.html';
+        try {
+            $markup=preg_replace('~(src|href)="https?://[^"]*/assets/~','$1="file://'.public_path('assets').'/',$output);
+            $markup=preg_replace('~<link[^>]*fonts\.google[^>]*>~','',$markup);
+            file_put_contents($fixture,str_replace('</head>',$probe.'</head>',$markup));
+            $dom=shell_exec(escapeshellarg($browser).' --headless --disable-gpu --window-size=390,850 --virtual-time-budget=1500 --dump-dom '.escapeshellarg('file://'.$fixture));
+            check(str_contains((string)$dom,'data-collection-check="passed"'),'collection search and category interaction');
+        } finally { unlink($fixture); }
+    }
 } finally {
     DB::rollBack();
 }

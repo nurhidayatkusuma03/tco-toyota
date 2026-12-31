@@ -3,7 +3,7 @@
   const defaults={enabled:false,radius:12,gap:16,padding:16,font:18,background:'#ffffff',color:'#202923',ratio:'4:3',fit:'contain',align:'left',shadow:false,columns:3,tablet:'default',mobile:'default',placement:'after',items:[]};
   const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
   const button=(text,action,cls='secondary')=>{const b=node('button',text,cls);b.type='button';b.addEventListener('click',action);return b;};
-  function mount(root,initial,onChange,{dynamic=false}={}){
+  function mount(root,initial,onChange,{dynamic=false,collection=false}={}){
     const value={...defaults,...initial,items:Array.isArray(initial?.items)?initial.items.map(c=>({...c})):[]};
     const styleKeys=['enabled','radius','gap','padding','font','background','color','ratio','fit','align','shadow','tablet','mobile'];
     const getStyle=source=>Object.fromEntries(styleKeys.map(key=>[key,source[key]]));
@@ -95,6 +95,7 @@
       const add=button('+ Tambah card',()=>{value.items.push({title:'Card baru',body:'',image_position:'top'});selected=value.items.length-1;render();notify();},'vehicle-button');add.disabled=value.items.length>=20;root.append(add);
       const c=value.items[selected];if(!c){root.append(node('p','Belum ada card custom.','native-hint'));return;}
       const inspector=node('div',undefined,'card-editor-inspector');
+      if(collection)inspector.append(field('Kategori','category','text',[],c));
       inspector.append(field('Judul','title','text',[],c),field('Deskripsi','body','textarea',[],c));
       const label=node('p',c.media_id?'Gambar terpilih: #'+c.media_id:'Tidak ada gambar','native-hint');
       const media=node('div',undefined,'media-field-actions');

@@ -20,6 +20,13 @@
         <h2 id="ws-title">Tambah halaman</h2>
         <label for="ws-name">Nama halaman</label>
         <input id="ws-name" name="title" required pattern=".*\S.*" autofocus maxlength="255" placeholder="Contoh: Ban">
+        <label for="ws-template">Template halaman</label>
+        <select name="preset" id="ws-template">
+            <option value="blank">Halaman kosong</option>
+            <option value="custom">Koleksi produk sendiri (misalnya Ban Luar)</option>
+            <option value="vehicles">Aksesori Toyota · katalog unit</option>
+            <option value="merchandise">GR Merchandise · katalog merchandise</option>
+        </select>
         <fieldset>
             <legend>Lokasi konten</legend>
             @foreach([

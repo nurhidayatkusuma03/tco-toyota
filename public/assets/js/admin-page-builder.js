@@ -119,7 +119,25 @@
             card.append(head);
             if(selected.has(index)){
                 const body=node('div',null,'pb-block-body');body.append(node('h3',config.types[block.type]||'Komponen','builder-property-title'));
-                if(block.type!=='divider')body.append(bind(block,'heading','Judul komponen'));
+                const collection=block.type==='collection';
+                if(collection){
+                    const choice=(key,label,values)=>field(label,control('select',block[key],v=>{
+                        block[key]=v;selectedCustom=null;render();
+                    },values));
+                    body.append(
+                        choice('source','Isi koleksi',[['custom','Card sendiri'],['vehicles','Unit kendaraan'],['merchandise','GR Merchandise']]),
+                        choice('variant','Gaya header',[['count','Aksesori · jumlah item'],['brand','Merchandise · inisial']]),
+                        bind(block,'eyebrow','Label atas'),
+                        bind(block,'heading','Judul utama'),
+                        bind(block,'accent','Judul aksen'),
+                        node('p','Kosongkan kedua judul untuk mengikuti nama halaman. Kategori mengikuti isi kartu.','native-hint'),
+                        bind(block,'body','Deskripsi','textarea'),
+                        bind(block,'placeholder','Teks pencarian')
+                    );
+                    if(block.variant==='brand')body.append(bind(block,'badge','Inisial'),bind(block,'caption','Label inisial'));
+                    else body.append(bind(block,'unit','Satuan jumlah'));
+                    if(block.source!=='custom')body.append(bind(block,'columns','Kolom desktop','select',[[2,'2 kolom'],[3,'3 kolom'],[4,'4 kolom']],4));
+                }else if(block.type!=='divider')body.append(bind(block,'heading','Judul komponen'));
                 if(['text','hero','split'].includes(block.type)){
                     body.append(bind(block,'body','Konten','textarea'));
                     const controls=$('text-options').content.cloneNode(true);
@@ -151,9 +169,9 @@
                     });
                     const add=button('+ Tambah gambar',()=>{ids.push(null);render();changed();},'pb-inline-add');add.disabled=ids.length>=12;body.append(add);
                 }
-                if(block.type==='cards'){
+                if(block.type==='cards'||(collection&&block.source==='custom')){
                     const mount=node('div');body.append(mount);
-                    window.TCOCardEditor.mount(mount,block.cards||{},value=>{block.cards=value;changed();});
+                    window.TCOCardEditor.mount(mount,block.cards||{},value=>{block.cards=value;changed();},{collection});
                     if(Number.isInteger(selectedCustom))mount.dispatchEvent(new CustomEvent('tco:select-card',{detail:{kind:'custom',index:selectedCustom}}));
                 }
                 if(block.type==='catalog')body.append(bind(block,'source','Sumber katalog','select',[['vehicles','Unit kendaraan'],['merchandise','GR Merchandise']],'vehicles'));
@@ -187,7 +205,7 @@
     }
     function addBlock(type,index=blocks.length){
         if(blocks.length>=50||!Object.hasOwn(config.types,type))return;
-        blocks.splice(index,0,{type,heading:'',...(type==='catalog'?{source:'vehicles',columns:3}:type==='gallery'?{media_ids:[],columns:3}:['faq','table'].includes(type)?{rows:[]}:{})});
+        blocks.splice(index,0,type==='collection'?JSON.parse(JSON.stringify(config.collection)):{type,heading:'',...(type==='catalog'?{source:'vehicles',columns:3}:type==='gallery'?{media_ids:[],columns:3}:['faq','table'].includes(type)?{rows:[]}:{})});
         selectedCustom=null;selected=new Set([index]);render();changed();
         container.children[index]?.scrollIntoView({block:'nearest'});
         document.dispatchEvent(new Event('builder:properties'));
@@ -204,7 +222,7 @@
     window.addEventListener('message',e=>{
         if(e.source!==frame.contentWindow||e.origin!=='null'||e.data?.type!=='tco:select-block')return;
         const index=e.data.index;if(!Number.isInteger(index)||!blocks[index])return;
-        selectedCustom=blocks[index].type==='cards'&&Number.isInteger(e.data.cardIndex)&&blocks[index].cards?.items?.[e.data.cardIndex]?e.data.cardIndex:null;
+        selectedCustom=['cards','collection'].includes(blocks[index].type)&&Number.isInteger(e.data.cardIndex)&&blocks[index].cards?.items?.[e.data.cardIndex]?e.data.cardIndex:null;
         selected=new Set([index]);render();document.dispatchEvent(new Event('builder:properties'));
     });
     function normalize(){
