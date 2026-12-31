@@ -48,19 +48,19 @@
                     <div class="native-field">
                         <label for="page-placement">Penempatan halaman</label>
                         <select name="placement" id="page-placement">
-                            @foreach(['standalone'=>'Halaman mandiri','home'=>'Bagian Home','both'=>'Keduanya'] as $value=>$label)
+                            @foreach(['standalone'=>'Halaman terpisah','home'=>'Halaman utama','both'=>'Keduanya'] as $value=>$label)
                                 <option value="{{ $value }}" @selected($placement===$value)>{{ $label }}</option>
                             @endforeach
                         </select>
                         <p class="native-hint">@if(request('placement')==='both' && ($editing->placement??'')==='standalone')
-                                Klik Publikasikan untuk menambahkan konten ini ke Home. Alamat lama tetap tersedia.
+                                Klik Publikasikan untuk menampilkan konten ini di halaman utama. Tautan lama tetap aktif.
                             @else
-                                Atur urutan bagian setelah terbit di Kelola Website → Susunan Home.
+                                Setelah halaman diterbitkan, Anda dapat mengatur urutan konten di Kelola Website → Susunan Home.
                             @endif</p>
                     </div>
                     <input type="hidden" name="show_menu" value="0">
                     <label class="placement-toggle"><input type="checkbox" name="show_menu" value="1" @checked(old('show_menu',$menuLink->is_active??request()->boolean('show_menu')))>
-                        {{ ($menuLink->parent_id??null)?'Tampilkan di submenu':'Tampilkan di navbar' }}
+                        {{ ($menuLink->parent_id??null)?'Tampilkan di submenu':'Tampilkan di menu navigasi' }}
                     </label>
                     @if($menuLink)<small class="native-hint">Tautan menu · {{ $menuLink->label }}</small>@endif
                 </div>

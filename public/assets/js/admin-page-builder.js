@@ -125,8 +125,8 @@
                         block[key]=v;selectedCustom=null;render();
                     },values));
                     body.append(
-                        choice('source','Isi koleksi',[['custom','Card sendiri'],['vehicles','Unit kendaraan'],['merchandise','GR Merchandise']]),
-                        choice('variant','Gaya header',[['count','Aksesori · jumlah item'],['brand','Merchandise · inisial']]),
+                        choice('source','Sumber konten',[['custom','Produk kustom'],['vehicles','Aksesori Toyota'],['merchandise','GR Merchandise']]),
+                        choice('variant','Informasi di samping judul',[['count','Jumlah item'],['brand','Inisial koleksi']]),
                         bind(block,'eyebrow','Label atas'),
                         bind(block,'heading','Judul utama'),
                         bind(block,'accent','Judul aksen'),
