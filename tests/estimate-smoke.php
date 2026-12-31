@@ -12,27 +12,71 @@ $probe = <<<'HTML'
 window.addEventListener('error', e => document.documentElement.dataset.probeError = e.message + ' line ' + e.lineno);
 window.addEventListener('load', () => {
     const el = s => document.querySelector(s);
+    const expect = (ok, message) => { if (!ok) throw Error(message); };
     const total = () => el('#estimate-total').textContent.replace(/\D/g,'');
-    const checks = document.querySelectorAll('[data-part-id="rad-grille-emblem-set"] input');
-    if (checks.length !== 2 || el('[data-part-id="rad-grille-emblem-set"] .part-add')) throw Error('components total ' + total());
-    checks[0].click();
-    checks[1].click();
-    if (total() !== '108000') throw Error('emblem total ' + total());
-    const bar = el('#estimate-toggle').getBoundingClientRect();
-    const colors = el('#color-panel').getBoundingClientRect();
-    if (!bar.width || bar.right > innerWidth || (bar.bottom > colors.top && bar.left < colors.right)) throw Error('bounds total ' + total() + ' ' + [bar.right, innerWidth, bar.bottom, colors.top, bar.left, colors.right]);
+    const emblem = '[data-part-id="rad-grille-emblem-set"]';
+    const checks = () => [...document.querySelectorAll(emblem + ' input')];
+    const add = () => el(emblem + ' .part-add');
+    const rows = () => document.querySelectorAll('#estimate-lines [data-remove]');
+    const expanded = () => !el('#estimate-list').hidden;
+    const pressed = () => add().getAttribute('aria-pressed') === 'true';
+    const assertBounds = () => {
+        const price = el('#part-estimate').getBoundingClientRect();
+        const colors = el('#color-panel').getBoundingClientRect();
+        const overlap = price.right > colors.left && price.left < colors.right &&
+                        price.bottom > colors.top && price.top < colors.bottom;
+        expect(price.width > 0 && price.left >= 0 && price.right <= innerWidth && price.top >= 0 &&
+               colors.width > 0 && colors.left >= 0 && colors.right <= innerWidth && !overlap,
+               'price/color panel bounds ' + JSON.stringify({price, colors, width: innerWidth}));
+    };
+
+    expect(checks().length === 2 && add() && !add().disabled, 'missing component controls');
+    add().click();
+    expect(total() === '108000' && checks().every(c => c.checked) && pressed() && rows().length === 2,
+           'group selection total ' + total());
+    expect(expanded() && el('#estimate-toggle').getAttribute('aria-expanded') === 'true', 'list should open on first selection');
+    assertBounds();
     el('#estimate-toggle').click();
-    el('#estimate-lines [data-remove]').click();
-    if (total() !== '28000' || checks[0].checked) throw Error('remove total ' + total());
+    expect(!expanded() && total() === '108000', 'collapsed total ' + total());
+    assertBounds();
+    el('#estimate-toggle').click();
+    expect(expanded(), 'reopen list');
+    rows()[0].click();
+    expect(total() === '28000' && !checks()[0].checked && checks()[1].checked && !pressed(), 'remove total ' + total());
+    add().click();
+    expect(total() === '108000' && rows().length === 2 && pressed(), 'restore partial selection ' + total());
+    add().click();
+    expect(el('#part-estimate').hidden && checks().every(c => !c.checked) && !pressed(), 'deselect whole card');
+    checks()[1].click();
+    expect(expanded() && total() === '28000', 'individual selection ' + total());
     el('[data-tab="interior"]').click();
     el('[data-tab="all"]').click();
-    if (total() !== '28000') throw Error('filter total ' + total());
+    expect(total() === '28000' && checks()[1].checked && !checks()[0].checked, 'filter total ' + total());
+
     el('[data-part-id="gr-side-skirt"] .part-add').click();
-    if (Number(total()) <= 28000) throw Error('variant total ' + total());
+    expect(Number(total()) > 28000, 'variant total ' + total());
     el('#color-list [data-color]:not([aria-pressed="true"]):not(.active)').click();
-    if (total() !== '28000') throw Error('color total ' + total());
-    el('#estimate-lines [data-remove]').click();
-    if (el('#part-estimate').hidden) document.body.dataset.estimateCheck='passed';
+    expect(total() === '28000' && checks()[1].checked, 'color total ' + total());
+
+    // The palette must stay fixed while browsing parts, even with the price panel open.
+    const before = el('#color-panel').getBoundingClientRect();
+    window.scrollTo({top: document.body.scrollHeight, behavior: 'instant'});
+    expect(window.scrollY > 0, 'page did not scroll');
+    const after = el('#color-panel').getBoundingClientRect();
+    expect(getComputedStyle(el('#color-panel')).position === 'fixed' &&
+           Math.abs(before.top - after.top) < 1, 'color palette moved on scroll');
+    assertBounds();
+
+    add().click();
+    expect(total() === '108000' && rows().length === 2, 'group restore before clear ' + total());
+    el('#estimate-clear').click();
+    expect(el('#part-estimate').hidden && total() === '0' && rows().length === 0 &&
+           checks().every(c => !c.checked) && !pressed(), 'clear all total ' + total());
+    add().click();
+    expect(expanded() && total() === '108000', 'reselect after clear ' + total());
+    el('#estimate-clear').click();
+    expect(el('#part-estimate').hidden && total() === '0', 'clear repeated selection');
+    document.body.dataset.estimateCheck='passed';
 });
 </script>
 HTML;
@@ -41,7 +85,7 @@ rename($file, $file.'.html');
 $file .= '.html';
 try {
     file_put_contents($file, str_replace('</head>', $probe.'</head>', $html));
-    foreach ([390, 1440] as $width) {
+    foreach ([390, 1024, 1240, 1440] as $width) {
         $dom = shell_exec(escapeshellarg($chrome)." --headless --disable-gpu --window-size=$width,850 --virtual-time-budget=1500 --dump-dom ".escapeshellarg('file://'.$file.'?unit=agya'));
         if (preg_match('/data-probe-error="([^"]*)"/', (string)$dom, $failure)) echo 'Chrome error '.$failure[1].PHP_EOL;
         check(str_contains((string)$dom, 'data-estimate-check="passed"'), 'Part estimate at '.$width);
