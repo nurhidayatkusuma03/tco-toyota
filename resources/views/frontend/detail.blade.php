@@ -35,7 +35,6 @@
           </div>
         </div>
         <p id="hero-image-error" class="image-error" hidden>Foto unit belum tersedia.</p>
-        <div class="color-panel" id="color-panel" role="group" aria-label="Pilihan warna kendaraan"><strong>PILIH WARNA</strong><div class="color-list" id="color-list"></div><small id="color-name">White</small></div>
         <div class="hero-stats"><div class="stat"><strong id="hero-category">Hatchback</strong><small>Model Toyota</small></div><div class="stat"><strong>Juli 2026</strong><small>Periode harga TCO</small></div><div class="stat"><strong>Katalog Informasi</strong><small>Bukan transaksi</small></div></div>
       </div>
     </section>
@@ -79,6 +78,13 @@
       </div>
     </section>
   </main>
+  <div id="color-panel" class="color-panel" role="group" aria-label="Pilihan warna kendaraan" hidden>
+    <div class="color-caption">
+      <span>Warna unit</span>
+      <strong id="color-name" aria-live="polite" aria-atomic="true"></strong>
+    </div>
+    <div class="color-list" id="color-list"></div>
+  </div>
   <aside id="part-estimate" aria-label="Total harga sparepart" hidden>
     <button id="estimate-toggle" type="button" aria-expanded="false" aria-controls="estimate-list">
       <span>Total Harga · <span id="estimate-count"></span></span>

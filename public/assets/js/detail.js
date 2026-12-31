@@ -1199,7 +1199,8 @@
       }
     }
 
-    // Palet warna.
+    // Preserve keyboard focus when replacing the current palette.
+    const hadColorFocus = $('#color-list')?.contains(document.activeElement);
     if ($('#color-list')) {
       $('#color-list').innerHTML =
         palette().map(item => {
@@ -1234,13 +1235,15 @@
     }
 
     if ($('#color-name')) {
-      $('#color-name').textContent =
-        c?.name || '';
+      $('#color-name').textContent = c?.name || '';
+      $('#color-name').title = c?.name || '';
     }
 
     if ($('#color-panel')) {
-      $('#color-panel').hidden =
-        !palette().length;
+      $('#color-panel').hidden = !palette().length;
+      const active = $('#color-list [aria-pressed="true"]');
+      if (active && hadColorFocus) active.focus({preventScroll:true});
+      revealColor();
     }
 
     renderHotspots();
@@ -1440,6 +1443,18 @@
     e.preventDefault();
     tiles[dest]?.focus();
   });
+
+  function revealColor() {
+    const list = $('#color-list');
+    const active = $('#color-list [aria-pressed="true"]');
+    if (!active || !list.clientWidth) return;
+    const box = list.getBoundingClientRect();
+    const swatch = active.getBoundingClientRect();
+    if (swatch.left < box.left + 5 || swatch.right > box.right - 5) {
+      list.scrollLeft += swatch.left - box.left - (list.clientWidth - swatch.width) / 2;
+    }
+  }
+  new ResizeObserver(revealColor).observe($('#color-list'));
 
   $('#color-list')?.addEventListener(
     'click',
