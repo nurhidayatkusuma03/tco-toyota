@@ -35,13 +35,14 @@ class WorkshopStock
         return $items;
     }
 
-    public static function snapshot(string $kind): array
+    public static function snapshot(string $kind, ?int $branch = null): array
     {
         if (!\Illuminate\Support\Facades\Schema::hasTable('stock_balances')) {
             return [collect(), collect()];
         }
         $branches = DB::table('stock_branches')->orderBy('name')->get();
         $balances = DB::table('stock_balances')->where('item', 'like', $kind.':%')
+            ->when($branch, fn ($query) => $query->where('branch_id', $branch))
             ->get(['branch_id', 'item', 'qty', 'minimum'])->groupBy('branch_id')
             ->map(fn ($rows) => $rows->mapWithKeys(fn ($r) => [$r->item => [(int)$r->qty, (int)$r->minimum]]));
         return [$branches, $balances];

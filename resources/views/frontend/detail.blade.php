@@ -41,8 +41,34 @@
     </section>
     <section class="details-section native-cols-{{ $layout['columns']['parts'] }}" id="parts" @include('frontend.partials.catalog-card-attributes',['config'=>$layout['cards']['parts']??[]])>
       <div class="content-wrap">
-        <div class="unit-switcher" id="swipe-zone" aria-label="Navigasi unit"><button class="unit-arrow" id="prev-unit" type="button" aria-label="Unit sebelumnya">←</button><div class="unit-switcher-center"><small>EXPLORE TOYOTA MODELS</small><strong id="unit-switch-label">AGYA</strong><span id="unit-counter">01 / 17</span></div><button class="unit-arrow" id="next-unit" type="button" aria-label="Unit berikutnya">→</button></div>
-        <div class="detail-tabs" role="tablist" aria-label="Kategori part"><button type="button" role="tab" data-tab="all" class="active" aria-selected="true">All <span id="part-count" class="tab-count">0</span></button><button type="button" role="tab" data-tab="interior">Interior</button><button type="button" role="tab" data-tab="exterior">Exterior</button></div>
+        <nav class="model-picker" aria-label="Pilih unit Toyota">
+          <div class="model-toolbar">
+            <h2>Pilih unit <span id="unit-counter"></span></h2>
+            <div class="model-arrows">
+              <button id="models-back" type="button" aria-controls="model-strip" aria-label="Geser daftar ke kiri">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+              </button>
+              <button id="models-next" type="button" aria-controls="model-strip" aria-label="Geser daftar ke kanan">
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="model-strip">
+            @foreach($vehicles as $vehicle)
+              <button class="model-tile" type="button" data-model="{{ $loop->index }}" aria-pressed="false">
+                <span class="model-photo">
+                  @if($vehicle['frontImage'] || $vehicle['poster'] || $vehicle['main'])
+                    <img loading="lazy" decoding="async" draggable="false" alt=""
+                         src="{{ str_replace('w=1600','w=480',$vehicle['frontImage'] ?: ($vehicle['poster'] ?: $vehicle['main'])) }}">
+                  @endif
+                  <span>{{ $vehicle['category'] ?: 'Toyota' }}</span>
+                </span>
+                <span>{{ $vehicle['name'] }}</span>
+              </button>
+            @endforeach
+          </div>
+        </nav>
+        <div class="detail-tabs" role="tablist" aria-label="Kategori part"><button type="button" role="tab" data-tab="all" class="active" aria-selected="true">Semua <span id="part-count" class="tab-count">0</span></button><button type="button" role="tab" data-tab="interior">Interior</button><button type="button" role="tab" data-tab="exterior">Exterior</button></div>
 
         @if(($layout['cards']['parts']['placement']??'after')==='before') @include('frontend.partials.custom-cards',['config'=>$layout['cards']['parts']??[]]) @endif
         <section class="parts-section"><div class="section-heading"><h2>{{ $copy['parts_title'] }}</h2><p>Harga merupakan <strong>RTCO After Tax (Selling Price to Customer)</strong> pada dokumen National TCO Master Part and Price List Juli 2026. Bukan harga transaksi maupun penawaran aktif.</p></div>@include('frontend.partials.workshop-stock',['stockKind'=>'part'])
@@ -54,12 +80,18 @@
     </section>
   </main>
   <aside id="part-estimate" aria-label="Total harga sparepart" hidden>
-    <button id="estimate-toggle" type="button" aria-expanded="false" aria-controls="estimate-lines">
+    <button id="estimate-toggle" type="button" aria-expanded="false" aria-controls="estimate-list">
       <span>Total Harga · <span id="estimate-count"></span></span>
       <strong id="estimate-total" aria-live="polite"></strong>
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg>
     </button>
-    <ul id="estimate-lines" hidden></ul>
+    <div id="estimate-list" hidden>
+      <div class="estimate-heading">
+        <strong id="estimate-model"></strong>
+        <button id="estimate-clear" type="button">Hapus semua</button>
+      </div>
+      <ul id="estimate-lines"></ul>
+    </div>
   </aside>
   <footer class="footer">© 2026 Kalla Toyota · Katalog Informasi Toyota Customization Option</footer>
   <div id="hero-part-tooltip" class="hero-part-tooltip" role="tooltip" hidden></div>

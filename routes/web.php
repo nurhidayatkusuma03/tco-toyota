@@ -12,6 +12,11 @@ Route::get('/', [\App\Http\Controllers\PublicCatalogController::class, 'home'])-
 Route::get('/index.html', [\App\Http\Controllers\PublicCatalogController::class, 'home']);
 Route::get('/detail.html', [\App\Http\Controllers\PublicCatalogController::class, 'detail'])->name('public.detail');
 Route::get('/merchandise-detail.html', [\App\Http\Controllers\PublicCatalogController::class, 'merchandise'])->name('public.merchandise');
+Route::get('/catalog/stock/{kind}', function (\Illuminate\Http\Request $request, string $kind) {
+    $filter = $request->validate(['branch'=>'sometimes|integer|min:1']);
+    [, $balances] = \App\Support\WorkshopStock::snapshot($kind, $filter['branch'] ?? null);
+    return response()->json($balances)->header('Cache-Control', 'no-store');
+})->whereIn('kind', ['part', 'merch'])->name('public.stock');
 Route::get('/catalog/units/{slug}', [\App\Http\Controllers\PublicCatalogController::class, 'unit'])->where('slug', '[a-z0-9-]+')->name('public.unit');
 Route::get('/media/{id}', [MediaController::class, 'show'])->whereNumber('id')->name('public.media');
 Route::get('/pages/{slug}',function(string $slug){

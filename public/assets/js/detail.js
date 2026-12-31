@@ -375,6 +375,9 @@
   const estimate = $('#part-estimate');
   const summary = $('#estimate-toggle');
   const breakdown = $('#estimate-lines');
+  const estimateList = $('#estimate-list');
+  const clearSelection = $('#estimate-clear');
+  let lastAddedControl;
   const selected = () => simulations.get(model().slug);
   const keyFor = (part, group, entry, i) =>
     JSON.stringify([part.recordId ?? idOf(part), group, entry.sku || i]);
@@ -382,7 +385,7 @@
 
   function setExpanded(open) {
     summary.setAttribute('aria-expanded', String(open));
-    breakdown.hidden = !open;
+    estimateList.hidden = !open;
   }
 
   function refreshEstimate() {
@@ -391,6 +394,7 @@
     if (count && estimate.hidden) setExpanded(true);
     estimate.hidden = !count;
     if (!count) setExpanded(false);
+    $('#estimate-model').textContent = model().name;
     $('#estimate-count').textContent = count + ' part';
     $('#estimate-total').textContent = rupiah([...items.values()].reduce((sum, item) => sum + item.price, 0));
     breakdown.innerHTML = [...items].map(([key, item]) => `
@@ -417,7 +421,13 @@
     });
   }
 
-  summary.addEventListener('click', () => setExpanded(breakdown.hidden));
+  summary.addEventListener('click', () => setExpanded(estimateList.hidden));
+  clearSelection.addEventListener('click', () => {
+    selected().clear();
+    refreshEstimate();
+    const origin = lastAddedControl?.isConnected ? lastAddedControl : $('.part-add') || $('#workshop-choice');
+    origin?.focus({preventScroll:true});
+  });
   estimate.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       setExpanded(false);
@@ -458,6 +468,7 @@
       input.disabled = !choices.has(key);
       if (input.disabled) input.title = 'Harga belum tersedia';
       input.addEventListener('change', () => {
+        lastAddedControl = input;
         if (input.checked) selected().set(key, choices.get(key));
         else selected().delete(key);
         refreshEstimate();
@@ -484,6 +495,7 @@
     if (button.disabled) button.title = 'Harga belum tersedia';
     button.addEventListener('click', () => {
       const items = selected();
+      lastAddedControl = button;
       const remove = keys.every(key => items.has(key));
       for (const [key, item] of choices) {
         if (remove) items.delete(key);
@@ -1255,20 +1267,7 @@
         '';
     }
 
-    if ($('#unit-switch-label')) {
-      $('#unit-switch-label').textContent =
-        model().name.toUpperCase();
-    }
-
-    if ($('#unit-counter')) {
-      $('#unit-counter').textContent =
-        `${
-          String(index + 1).padStart(2, '0')
-        } / ${
-          String(catalog.length).padStart(2, '0')
-        }`;
-    }
-
+    highlightModel();
     renderHero();
     renderCards();
 
@@ -1363,15 +1362,84 @@
      19. EVENT LISTENERS
      ========================================== */
 
-  $('#prev-unit')?.addEventListener(
-    'click',
-    () => selectUnit(requestedIndex - 1)
-  );
+  const strip = $('#model-strip');
+  const tiles = $$('.model-tile', strip);
+  const back = $('#models-back');
+  const nextPage = $('#models-next');
+  const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 
-  $('#next-unit')?.addEventListener(
-    'click',
-    () => selectUnit(requestedIndex + 1)
-  );
+  function updateEdges() {
+    back.disabled = strip.scrollLeft <= 1;
+    nextPage.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+  }
+
+  function highlightModel() {
+    const active = tiles[index];
+    if (!active) return;
+    tiles.forEach(tile => tile.setAttribute('aria-pressed', String(tile === active)));
+    $('#unit-counter').textContent = (index + 1) + ' / ' + tiles.length;
+    strip.scrollTo({
+      left: active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2,
+      behavior: motion()
+    });
+    updateEdges();
+  }
+
+  for (const [button, direction] of [[back,-1],[nextPage,1]]) {
+    button.addEventListener('click', () => {
+      const step = tiles[1] ? tiles[1].offsetLeft - tiles[0].offsetLeft : strip.clientWidth;
+      strip.scrollBy({left: direction * Math.max(step, strip.clientWidth - step), behavior:motion()});
+    });
+  }
+  strip.addEventListener('scroll', updateEdges, {passive:true});
+  new ResizeObserver(updateEdges).observe(strip);
+  strip.querySelectorAll('img').forEach(img => {
+    const fallback = () => img.remove();
+    img.addEventListener('error', fallback, {once:true});
+    if (img.complete && !img.naturalWidth) fallback();
+  });
+
+  // Touch and trackpads use native scrolling. A mouse drag must not select a model.
+  let drag = null;
+  let suppressClick = false;
+  strip.addEventListener('pointerdown', e => {
+    suppressClick = false;
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = {id:e.pointerId, x:e.clientX, left:strip.scrollLeft};
+  });
+  strip.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId || !(e.buttons & 1)) return;
+    const distance = drag.x - e.clientX;
+    if (!suppressClick && Math.abs(distance) < 6) return;
+    if (!suppressClick) {
+      strip.setPointerCapture(e.pointerId);
+      strip.classList.add('dragging');
+      suppressClick = true;
+    }
+    strip.scrollLeft = drag.left + distance;
+  });
+  function stopDrag(e) {
+    if (drag?.id !== e.pointerId) return;
+    drag = null;
+    strip.classList.remove('dragging');
+  }
+  window.addEventListener('pointerup', stopDrag);
+  window.addEventListener('pointercancel', stopDrag);
+  strip.addEventListener('lostpointercapture', stopDrag);
+  strip.addEventListener('click', e => {
+    const tile = e.target.closest('[data-model]');
+    if (!tile || (suppressClick && e.detail)) return;
+    const target = Number(tile.dataset.model);
+    if (target !== requestedIndex || !unit()) selectUnit(target);
+  });
+  strip.addEventListener('keydown', e => {
+    const i = tiles.indexOf(e.target);
+    if (i < 0) return;
+    const dest = {ArrowLeft:i-1, ArrowRight:i+1, Home:0, End:tiles.length-1}[e.key];
+    if (!Number.isInteger(dest)) return;
+    e.preventDefault();
+    tiles[dest]?.focus();
+  });
 
   $('#color-list')?.addEventListener(
     'click',
@@ -1533,39 +1601,7 @@
     );
   }
 
-  swipe($('#swipe-zone'));
   swipe($('#hero-visual'));
-
-  $('#swipe-zone')?.setAttribute(
-    'tabindex',
-    '0'
-  );
-
-  $('#swipe-zone')?.addEventListener(
-    'keydown',
-    e => {
-      if (
-        ![
-          'ArrowLeft',
-          'ArrowRight'
-        ].includes(e.key)
-      ) {
-        return;
-      }
-
-      e.preventDefault();
-
-      selectUnit(
-        requestedIndex +
-        (
-          e.key === 'ArrowRight'
-            ? 1
-            : -1
-        )
-      );
-    }
-  );
-
 
   /* ==========================================
      21. HISTORY DAN RESPONSIVE
@@ -1577,7 +1613,7 @@
       const slug =
         new URLSearchParams(
           location.search
-        ).get('unit');
+        ).get('unit') || catalog[0].slug;
 
       const next =
         catalog.findIndex(
@@ -1658,15 +1694,6 @@
       );
     }
   );
-
-  // Pindahkan bar warna ke body
-  // supaya tetap melayang saat scroll.
-  if ($('#color-panel')) {
-    document.body.appendChild(
-      $('#color-panel')
-    );
-  }
-
 
   /* ==========================================
      23. AUDIT FOTO MELALUI CONSOLE

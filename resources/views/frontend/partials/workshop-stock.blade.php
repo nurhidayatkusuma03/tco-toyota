@@ -1,25 +1,68 @@
 @php([$workshops, $balances] = \App\Support\WorkshopStock::snapshot($stockKind))
 <style>
-.workshop-filter[hidden]{display:none!important}
-.workshop-filter{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;margin:16px 0 20px;color:#285243;font-size:14px}
-.workshop-filter label{display:flex;align-items:center;gap:8px;max-width:100%;flex-wrap:wrap}
-.workshop-filter select{max-width:min(100%,330px);border:1px solid #c7dfd1;padding:10px 18px;border-radius:28px;background:white;color:#104d36;font:inherit}
-.workshop-filter input{accent-color:#087a42}
+.workshop-filter {
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px 20px;
+    margin:16px 0 22px;
+    color:#285243;
+    font-size:14px;
+}
+.workshop-select {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 16px;
+    border:1px solid #c7dfd1;
+    border-radius:26px;
+    background:#f8fcf9;
+    max-width:100%;
+    min-width:0;
+}
+.workshop-select:focus-within { box-shadow:0 0 0 3px #087a4220; border-color:#087a42; }
+.workshop-select svg { flex:none; width:18px; fill:none; stroke:#087a42; stroke-width:1.8; }
+.workshop-select select {
+    width:clamp(190px,22vw,320px);
+    min-width:0;
+    padding:12px 0;
+    cursor:pointer;
+    border:0;
+    background:transparent;
+    color:#104d36;
+    font:inherit;
+    font-weight:700;
+    text-overflow:ellipsis;
+}
+.workshop-select select:disabled { cursor:default; color:#657872; }
+.workshop-only { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.workshop-filter input { accent-color:#087a42; margin:0; width:16px; height:16px; }
+.workshop-filter small { color:#657872; }
+.workshop-filter small:empty { display:none; }
+@media(max-width:600px) {
+    .workshop-select, .workshop-select select { width:100%; }
+    .workshop-filter { font-size:13px; }
+}
 .stock-text{display:block;font-size:12px;line-height:1.45;margin:5px 0;color:#63736c;font-weight:600}
 .stock-text.available{color:#087246}.stock-text.limited{color:#92600a}.stock-text.sold{color:#ae332b}
 </style>
-<div class="workshop-filter" @if($workshops->isEmpty()) hidden @endif>
-    <label>Cabang bengkel
-        <select id="workshop-choice">
-            <option value="">Semua cabang</option>
+<div class="workshop-filter">
+    <label class="workshop-select">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>
+        <select id="workshop-choice" aria-label="Pilih cabang bengkel" @disabled($workshops->isEmpty())
+                data-stock-url="{{ route('public.stock', ['kind'=>$stockKind]) }}">
+            <option value="">{{ $workshops->isEmpty() ? 'Cabang belum tersedia' : 'Semua cabang bengkel' }}</option>
             @foreach($workshops as $workshop)<option value="{{ $workshop->id }}">{{ $workshop->name }}</option>@endforeach
         </select>
     </label>
-    <label><input type="checkbox" id="workshop-only"> Hanya yang tersedia</label>
+    @if($workshops->isNotEmpty())
+        <label class="workshop-only"><input type="checkbox" id="workshop-only"> Hanya yang tersedia</label>
+    @endif
+    <small role="status" id="workshop-notice"></small>
 </div>
 <script>
 window.workshopStock = (() => {
-    const data = {{ Illuminate\Support\Js::from($balances) }};
+    let data = {{ Illuminate\Support\Js::from($balances) }};
     const kind = @json($stockKind);
     const select = document.getElementById('workshop-choice');
     const only = document.getElementById('workshop-only');
@@ -61,12 +104,32 @@ window.workshopStock = (() => {
         return status(p.skus.filter(s => !filters.has(s.type) || filters.getAll(s.type).includes(s.label)));
     }
     function listen(render) {
-        select.onchange = () => {
+        if (!ids.length) return;
+        const notice = document.getElementById('workshop-notice');
+        let requestId = 0;
+        select.onchange = async () => {
+            const current = ++requestId;
+            const branch = select.value;
             try { sessionStorage.setItem('tco-branch',select.value); } catch {}
             render();
+            notice.textContent = 'Memperbarui stok…';
+            try {
+                const url = new URL(select.dataset.stockUrl, document.baseURI);
+                if (branch) url.searchParams.set('branch',branch);
+                const response = await fetch(url,{cache:'no-store'});
+                if (!response.ok) throw new Error();
+                const fresh = await response.json();
+                if (current !== requestId) return;
+                if (branch) data[branch] = fresh[branch] ?? {};
+                else data = fresh;
+                notice.textContent = '';
+                render();
+            } catch {
+                if (current === requestId) notice.textContent = 'Pembaruan gagal. Menampilkan stok terakhir yang dimuat.';
+            }
         };
         only.onchange = render;
     }
-    return {part, merch, status, listen, get only(){ return only.checked; }};
+    return {part, merch, status, listen, get only(){ return !!only?.checked; }};
 })();
 </script>
