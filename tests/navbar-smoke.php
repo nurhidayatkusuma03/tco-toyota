@@ -80,3 +80,51 @@ try {
 } finally {
     unlink($tmp.'.html');
 }
+
+ 
+// Verify the actual home contact section independently of the rest of the hero.
+$html = $call('/')->getContent();
+preg_match_all('~<link[^>]+href="[^"]*/assets/css/[^"]+"[^>]*>~', $html, $styles);
+preg_match('~<section id="contact".*?</section>~s', $html, $contact);
+check(isset($contact[0]) && str_contains($contact[0], 'class="contact-button-icon"'), 'contact section includes a vector action icon');
+$expectedUrl = app(\App\Support\BuiltinPages::class)->get('home')['fields']['contact_url'];
+$page = '<!doctype html><meta charset="utf-8">'.implode('', $styles[0]).'<body>'.$contact[0].'</body>';
+$page = preg_replace('~(src|href)="[^"]*/assets/~U', '$1="file://'.public_path('assets').'/', $page);
+$fixture = '<!doctype html><meta charset="utf-8"><body data-contact-url="'.htmlspecialchars($expectedUrl, ENT_QUOTES).'">';
+foreach ([1440, 1024, 801, 760, 390, 320] as $width) {
+    $fixture .= '<iframe width="'.$width.'" height="850" srcdoc="'.htmlspecialchars($page, ENT_QUOTES).'"></iframe>';
+}
+$fixture .= <<<'HTML'
+<script>
+window.addEventListener('load', () => {
+    for (const frame of document.querySelectorAll('iframe')) {
+        const doc = frame.contentDocument, width = Number(frame.width);
+        const fail = msg => document.body.dataset.contactError = width + ' ' + msg;
+        const rect = selector => doc.querySelector(selector).getBoundingClientRect();
+        const box = rect('.contact-wrap'), copy = rect('.contact-copy'), action = rect('.contact-action');
+        const button = rect('.contact-button'), icon = rect('.contact-button-icon'), label = rect('.contact-button-label');
+        const link = doc.querySelector('.contact-button');
+        if (link.getAttribute('href') !== document.body.dataset.contactUrl || link.target !== '_blank' ||
+            !link.relList.contains('noopener') || !doc.querySelector('#contact-link-hint')) return fail('form link');
+        if (box.left < 0 || box.right > width || doc.documentElement.scrollWidth > width) return fail('overflow');
+        if (copy.right > box.right || action.right > box.right || button.right > action.right || button.left < action.left) return fail('layout');
+        if (width <= 760 && (action.top < copy.bottom || action.width > box.width)) return fail('stacked layout');
+        if (width > 760 && action.left < copy.right) return fail('desktop layout');
+        if (button.height < 44 || icon.width < 36 || icon.left < label.right ||
+            Math.abs(icon.y + icon.height/2 - button.y - button.height/2) > 1 ||
+            !doc.querySelector('.contact-button-icon svg path')) return fail('button icon');
+    }
+    document.body.dataset.contactCheck = 'passed';
+});
+</script>
+HTML;
+$tmp = tempnam(sys_get_temp_dir(), 'contact-');
+rename($tmp, $tmp.'.html');
+try {
+    file_put_contents($tmp.'.html', $fixture);
+    $result = shell_exec(escapeshellarg($chrome).' --headless --disable-gpu --disable-dev-shm-usage --dump-dom '.escapeshellarg('file://'.$tmp.'.html'));
+    if (preg_match('/data-contact-error="([^"]*)"/', (string)$result, $error)) echo 'Chrome error '.$error[1].PHP_EOL;
+    check(str_contains((string)$result, 'data-contact-check="passed"'), 'contact responsive layout, button and configured URL at 6 widths');
+} finally {
+    unlink($tmp.'.html');
+}

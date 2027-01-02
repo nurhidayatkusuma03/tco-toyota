@@ -113,15 +113,25 @@
     </section>
     @break
     @case('contact')
-    <section id="contact" class="contact-section section-anchor">
+    <section id="contact" class="contact-section section-anchor" aria-labelledby="contact-heading">
       <div class="wide-container contact-wrap">
-        <div class="contact-top">
-          <span class="small-index light">LET'S MAKE IT YOURS / {{ str_pad($loop->iteration,2,'0',STR_PAD_LEFT) }}</span>
-          <img src="{{ asset('assets/branding/kalla-toyota-white.png') }}" alt="Kalla Toyota"class="contact-deco-logo">
-      </div>
-        <div class="contact-main"><div><h2>{{ $copy['contact_title'] }}<br>{{ $copy['contact_title2'] }} <em>{{ $copy['contact_accent'] }}</em></h2>@include('public.formatted-text',['format'=>$layout['formats']['contact_body']??[],'content'=>$copy['contact_body'],'textClass'=>''])
-</div><a class="contact-button" href="{{ $copy['contact_url'] }}" target="_blank" rel="noopener noreferrer">{{ $copy['contact_button'] }} <span>↗</span></a></div>
-        <div class="contact-bottom"><span>TOYOTA CUSTOMIZATION OPTION</span><span>BUILT FOR PERSONAL EXPRESSION</span></div>
+        <div class="contact-main">
+          <div class="contact-copy">
+            <span class="contact-kicker">Hubungi Kami</span>
+            <h2 id="contact-heading">{{ $copy['contact_title'] }}<br>{{ $copy['contact_title2'] }} <em>{{ $copy['contact_accent'] }}</em></h2>
+            @include('public.formatted-text',['format'=>$layout['formats']['contact_body']??[],'content'=>$copy['contact_body'],'textClass'=>''])
+          </div>
+          <div class="contact-action">
+            <img src="{{ asset('assets/branding/kalla-toyota-white.png') }}" alt="Kalla Toyota" class="contact-deco-logo" loading="lazy" decoding="async">
+            <a class="contact-button" href="{{ $copy['contact_url'] }}" target="_blank" rel="noopener noreferrer" aria-describedby="contact-link-hint">
+              <span class="contact-button-label">{{ $copy['contact_button'] }}</span>
+              <span class="contact-button-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 18 18 6M8 6h10v10"/></svg>
+              </span>
+            </a>
+            <p class="contact-link-hint" id="contact-link-hint">Formulir dibuka di tab baru.</p>
+          </div>
+        </div>
       </div>
     </section>
     @break
