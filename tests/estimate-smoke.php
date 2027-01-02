@@ -14,7 +14,7 @@ window.addEventListener('load', () => {
     const el = s => document.querySelector(s);
     const expect = (ok, message) => { if (!ok) throw Error(message); };
     expect(document.querySelectorAll('.part-card .part-media img[src]').length >= 3, 'first card images requested immediately');
-    expect([...document.querySelectorAll('.part-card')].every(card => !/Sumber TCO halaman/i.test(card.textContent)), 'source page hidden on every part card');
+    expect([...document.querySelectorAll('.part-card')].every(card => !/(?:Sumber TCO|Referensi TCO)/i.test(card.textContent)), 'TCO source and reference labels hidden on every part card');
     const total = () => el('#estimate-total').textContent.replace(/\D/g,'');
     const emblem = '[data-part-id="rad-grille-emblem-set"]';
     const checks = () => [...document.querySelectorAll(emblem + ' input')];

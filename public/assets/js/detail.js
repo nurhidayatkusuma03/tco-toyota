@@ -285,7 +285,7 @@
 
   function sourceNote(p) {
     const label = p.priceLabel && !/^Rp[. ]?\s*[0-9.,]+$/i.test(p.priceLabel) ? p.priceLabel : null;
-    return [...new Set([label, p.referenceName ? 'Referensi TCO: ' + p.referenceName + (Number.isFinite(p.referencePrice) ? ' (' + rupiah(p.referencePrice) + ')' : '') : null, p.componentsNote, p.note, p.photoStatus].filter(Boolean))].join(' · ');
+    return [...new Set([label, p.componentsNote, p.note, p.photoStatus].filter(Boolean))].join(' · ');
   }
 
   // Each unit has its own selection for the lifetime of this page.
